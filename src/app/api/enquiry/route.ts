@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
   const len = Number(req.headers.get("content-length") ?? 0);
   if (len > 20_000) return NextResponse.json({ ok: false, error: "Request too large" }, { status: 413 });
 
-  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || req.headers.get("x-real-ip") || "unknown";
+  const ip = req.headers.get("cf-connecting-ip") || (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || req.headers.get("x-real-ip") || "unknown";
   const limited = rateLimit(`enquiry:${ip}`);
   if (!limited.ok) {
     return NextResponse.json(
