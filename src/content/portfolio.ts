@@ -56,6 +56,7 @@ const items: PortfolioItem[] = [
   { slug: "amrita-naturals", image: "/portfolio/amrita-naturals.webp", name: "Amrita Naturals", url: "https://amritanaturals.co.in/", category: "Beauty & Wellness", sells: "Organic herbal teas and superfoods", location: "Jaipur", country: "India", platform: "Shopify" },
   { slug: "silksouq", image: "/portfolio/silksouq.webp", name: "SilkSouq", url: "https://www.silksouq.com/", category: "Beauty & Wellness", sells: "Mulberry silk sleep and beauty", location: "UAE", country: "UAE", platform: "Shopify" },
   { slug: "ancora", image: "/portfolio/ancora.webp", name: "Ancora 1919", url: "https://ancora1919.it/", category: "Lifestyle & Gifting", sells: "Handcrafted Italian writing instruments", location: "Milan", country: "Italy", platform: "Shopify", featured: true },
+  { slug: "salvatori", image: "/portfolio/salvatori.webp", name: "Salvatori", url: "https://www.salvatoriofficial.com/", category: "Home & Interiors", sells: "Italian natural stone surfaces, bathrooms and home decor", location: "Tuscany", country: "Italy" },
   { slug: "hobbyz", image: "/portfolio/hobbyz.webp", name: "Hobbyz", url: "https://www.hobbyz.ae/", category: "Lifestyle & Gifting", sells: "Children's books, new and pre-loved", location: "UAE", country: "UAE", platform: "Shopify" },
   { slug: "glome", image: "/portfolio/glome.webp", name: "GLOME", url: "https://glome.app/", category: "Services & Platforms", sells: "Private members' travel club", location: "International", country: "International", platform: "Framer" },
 ];

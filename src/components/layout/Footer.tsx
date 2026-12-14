@@ -51,7 +51,7 @@ export default function Footer() {
       <div className="container-x grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.2fr_repeat(4,1fr)]">
         <div className="flex flex-col justify-between gap-8">
           <Link href="/" aria-label="Greyline Web, home" className="w-fit">
-            <Logo variant="mark" className="h-10 w-auto" />
+            <Logo variant="wordmark" className="h-8 w-auto md:h-9" />
           </Link>
           <div className="space-y-1 text-sm text-stone">
             <p>Remote-first from Dubai</p>

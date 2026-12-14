@@ -16,27 +16,40 @@ export type Result = {
 
 /**
  * Client results that slide sideways on their own, one at a time.
- * Pure CSS (no JavaScript), so it also runs in the static preview.
- * Hovering pauses the slider.
+ * Every slide sits in the same spot and moves on its own small layer (only two move at once),
+ * which keeps it smooth. Pure CSS, so it also runs in the static preview. Hovering pauses it.
  */
 export default function ResultsSlider({ items }: { items: Result[] }) {
   const n = items.length;
-  const slides = [...items, items[0]]; // clone of the first slide for a seamless loop
-  const style = { "--n": n, "--dur": `${n * 5.5}s` } as CSSProperties;
+  const per = 3.6; // seconds each result stays on screen, including the slide
+  const dur = n * per;
+  const pct = (x: number) => `${+(x * 100).toFixed(3)}%`;
+  const out = 1 / n; // the moment a slide has finished leaving
+  const hold = 0.8 / n; // the moment it starts leaving
+  const keyframes = `@keyframes result-slide-${n} {
+  0%, ${pct(hold)} { transform: translate3d(0,0,0); visibility: visible; }
+  ${pct(out)} { transform: translate3d(-100%,0,0); visibility: visible; }
+  ${pct(out + 0.0001)}, ${pct(1 - (out - hold))} { transform: translate3d(100%,0,0); visibility: hidden; }
+  ${pct(1 - (out - hold) + 0.0001)} { visibility: visible; }
+  100% { transform: translate3d(0,0,0); visibility: visible; }
+}
+@keyframes result-bar-${n} { 0% { transform: scaleX(0); } ${pct(out - 0.0005)} { transform: scaleX(1); } ${pct(out)}, 100% { transform: scaleX(0); } }`;
+  // a negative delay starts each slide part-way through the cycle, so slide i is on screen at i * per seconds
+  const delay = (i: number) => `${-(((n - i) % n) * per)}s`;
 
   return (
-    <div className="results-slider group relative overflow-hidden" style={style}>
-      <ul className="results-track flex" style={{ width: `${slides.length * 100}%` }}>
-        {slides.map((r, i) => (
+    <div className="results-slider group relative" style={{ "--dur": `${dur}s` } as CSSProperties}>
+      <style>{keyframes}</style>
+      <ul className="grid overflow-hidden [contain:paint]">
+        {items.map((r, i) => (
           <li
-            key={`${r.client}-${i}`}
-            aria-hidden={i >= n || undefined}
-            className="grid shrink-0 items-center gap-8 px-1 md:grid-cols-12 md:gap-12"
-            style={{ width: `${100 / slides.length}%` }}
+            key={r.client}
+            className="result-slide grid items-center gap-8 px-1 [grid-area:1/1] md:grid-cols-12 md:gap-12"
+            style={{ animationName: `result-slide-${n}`, animationDelay: delay(i) } as CSSProperties}
           >
             <div className="relative aspect-[3/4] w-[62%] overflow-hidden rounded-[18px] bg-graphite ring-1 ring-white/10 sm:w-[44%] md:col-span-4 md:w-full">
               {r.photo ? (
-                <Image src={r.photo} alt={`${r.client}`} fill sizes="(min-width: 768px) 30vw, 60vw" className="object-cover" />
+                <Image src={r.photo} alt={r.client} fill loading="eager" sizes="(min-width: 768px) 30vw, 60vw" className="object-cover" />
               ) : (
                 <div className="absolute inset-0 flex flex-col justify-between bg-[radial-gradient(120%_80%_at_20%_10%,#2a2a2a_0%,#111_55%,#0a0a0a_100%)] p-7">
                   <span className="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-stone">{r.client}</span>
@@ -54,7 +67,7 @@ export default function ResultsSlider({ items }: { items: Result[] }) {
                 </blockquote>
               )}
               {r.url && (
-                <a href={r.url} target="_blank" rel="noopener noreferrer" tabIndex={i >= n ? -1 : undefined} className="mt-8 inline-block font-mono text-sm text-ink underline decoration-white/30 underline-offset-[6px] transition-colors hover:decoration-white">
+                <a href={r.url} target="_blank" rel="noopener noreferrer" className="mt-8 inline-block font-mono text-sm text-ink underline decoration-white/30 underline-offset-[6px] transition-colors hover:decoration-white">
                   Visit the site &gt;
                 </a>
               )}
@@ -67,7 +80,10 @@ export default function ResultsSlider({ items }: { items: Result[] }) {
       <div className="mt-12 flex gap-2" aria-hidden>
         {items.map((r, i) => (
           <span key={r.client} className="relative h-[2px] flex-1 overflow-hidden bg-white/15">
-            <span className="results-bar absolute inset-0 origin-left bg-white" style={{ "--k": i } as CSSProperties} />
+            <span
+              className="results-bar absolute inset-0 origin-left bg-white"
+              style={{ animationName: `result-bar-${n}`, animationDelay: `${i * per}s` } as CSSProperties}
+            />
           </span>
         ))}
       </div>

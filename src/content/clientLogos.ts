@@ -26,4 +26,5 @@ export const clientLogoAspect: Record<string, number> = {
   "only-watches": 6.608,
   "artisan-virasat": 1.583,
   "greyweave": 4.9,
+  "salvatori": 10.173,
 };

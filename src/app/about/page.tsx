@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PageHero from "@/components/sections/PageHero";
+import Logo from "@/components/brand/Logo";
 import Reveal from "@/components/motion/Reveal";
 import Button from "@/components/ui/Button";
 import { portfolio, portfolioCountries } from "@/content/portfolio";
@@ -34,6 +35,19 @@ export default function AboutPage() {
   return (
     <>
       <PageHero lines={["Our story"]} />
+      <section className="bg-paper pb-20 md:pb-28" aria-label="Greyline Web">
+        <div className="container-x">
+          <Reveal className="relative overflow-hidden rounded-[22px] border border-white/10 bg-[radial-gradient(90%_120%_at_50%_0%,#1c1c1c_0%,#0d0d0d_60%,#0a0a0a_100%)] px-8 py-20 md:py-28">
+            <Logo variant="wordmark" className="mx-auto block h-auto w-[min(78%,560px)]" />
+            <div className="mx-auto mt-10 flex max-w-[560px] items-center gap-4 font-mono text-[0.7rem] uppercase tracking-[0.16em] text-stone">
+              <span className="h-px flex-1 bg-white/15" />
+              <span>Design. Build. Launch.</span>
+              <span className="h-px flex-1 bg-white/15" />
+            </div>
+            <p className="mt-4 text-center font-mono text-[0.68rem] uppercase tracking-[0.16em] text-stone/70">Website studio · Dubai · Worldwide</p>
+          </Reveal>
+        </div>
+      </section>
       <section className="bg-paper pb-32 md:pb-44">
         <div className="mx-auto max-w-[680px] px-6">
           <div className="space-y-8 text-justify text-[1.05rem] leading-[1.85] text-ash [hyphens:auto]" lang="en">

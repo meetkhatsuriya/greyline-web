@@ -47,13 +47,13 @@ const services: { n: string; title: [string, string]; body: string; icon: BrandN
   },
 ];
 
-const timelines = [
-  { from: 3, to: 5, unit: "Days", label: "Landing pages" },
-  { from: 7, unit: "Days", label: "Business websites" },
-  { from: 2, to: 3, unit: "Weeks", label: "Shopify stores" },
-];
+const outcomes = [
+  { pre: "+", from: 15, to: 40, post: "%", label: "Conversion lift" },
+  { pre: "", from: 90, post: "+", label: "Lighthouse score" },
+  { pre: "+", from: 12, to: 27, post: "%", label: "Revenue growth" },
+]
 
-const galleryOrder = ["the-fabrique", "only-watches", "stylemeghd", "greyweave", "ancora", "loukiya", "arlo-stone", "artisan-virasat", "magana", "handicraft-haveli", "silksouq", "emerald-house-jaipur", "unsaid", "hobbyz"];
+const galleryOrder = ["the-fabrique", "only-watches", "stylemeghd", "greyweave", "ancora", "salvatori", "loukiya", "arlo-stone", "artisan-virasat", "magana", "handicraft-haveli", "silksouq", "emerald-house-jaipur", "unsaid", "hobbyz"];
 const galleryShape = [
   { w: "clamp(300px,34vw,560px)", y: "0vh" },
   { w: "clamp(260px,27vw,440px)", y: "11vh" },
@@ -66,15 +66,16 @@ const galleryShape = [
 const tools: BrandName[] = ["shopify", "wordpress", "webflow", "figma", "nextjs", "googleanalytics", "googleads", "meta", "whatsapp", "hubspot", "zapier"];
 
 const process = [
-  { step: "Brief", when: "Day 1", slug: "stylemeghd", tint: "#c026d3" },
-  { step: "Design", when: "Days 2–3", slug: "arlo-stone", tint: "#b7791f" },
-  { step: "Build", when: "Days 4–6", slug: "the-fabrique", tint: "#16a34a" },
-  { step: "Launch", when: "Day 7", slug: "padma-events", tint: "#0891b2" },
-];
+  { step: "Brief", when: "Day 1", image: "/process/brief.webp" },
+  { step: "Design", when: "Days 2–3", image: "/process/design.webp" },
+  { step: "Build", when: "Days 4–6", image: "/process/build.webp" },
+  { step: "Launch", when: "Day 7", image: "/process/launch.webp" },
+]
 
 const results: Result[] = [
   { client: "Only Watches", metric: "+38% jump in mobile checkout completion.", photo: "/hero/only-watches.webp", url: "https://onlywatches.in/" },
-  { client: "Savatori", metric: "$140k+ in recovered cart revenue.", figure: "$140k+" },
+  { client: "Salvatori", metric: "$140k+ in recovered cart revenue.", photo: "/hero/salvatori.webp", url: "https://www.salvatoriofficial.com/" },
+  { client: "Lunour", metric: "3.1x profitable ROAS sustained over 6 months.", photo: "/hero/lunour.webp", url: "https://lunourofficial.com/" },
   { client: "Magana", metric: "Conversion rate up from 1.9% to 3.2%.", photo: "/hero/magana.webp", url: "https://maganawatches.com/" },
 ]
 
@@ -136,22 +137,23 @@ export default function Home() {
         </ol>
       </section>
 
-      {/* Timelines */}
-      <section className="bg-paper pb-28 md:pb-40">
+      {/* Outcomes */}
+      <section className="bg-paper pb-28 md:pb-40" aria-label="Typical outcomes">
         <dl className="container-x grid gap-14 md:grid-cols-3 md:gap-8">
-          {timelines.map((t) => (
-            <Reveal key={t.label} className="flex items-start justify-center gap-2">
-              <dt className="sr-only">{t.label}</dt>
-              <dd className="font-display text-[clamp(3rem,2rem+3.4vw,5.4rem)] leading-none tracking-[-0.01em] [font-variant-numeric:lining-nums]">
-                <span data-countup={t.from}>{t.from}</span>
-                {t.to ? (
+          {outcomes.map((o) => (
+            <Reveal key={o.label} className="flex items-start justify-center gap-3">
+              <dt className="sr-only">{o.label}</dt>
+              <dd className="font-display whitespace-nowrap text-[clamp(2.8rem,1.8rem+3vw,4.6rem)] leading-none tracking-[-0.01em] [font-variant-numeric:lining-nums]">
+                {o.pre}
+                <span data-countup={o.from}>{o.from}</span>
+                {o.to ? (
                   <>
-                    –<span data-countup={t.to}>{t.to}</span>
+                    –<span data-countup={o.to}>{o.to}</span>
                   </>
                 ) : null}
-                <span className="ml-2 text-[0.42em] italic text-ash">{t.unit}</span>
+                <span className="text-[0.8em]">{o.post}</span>
               </dd>
-              <dd aria-hidden className="mt-1 font-mono text-[0.62rem] uppercase tracking-[0.1em] text-stone">{t.label}</dd>
+              <dd aria-hidden className="mt-1 whitespace-nowrap font-mono text-[0.78rem] text-stone">{o.label}</dd>
             </Reveal>
           ))}
         </dl>
@@ -241,23 +243,17 @@ export default function Home() {
           </Reveal>
         </div>
 
-        <div className="mx-auto mt-16 grid max-w-[1180px] gap-3 px-4 sm:grid-cols-2 md:mt-24 md:px-6">
-          {process.map((p, i) => {
-            const item = portfolio.find((x) => x.slug === p.slug);
-            return (
-              <Reveal key={p.step} delay={i * 0.06} className="group relative aspect-[16/10] overflow-hidden rounded-[6px]">
-                {item?.image && (
-                  <Image src={item.image} alt="" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover object-top grayscale transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04]" />
-                )}
-                <span aria-hidden className="absolute inset-0 mix-blend-multiply" style={{ background: p.tint }} />
-                <span aria-hidden className="absolute inset-0 bg-black/25" />
-                <span className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                  <span className="font-display text-[clamp(2rem,1.4rem+2vw,3.4rem)] leading-none">{p.step}</span>
-                  <span className="mt-3 font-mono text-xs text-white/80">{p.when}</span>
-                </span>
-              </Reveal>
-            );
-          })}
+        <div className="mx-auto mt-16 grid max-w-[1180px] grid-cols-2 gap-3 px-4 md:mt-24 md:grid-cols-4 md:px-6">
+          {process.map((p, i) => (
+            <Reveal key={p.step} delay={i * 0.06} className="group relative aspect-[3/4] overflow-hidden rounded-[6px]">
+              <Image src={p.image} alt="" fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04]" />
+              <span aria-hidden className="absolute inset-0 bg-black/45 transition-colors duration-500 group-hover:bg-black/30" />
+              <span className="absolute inset-0 flex flex-col items-center justify-center text-center [text-shadow:0_2px_18px_rgba(0,0,0,0.7)]">
+                <span className="font-display text-[clamp(1.7rem,1.2rem+1.4vw,2.6rem)] leading-none">{p.step}</span>
+                <span className="mt-3 font-mono text-xs text-white/80">{p.when}</span>
+              </span>
+            </Reveal>
+          ))}
         </div>
 
         {businessSite?.fromUsd && (

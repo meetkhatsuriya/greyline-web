@@ -239,29 +239,26 @@
   .ticker > :first-child { opacity: 1; }
 }
 
-/* Results slider: three results, each held for a few seconds, sliding left in turn */
-.results-track {
-  animation: results-3 var(--dur, 16.5s) cubic-bezier(0.7, 0, 0.2, 1) infinite;
+/* Results slider: slides share one spot; ResultsSlider writes the keyframes for the number of slides. */
+.result-slide {
+  animation-duration: var(--dur, 14.4s);
+  animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1);
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
   will-change: transform;
-}
-@keyframes results-3 {
-  0%, 28% { transform: translateX(0); }
-  33.33%, 61.66% { transform: translateX(-25%); }
-  66.66%, 95% { transform: translateX(-50%); }
-  100% { transform: translateX(-75%); }
+  backface-visibility: hidden;
 }
 .results-bar {
   transform: scaleX(0);
-  animation: results-bar var(--dur, 16.5s) linear infinite both;
-  animation-delay: calc(var(--k) * var(--dur, 16.5s) / 3);
+  animation-duration: var(--dur, 14.4s);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
 }
-@keyframes results-bar {
-  0% { transform: scaleX(0); }
-  33.2% { transform: scaleX(1); }
-  33.4%, 100% { transform: scaleX(0); }
-}
-.results-slider:hover .results-track,
+.results-slider:hover .result-slide,
 .results-slider:hover .results-bar { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
-  .results-track, .results-bar { animation: none; }
+  .result-slide, .results-bar { animation: none; }
+  .result-slide:not(:first-child) { display: none; }
 }
+
