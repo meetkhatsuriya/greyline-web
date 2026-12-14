@@ -1,0 +1,130 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
+import { useEffect, useState } from "react";
+import Logo from "@/components/brand/Logo";
+import { nav, site, whatsappHref } from "@/lib/site";
+
+export default function Header() {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const { scrollY } = useScroll();
+
+  useMotionValueEvent(scrollY, "change", (y) => {
+    const prev = scrollY.getPrevious() ?? 0;
+    setHidden(y > 160 && y > prev && !open);
+  });
+
+  useEffect(() => setOpen(false), [pathname]);
+
+  useEffect(() => {
+    document.documentElement.style.overflow = open ? "hidden" : "";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
+
+  return (
+    <>
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded focus:bg-paper focus:px-4 focus:py-2 focus:text-ink">
+        Skip to content
+      </a>
+      <motion.header
+        initial={false}
+        animate={{ y: hidden ? "-110%" : "0%" }}
+        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+        className={`fixed inset-x-0 top-0 z-50 text-white ${open ? "" : "mix-blend-difference"}`}
+      >
+        <div className="container-x flex h-20 items-center justify-between gap-6 md:h-24">
+          <Link href="/" aria-label="Greyline Web, home" className="relative z-10 shrink-0">
+            <Logo variant="mark" className="h-9 w-auto md:h-10" />
+          </Link>
+
+          <nav aria-label="Primary" className="hidden lg:block">
+            <ul className="flex items-center gap-9">
+              {nav.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    className={`link-underline pb-1 text-[0.82rem] tracking-wide ${isActive(item.href) ? "bg-[length:100%_1px]" : ""}`}
+                    aria-current={isActive(item.href) ? "page" : undefined}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setOpen((v) => !v)}
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              aria-label={open ? "Close menu" : "Open menu"}
+              className="relative z-10 flex h-11 w-11 items-center justify-center lg:hidden"
+            >
+              <span className="relative block h-3 w-7">
+                <span className={`absolute left-0 h-px w-full bg-current transition-all duration-500 ${open ? "top-1.5 rotate-45" : "top-0"}`} />
+                <span className={`absolute left-0 h-px w-full bg-current transition-all duration-500 ${open ? "top-1.5 -rotate-45" : "top-3"}`} />
+              </span>
+            </button>
+          </div>
+        </div>
+      </motion.header>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            id="mobile-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
+            initial={{ clipPath: "inset(0 0 100% 0)" }}
+            animate={{ clipPath: "inset(0 0 0% 0)" }}
+            exit={{ clipPath: "inset(0 0 100% 0)" }}
+            transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
+            className="theme-dark fixed inset-0 z-40 flex flex-col bg-paper text-ink lg:hidden"
+          >
+            <nav aria-label="Mobile" className="container-x flex flex-1 flex-col justify-center pt-24">
+              <ul className="space-y-1">
+                {[{ label: "Home", href: "/" }, ...nav, { label: "Contact", href: "/contact" }].map((item, i) => (
+                  <li key={item.href} className="overflow-hidden">
+                    <motion.div
+                      initial={{ y: "100%" }}
+                      animate={{ y: "0%" }}
+                      transition={{ duration: 0.8, delay: 0.25 + i * 0.05, ease: [0.16, 1, 0.3, 1] }}
+                    >
+                      <Link href={item.href} className="font-display block py-1 text-[clamp(2.4rem,11vw,4.5rem)] leading-[1.05]">
+                        {item.label}
+                      </Link>
+                    </motion.div>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.6 }}
+              className="container-x flex flex-col gap-4 border-t border-line-dark py-8 text-sm text-ash"
+            >
+              <Link href="/growth-audit" className="text-ink">Request a free growth audit →</Link>
+              <div className="flex flex-wrap gap-x-6 gap-y-2">
+                {site.contact.email && <a href={`mailto:${site.contact.email}`} data-track="email_click">{site.contact.email}</a>}
+                {whatsappHref && <a href={whatsappHref} target="_blank" rel="noopener noreferrer" data-track="whatsapp_click">WhatsApp</a>}
+                <span>Remote-first · Dubai</span>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}

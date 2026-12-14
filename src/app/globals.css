@@ -1,0 +1,267 @@
+@import "tailwindcss";
+
+/* ───────────────────────────── Greyline design tokens ───────────────────────────── */
+@theme {
+  /* Colour: dark studio palette. "paper" is the background, "ink" the foreground. */
+  --color-ink: #fefefe;
+  --color-graphite: #0f0f0f;
+  --color-carbon: #d9d9d9;
+  --color-paper: #050505;
+  --color-bone: #141414;
+  --color-line: #1f1f1f;
+  --color-line-dark: #1f1f1f;
+  --color-stone: #8a8a8a;
+  --color-ash: #c2c2c2;
+  --color-mute: #b0b0b0;
+  --color-signal: #ffffff;
+
+  /* Type */
+  --font-display: var(--font-playfair), "Times New Roman", serif;
+  --font-serif: var(--font-playfair), "Times New Roman", serif;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  /* Fluid display scale */
+  --text-display-xl: clamp(3rem, 1.2rem + 6.6vw, 8.25rem);
+  --text-display-lg: clamp(2.5rem, 1.3rem + 4.4vw, 5.75rem);
+  --text-display-md: clamp(2.1rem, 1.4rem + 2.6vw, 4rem);
+  --text-display-sm: clamp(1.6rem, 1.2rem + 1.5vw, 2.6rem);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+
+  --breakpoint-xs: 26rem;
+  --breakpoint-3xl: 112rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .theme-dark ::selection {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@layer components {
+  .container-x {
+    width: 100%;
+    margin-inline: auto;
+    max-width: 104rem;
+    padding-inline: clamp(1.25rem, 0.6rem + 2.8vw, 3.5rem);
+  }
+  .font-display {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  /* the grey second voice in headlines: lighter serif italic */
+  .font-display .italic {
+    font-weight: 500;
+  }
+  /* body copy: comfortable size; monospace is kept for small labels only */
+  main p:not(.font-display):not(.eyebrow):not(.mono-note) {
+    font-size: max(1rem, 1em);
+    line-height: 1.65;
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .grain-off::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.07;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.5s var(--ease-out-expo);
+  }
+  .link-underline:hover,
+  .link-underline:focus-visible {
+    background-size: 100% 1px;
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.animate-marquee {
+  animation: marquee 40s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.logo-rail {
+  animation: marquee var(--rail-speed, 70s) linear infinite;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+.logo-rail[data-reverse="true"] {
+  animation-direction: reverse;
+}
+.logo-wall:hover .logo-rail {
+  animation-play-state: paused;
+}
+
+/* ---------- Homepage (Windborne-style) ---------- */
+.mono-note {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.75;
+  color: var(--color-stone);
+}
+
+/* Hero: a fanned deck of client photos that spreads into a row on scroll */
+.hero-deck {
+  --w: min(15vw, 230px, calc((100svh - 430px) * 0.75));
+  --m: clamp(0, calc((var(--p, 0) - 0.08) * 1.9), 1);
+}
+@media (max-width: 767px) {
+  .hero-deck { --w: 42vw; --lift: 0px; }
+}
+.hero-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--w);
+  margin-left: calc(var(--w) / -2);
+  margin-top: calc(var(--w) * -0.6667);
+  z-index: calc(10 + var(--i));
+  transform:
+    translateX(calc((1 - var(--m)) * var(--i) * var(--w) * 0.3 + var(--m) * var(--i) * var(--w) * 1.14))
+    translateY(calc((1 - var(--m)) * var(--i) * -16px))
+    translateY(calc(var(--m) * var(--lift, -7svh)))
+    rotateY(calc((1 - var(--m)) * -34deg));
+  will-change: transform;
+  backface-visibility: hidden;
+}
+.hero-card-in {
+  animation: deal-in 1.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(0.25s + (var(--i) + 2) * 0.08s);
+}
+@keyframes deal-in {
+  from { opacity: 0; transform: translateY(70px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+.hero-cap {
+  opacity: clamp(0, calc((var(--p, 0) - 0.5) * 3.2), 1);
+  transform: translateY(calc((1 - clamp(0, calc((var(--p, 0) - 0.5) * 3.2), 1)) * 10px));
+}
+.hero-fade {
+  opacity: clamp(0, calc(1 - var(--p, 0) * 6), 1);
+}
+.hero-title {
+  opacity: clamp(0, calc(1 - (var(--p, 0) - 0.12) * 3), 1);
+  transform: translateY(calc(var(--p, 0) * -60px));
+}
+
+/* Services heading: a staircase that settles into one line */
+.stair { padding-bottom: calc((1 - var(--p, 1)) * 2.3em); }
+.stair-word { display: inline-block; transform: translateY(calc((1 - var(--p, 1)) * var(--i) * 1.15em)); }
+
+/* Statement that fills from grey to white */
+.fill-text { color: color-mix(in oklab, var(--color-ink) calc(var(--p, 1) * 100%), #4a4a4a); }
+
+/* Horizontal project gallery */
+.gallery-track { transform: translate3d(calc(var(--p, 0) * var(--track, 0px) * -1), 0, 0); will-change: transform; }
+
+/* Tool icons that gather, then spread */
+.tool-tile { transform: translateX(calc((1 - var(--p, 1)) * var(--i) * -62px)) rotate(calc((1 - var(--p, 1)) * var(--i) * 5deg)); }
+
+/* Results ticker: pure CSS rotation */
+.ticker { display: grid; }
+.ticker > * { grid-area: 1 / 1; opacity: 0; animation: ticker 20s infinite; animation-delay: calc(var(--i) * 4s); }
+@keyframes ticker {
+  0% { opacity: 0; transform: translateY(24px); }
+  3%, 17% { opacity: 1; transform: none; }
+  20%, 100% { opacity: 0; transform: translateY(-24px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticker > * { animation: none; }
+  .ticker > :first-child { opacity: 1; }
+}
+
+/* Results slider: three results, each held for a few seconds, sliding left in turn */
+.results-track {
+  animation: results-3 var(--dur, 16.5s) cubic-bezier(0.7, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+@keyframes results-3 {
+  0%, 28% { transform: translateX(0); }
+  33.33%, 61.66% { transform: translateX(-25%); }
+  66.66%, 95% { transform: translateX(-50%); }
+  100% { transform: translateX(-75%); }
+}
+.results-bar {
+  transform: scaleX(0);
+  animation: results-bar var(--dur, 16.5s) linear infinite both;
+  animation-delay: calc(var(--k) * var(--dur, 16.5s) / 3);
+}
+@keyframes results-bar {
+  0% { transform: scaleX(0); }
+  33.2% { transform: scaleX(1); }
+  33.4%, 100% { transform: scaleX(0); }
+}
+.results-slider:hover .results-track,
+.results-slider:hover .results-bar { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .results-track, .results-bar { animation: none; }
+}

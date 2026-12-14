@@ -1,0 +1,61 @@
+import Image from "next/image";
+import type { PortfolioItem } from "@/content/portfolio";
+import SiteTile from "@/components/visuals/SiteTile";
+
+/** Screenshots are captured at 1266x520 (top of the live homepage). */
+export const SHOT_ASPECT = "aspect-[1266/520]";
+
+function host(url: string) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
+/** A quiet browser window around a client site screenshot, shown uncropped. */
+export default function BrowserFrame({
+  item,
+  sizes = "(min-width: 768px) 50vw, 100vw",
+  className = "",
+  priority = false,
+  eager = false,
+}: {
+  item: PortfolioItem;
+  sizes?: string;
+  className?: string;
+  priority?: boolean;
+  /** Load straight away (for images inside scroll-driven tracks). */
+  eager?: boolean;
+}) {
+  return (
+    <div className={`overflow-hidden rounded-xl border border-[#2a2b2e] bg-[#0f1011] shadow-[0_24px_60px_-28px_rgba(0,0,0,0.9)] ${className}`}>
+      <div className="flex h-8 items-center gap-3 border-b border-[#232427] px-3">
+        <span className="flex gap-1.5" aria-hidden="true">
+          <i className="h-2.5 w-2.5 rounded-full bg-[#3a3b3f]" />
+          <i className="h-2.5 w-2.5 rounded-full bg-[#3a3b3f]" />
+          <i className="h-2.5 w-2.5 rounded-full bg-[#3a3b3f]" />
+        </span>
+        <span className="mx-auto max-w-[60%] truncate rounded-md bg-[#1a1b1e] px-3 py-0.5 font-mono text-[0.68rem] text-stone">
+          {host(item.url)}
+        </span>
+        <span className="w-[42px]" aria-hidden="true" />
+      </div>
+      <div className={`relative ${SHOT_ASPECT} overflow-hidden bg-graphite`}>
+        {item.image ? (
+          <Image
+            src={item.image}
+            alt={`${item.name} homepage`}
+            fill
+            priority={priority}
+            loading={priority ? undefined : eager ? "eager" : "lazy"}
+            sizes={sizes}
+            className="object-cover object-top transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.03]"
+          />
+        ) : (
+          <SiteTile item={item} compact className="!p-4" />
+        )}
+      </div>
+    </div>
+  );
+}
