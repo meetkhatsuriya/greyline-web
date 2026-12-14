@@ -5,7 +5,7 @@ import Faq from "@/components/sections/Faq";
 import LineReveal from "@/components/motion/LineReveal";
 import Reveal from "@/components/motion/Reveal";
 import JsonLd from "@/components/seo/JsonLd";
-import { packages, pricingFaqs, websiteAddOns } from "@/content/pricing";
+import { everyProject, packages, pricingFaqs, websiteAddOns } from "@/content/pricing";
 import { CurrencySwitcher, PriceRange } from "@/components/ui/Price";
 import { pageMeta } from "@/lib/metadata";
 
@@ -41,11 +41,32 @@ export default function PricingPage() {
         <div className="container-x">
           <p className="eyebrow text-ink">Websites</p>
           <LineReveal className="font-display mt-4 mb-6 text-display-md leading-[1.02]" lines={["One-off projects.", <span key="w" className="italic text-mute">Delivered fast.</span>]} />
-          <Reveal className="mb-16 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <p className="max-w-xl text-sm text-stone">Add-ons: {websiteAddOns.join(" · ")}.</p>
+          <Reveal className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <p className="max-w-xl text-ash">Three fixed-scope packages. You get the price and the launch date in writing before any work starts.</p>
             <CurrencySwitcher />
           </Reveal>
           <WebsitePackages />
+
+          {/* what every project includes */}
+          <Reveal className="mt-16 grid gap-px overflow-hidden rounded-[20px] border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
+            {everyProject.map((e, i) => (
+              <div key={e.title} className="bg-paper p-7">
+                <p className="font-mono text-[0.68rem] text-stone [font-variant-numeric:tabular-nums]">{String(i + 1).padStart(2, "0")}</p>
+                <p className="font-display mt-4 text-xl">{e.title}</p>
+                <p className="mt-2 text-sm leading-relaxed text-ash">{e.body}</p>
+              </div>
+            ))}
+          </Reveal>
+
+          {/* add-ons */}
+          <Reveal className="mt-10 flex flex-col gap-5 md:flex-row md:items-center">
+            <p className="shrink-0 font-mono text-[0.68rem] uppercase tracking-[0.14em] text-stone md:w-40">Optional add-ons</p>
+            <ul className="flex flex-wrap gap-2">
+              {websiteAddOns.map((a) => (
+                <li key={a} className="rounded-full border border-white/15 px-4 py-2 text-sm text-ash">{a}</li>
+              ))}
+            </ul>
+          </Reveal>
         </div>
       </section>
 

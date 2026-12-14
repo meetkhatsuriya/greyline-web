@@ -17,7 +17,7 @@ export type Result = {
 /**
  * Client results that slide sideways on their own, one at a time.
  * Every slide sits in the same spot and moves on its own small layer (only two move at once),
- * which keeps it smooth. Pure CSS, so it also runs in the static preview. Hovering pauses it.
+ * which keeps it smooth. Pure CSS, so it also runs in the static preview.
  */
 export default function ResultsSlider({ items }: { items: Result[] }) {
   const n = items.length;
@@ -49,7 +49,7 @@ export default function ResultsSlider({ items }: { items: Result[] }) {
           >
             <div className="relative aspect-[3/4] w-[62%] overflow-hidden rounded-[18px] bg-graphite ring-1 ring-white/10 sm:w-[44%] md:col-span-4 md:w-full">
               {r.photo ? (
-                <Image src={r.photo} alt={r.client} fill loading="eager" sizes="(min-width: 768px) 30vw, 60vw" className="object-cover" />
+                <Image src={r.photo} alt={r.client} fill loading="eager" quality={90} sizes="(min-width: 768px) 34vw, 70vw" className="object-cover" />
               ) : (
                 <div className="absolute inset-0 flex flex-col justify-between bg-[radial-gradient(120%_80%_at_20%_10%,#2a2a2a_0%,#111_55%,#0a0a0a_100%)] p-7">
                   <span className="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-stone">{r.client}</span>

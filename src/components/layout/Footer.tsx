@@ -47,7 +47,7 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="bg-[#161616] text-ink">
+    <footer data-hide-cta className="bg-[#161616] text-ink">
       <div className="container-x grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.2fr_repeat(4,1fr)]">
         <div className="flex flex-col justify-between gap-8">
           <Link href="/" aria-label="Greyline Web, home" className="w-fit">

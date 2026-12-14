@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import Script from "next/script";
 import type { CSSProperties } from "react";
@@ -63,20 +62,20 @@ const galleryShape = [
   { w: "clamp(280px,31vw,500px)", y: "9vh" },
 ];
 
-const tools: BrandName[] = ["shopify", "wordpress", "webflow", "figma", "nextjs", "googleanalytics", "googleads", "meta", "whatsapp", "hubspot", "zapier"];
+const tools: BrandName[] = ["shopify", "framer", "vercel", "stripe", "semrush", "sanity", "googletagmanager", "make", "calendly"];
 
 const process = [
-  { step: "Brief", when: "Day 1", image: "/process/brief.webp" },
-  { step: "Design", when: "Days 2–3", image: "/process/design.webp" },
-  { step: "Build", when: "Days 4–6", image: "/process/build.webp" },
-  { step: "Launch", when: "Day 7", image: "/process/launch.webp" },
+  { step: "Brief", when: "Day 1" },
+  { step: "Design", when: "Days 2–3" },
+  { step: "Build", when: "Days 4–6" },
+  { step: "Launch", when: "Day 7" },
 ]
 
 const results: Result[] = [
-  { client: "Only Watches", metric: "+38% jump in mobile checkout completion.", photo: "/hero/only-watches.webp", url: "https://onlywatches.in/" },
-  { client: "Salvatori", metric: "$140k+ in recovered cart revenue.", photo: "/hero/salvatori.webp", url: "https://www.salvatoriofficial.com/" },
-  { client: "Lunour", metric: "3.1x profitable ROAS sustained over 6 months.", photo: "/hero/lunour.webp", url: "https://lunourofficial.com/" },
-  { client: "Magana", metric: "Conversion rate up from 1.9% to 3.2%.", photo: "/hero/magana.webp", url: "https://maganawatches.com/" },
+  { client: "Only Watches", metric: "+38% jump in mobile checkout completion.", photo: "/results/only-watches.webp", url: "https://onlywatches.in/" },
+  { client: "Lunour", metric: "3.1x profitable ROAS sustained over 6 months.", photo: "/results/lunour.webp", url: "https://lunourofficial.com/" },
+  { client: "Magana", metric: "Conversion rate up from 1.9% to 3.2%.", photo: "/results/magana.webp", url: "https://maganawatches.com/" },
+  { client: "Salvatori", metric: "$140k+ in recovered cart revenue.", photo: "/results/salvatori.webp", url: "https://www.salvatoriofficial.com/" },
 ]
 
 function Eyebrow({ children }: { children: string }) {
@@ -138,10 +137,10 @@ export default function Home() {
       </section>
 
       {/* Outcomes */}
-      <section className="bg-paper pb-28 md:pb-40" aria-label="Typical outcomes">
-        <dl className="container-x grid gap-14 md:grid-cols-3 md:gap-8">
+      <section data-hide-cta className="bg-paper pb-28 md:pb-40" aria-label="Typical outcomes">
+        <dl className="container-x grid gap-12 sm:grid-cols-3 sm:gap-6 lg:gap-8">
           {outcomes.map((o) => (
-            <Reveal key={o.label} className="flex items-start justify-center gap-3">
+            <Reveal key={o.label} className="flex flex-col items-center gap-3 lg:flex-row lg:items-start lg:justify-center">
               <dt className="sr-only">{o.label}</dt>
               <dd className="font-display whitespace-nowrap text-[clamp(2.8rem,1.8rem+3vw,4.6rem)] leading-none tracking-[-0.01em] [font-variant-numeric:lining-nums]">
                 {o.pre}
@@ -161,10 +160,10 @@ export default function Home() {
 
       {/* Statement */}
       <section className="bg-paper pb-28 md:pb-44">
-        <h2 data-scene="enter" data-scene-start="0.95" data-scene-end="0.45" className="fill-text font-display mx-auto max-w-[1100px] px-6 text-center text-[clamp(2.4rem,1.4rem+3.6vw,5rem)] leading-[1.08]">
-          Designed to sell.
+        <h2 data-scene="enter" data-scene-start="0.92" data-scene-end="0.4" className="font-display mx-auto max-w-[1100px] px-6 text-center text-[clamp(2.4rem,1.4rem+3.6vw,5rem)] leading-[1.28]">
+          <span className="marker" style={{ "--a": 0 } as CSSProperties}>Designed to sell.</span>
           <br />
-          Not just to look good.
+          <span className="marker" style={{ "--a": 1 } as CSSProperties}>Not just to look good.</span>
         </h2>
       </section>
 
@@ -187,15 +186,15 @@ export default function Home() {
           </Reveal>
         </div>
       </section>
-      <section data-scene="pin" data-scene-min="768" className="relative bg-paper md:h-[340vh]">
-        <div className="overflow-x-auto pb-10 md:sticky md:top-0 md:flex md:h-svh md:items-center md:overflow-hidden md:pb-0">
-          <ul data-track className="gallery-track flex w-max items-start gap-6 px-6 md:gap-10 md:px-[6vw]">
+      <section data-scene="pin" data-scene-min="1024" className="relative bg-paper lg:h-[340vh]">
+        <div className="snap-x snap-mandatory overflow-x-auto pb-10 [scrollbar-width:none] lg:sticky lg:top-0 lg:flex lg:h-svh lg:snap-none lg:items-center lg:overflow-hidden lg:pb-0">
+          <ul data-track className="gallery-track flex w-max items-start gap-5 px-6 sm:gap-8 lg:gap-10 lg:px-[6vw]">
             {gallery.map((p, i) => {
               const g = galleryShape[i % galleryShape.length];
               return (
-                <li key={p.slug} className="shrink-0 md:[margin-top:var(--y)]" style={{ width: g.w, "--y": g.y } as CSSProperties}>
+                <li key={p.slug} className="w-[80vw] shrink-0 snap-center sm:w-[46vw] lg:w-[var(--w)] lg:[margin-top:var(--y)]" style={{ "--w": g.w, "--y": g.y } as CSSProperties}>
                   <a href={p.url} target="_blank" rel="noopener noreferrer" className="group block" data-track="portfolio_click" data-track-label={p.slug}>
-                    <BrowserFrame item={p} sizes="(min-width: 768px) 34vw, 80vw" eager />
+                    <BrowserFrame item={p} sizes="(min-width: 1024px) 34vw, (min-width: 640px) 46vw, 80vw" eager />
                     <p className="mt-4 flex justify-between gap-4 font-mono text-[0.72rem]">
                       <span className="text-ink">{p.name}</span>
                       <span className="text-stone">{p.location}</span>
@@ -215,7 +214,7 @@ export default function Home() {
             <span
               key={t}
               className="tool-tile flex h-14 w-14 items-center justify-center rounded-[16px] shadow-[0_14px_30px_-12px_rgba(0,0,0,0.9)] ring-1 ring-white/10 md:h-[76px] md:w-[76px] md:rounded-[20px]"
-              style={{ "--i": i - (tools.length - 1) / 2, background: t === "nextjs" ? "#111" : brandIcons[t].hex } as CSSProperties}
+              style={{ "--i": i - (tools.length - 1) / 2, background: ["vercel", "sanity"].includes(t) ? "#161616" : brandIcons[t].hex } as CSSProperties}
               title={brandIcons[t].title}
             >
               <BrandGlyph name={t} size={34} color="#fff" />
@@ -243,20 +242,19 @@ export default function Home() {
           </Reveal>
         </div>
 
-        <div className="mx-auto mt-16 grid max-w-[1180px] grid-cols-2 gap-3 px-4 md:mt-24 md:grid-cols-4 md:px-6">
+        <ol className="mx-auto mt-14 grid max-w-[1040px] grid-cols-2 gap-y-10 px-6 md:mt-16 md:grid-cols-4">
           {process.map((p, i) => (
-            <Reveal key={p.step} delay={i * 0.06} className="group relative aspect-[3/4] overflow-hidden rounded-[6px]">
-              <Image src={p.image} alt="" fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04]" />
-              <span aria-hidden className="absolute inset-0 bg-black/45 transition-colors duration-500 group-hover:bg-black/30" />
-              <span className="absolute inset-0 flex flex-col items-center justify-center text-center [text-shadow:0_2px_18px_rgba(0,0,0,0.7)]">
-                <span className="font-display text-[clamp(1.7rem,1.2rem+1.4vw,2.6rem)] leading-none">{p.step}</span>
-                <span className="mt-3 font-mono text-xs text-white/80">{p.when}</span>
-              </span>
+            <Reveal as="li" key={p.step} delay={i * 0.06} className="relative border-t border-line pr-6 pt-6">
+              <span aria-hidden className="absolute -top-[3px] left-0 h-[5px] w-[5px] rounded-full bg-ink" />
+              <p className="font-mono text-xs text-stone [font-variant-numeric:tabular-nums]">{String(i + 1).padStart(2, "0")}</p>
+              <p className="font-display mt-4 text-[clamp(1.8rem,1.3rem+1.4vw,2.6rem)] leading-none">{p.step}</p>
+              <p className="mt-3 font-mono text-xs text-ash">{p.when}</p>
             </Reveal>
           ))}
-        </div>
+        </ol>
 
         {businessSite?.fromUsd && (
+          <div data-hide-cta>
           <Reveal className="container-x mt-16 flex flex-col items-start justify-between gap-8 border-t border-line pt-12 md:mt-20 md:flex-row md:items-end">
             <div>
               <p className="font-mono text-xs uppercase tracking-[0.12em] text-stone">Business websites from</p>
@@ -270,11 +268,12 @@ export default function Home() {
               <Button href={startWebsiteHref} track="cta_click" trackLabel="home_pricing_start">Start your website</Button>
             </div>
           </Reveal>
+          </div>
         )}
       </section>
 
       {/* Results */}
-      <section className="bg-paper py-24 md:py-36" aria-label="Client results">
+      <section data-hide-cta className="bg-paper py-24 md:py-36" aria-label="Client results">
         <div className="container-x">
           <Eyebrow>Results</Eyebrow>
           <Reveal as="h2" className="font-display mt-8 mb-14 max-w-[900px] text-[clamp(2.4rem,1.5rem+3vw,4.4rem)] leading-[1.1] md:mb-20">
@@ -287,7 +286,7 @@ export default function Home() {
       </section>
 
       {/* Contact */}
-      <section id="contact" className="border-t border-line bg-paper py-24 md:py-36">
+      <section id="contact" data-hide-cta className="border-t border-line bg-paper py-24 md:py-36">
         <div className="container-x grid gap-16 md:grid-cols-12">
           <div className="md:col-span-5">
             <Eyebrow>Start your website</Eyebrow>

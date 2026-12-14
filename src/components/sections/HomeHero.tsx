@@ -5,7 +5,7 @@ import { portfolio, portfolioCountries } from "@/content/portfolio";
 import { startWebsiteHref } from "@/lib/site";
 
 /** Lifestyle photos taken from each client's live site, in deck order (left to right). */
-const deck = ["arlo-stone", "emerald-house-jaipur", "magana", "loukiya", "unsaid"];
+const deck = ["lunour", "emerald-house-jaipur", "magana", "loukiya", "unsaid"];
 
 /**
  * Hero, modelled on windborne.solutions: a big headline, short notes either side,

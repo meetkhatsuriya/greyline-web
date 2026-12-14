@@ -20,7 +20,7 @@ export default function ContactPage() {
   return (
     <>
       <PageHero lines={["Start your website"]} intro="Tell us a little about your business. We reply within one business day with a scope, a fixed price and a launch date." />
-      <section id="enquiry" className="scroll-mt-24 bg-paper pb-32">
+      <section id="enquiry" data-hide-cta className="scroll-mt-24 bg-paper pb-32">
         <div className="mx-auto max-w-[760px] px-6">
           <EnquiryForm intent="project" />
 

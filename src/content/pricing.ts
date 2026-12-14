@@ -141,13 +141,13 @@ export const pricingFaqs = [
  * WEBSITE PROJECTS - the core offer. One-off fixed-scope builds.
  * Prices are set in USD and shown in the visitor's local currency
  * (see src/lib/currency.ts, where exact local prices can be fixed).
- * Leave `fromUsd` undefined to show "Quoted in 24h".
+ * Leave `fromUsd` undefined to show "Custom quote".
  * ⚠ Confirm prices and timelines before launch.
  */
 export type WebsitePackage = {
   slug: string;
   name: string;
-  /** "From" price in USD. Shown in the visitor's own currency. Leave out to show "Quoted in 24h". */
+  /** "From" price in USD. Shown in the visitor's own currency. Leave out to show "Custom quote". */
   fromUsd?: number;
   timeline: string;
   forWho: string;
@@ -174,6 +174,7 @@ export const websitePackages: WebsitePackage[] = [
     name: "Business Website",
     fromUsd: 950,
     timeline: "From 7 days",
+    featured: true,
     forWho: "A complete, professional website for a growing business.",
     includes: [
       "Up to 5 pages, custom designed",
@@ -198,6 +199,14 @@ export const websitePackages: WebsitePackage[] = [
       "Training on managing products and orders",
     ],
   },
+];
+
+/** Shown under the packages: what every website project includes. Keep in line with the Terms page. */
+export const everyProject = [
+  { title: "Fixed price and date", body: "Agreed in writing before we start." },
+  { title: "You own it", body: "Site, domain, content and accounts stay in your name." },
+  { title: "Built to perform", body: "Mobile-first, fast and ready for search." },
+  { title: "30 days of fixes", body: "Anything we built, fixed free after launch." },
 ];
 
 export const websiteAddOns = [
