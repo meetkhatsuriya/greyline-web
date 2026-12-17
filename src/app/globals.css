@@ -210,6 +210,11 @@
     scale(calc(1 + var(--m) * (var(--s, 1) - 1)));
   will-change: transform;
 }
+/* Caption text scales with the card (as on windborne.solutions), so it never crowds a narrow window */
+.hero-cap-top { padding-bottom: calc(var(--w) * 0.06); }
+.hero-cap-name { font-size: clamp(11px, calc(var(--w) * 0.075), 14px); line-height: 1.5; }
+.hero-cap-line { font-size: clamp(10px, calc(var(--w) * 0.06), 11px); line-height: 1.45; }
+.hero-cap-sell { padding-top: calc(var(--w) * 0.12); font-size: clamp(10px, calc(var(--w) * 0.06), 11px); line-height: 1.45; }
 .hero-cap {
   opacity: clamp(0, calc((var(--p, 0) - 0.5) * 3.2), 1);
   transform: translateY(calc((1 - clamp(0, calc((var(--p, 0) - 0.5) * 3.2), 1)) * 10px));

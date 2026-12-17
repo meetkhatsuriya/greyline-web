@@ -11,6 +11,8 @@ const deckResult: Record<string, string> = {
   lunour: "3.1x profitable ROAS",
   magana: "1.9% \u2192 3.2% conversion rate",
 };
+/** Display names, so every caption uses the same case. */
+const deckName: Record<string, string> = { lunour: "Lunour" };
 /** Windborne's row: the middle card is largest, the outer ones smallest; x is in card widths from the centre. */
 const deckScale = [0.92, 0.98, 1.1, 1, 0.96];
 const deckX = [-2.1, -1.1, 0, 1.11, 2.14];
@@ -62,16 +64,16 @@ export default function HomeHero() {
             {cards.map((c, i) => (
               <figure key={c.slug} className="hero-card" style={{ "--i": i - 2, "--x": deckX[i], "--s": deckScale[i] } as CSSProperties}>
                 <div className="hero-card-in" style={{ "--i": i - 2 } as CSSProperties}>
-                  <figcaption className="hero-cap absolute bottom-full left-0 hidden w-full px-[5%] pb-4 md:block">
-                    <span className="block font-mono text-[0.875rem] leading-[1.6] text-stone">{c.name}</span>
-                    <span className="block font-mono text-[0.6875rem] font-medium leading-[1.5] text-ink">
-                      {deckResult[c.slug] ?? `${c.platform ? `${c.platform} · ` : ""}${c.location}`}
+                  <figcaption className="hero-cap hero-cap-top absolute bottom-full left-0 hidden w-full px-[5%] md:block">
+                    <span className="hero-cap-name block font-mono text-stone">{deckName[c.slug] ?? c.name}</span>
+                    <span className="hero-cap-line block font-mono font-medium text-ink">
+                      {deckResult[c.slug] ?? c.location}
                     </span>
                   </figcaption>
                   <div className="relative aspect-[4/5] overflow-hidden rounded-[11.5%/9.2%] bg-graphite ring-1 ring-white/10">
                     <Image src={`/hero/${c.slug}.webp`} alt={`${c.name}, a website by Greyline Web`} fill priority={i === 2} sizes="(min-width: 768px) 260px, 42vw" className="object-cover" />
                   </div>
-                  <p className="hero-cap absolute left-0 top-full hidden w-full px-[5%] pt-8 font-mono text-[0.6875rem] leading-[1.5] text-stone md:block">{c.sells}</p>
+                  <p className="hero-cap hero-cap-sell absolute left-0 top-full hidden w-full px-[5%] font-mono text-stone md:block">{c.sells}</p>
                 </div>
               </figure>
             ))}
