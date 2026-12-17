@@ -272,3 +272,6 @@
   .result-slide:not(:first-child) { display: none; }
 }
 
+
+/* Hide the sideways scrollbar on swipe rows in Safari and Chrome (Firefox uses scrollbar-width) */
+.no-scrollbar::-webkit-scrollbar { display: none; }

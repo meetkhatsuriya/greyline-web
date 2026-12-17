@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { useEffect, useState } from "react";
 import Logo from "@/components/brand/Logo";
-import { nav, site, whatsappHref } from "@/lib/site";
+import { nav, site, startWebsiteHref, whatsappHref } from "@/lib/site";
 
 export default function Header() {
   const pathname = usePathname();
@@ -90,19 +90,23 @@ export default function Header() {
             animate={{ clipPath: "inset(0 0 0% 0)" }}
             exit={{ clipPath: "inset(0 0 100% 0)" }}
             transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
-            className="theme-dark fixed inset-0 z-40 flex flex-col bg-paper text-ink lg:hidden"
+            className="theme-dark fixed inset-0 z-[45] flex flex-col overflow-y-auto bg-paper text-ink lg:hidden"
           >
-            <nav aria-label="Mobile" className="container-x flex flex-1 flex-col justify-center pt-24">
-              <ul className="space-y-1">
+            <nav aria-label="Mobile" className="container-x flex flex-1 flex-col pt-28">
+              <ul className="border-t border-line-dark">
                 {[{ label: "Home", href: "/" }, ...nav, { label: "Contact", href: "/contact" }].map((item, i) => (
-                  <li key={item.href} className="overflow-hidden">
+                  <li key={item.href} className="overflow-hidden border-b border-line-dark">
                     <motion.div
                       initial={{ y: "100%" }}
                       animate={{ y: "0%" }}
-                      transition={{ duration: 0.8, delay: 0.25 + i * 0.05, ease: [0.16, 1, 0.3, 1] }}
+                      transition={{ duration: 0.7, delay: 0.2 + i * 0.04, ease: [0.16, 1, 0.3, 1] }}
                     >
-                      <Link href={item.href} className="font-display block py-1 text-[clamp(2.4rem,11vw,4.5rem)] leading-[1.05]">
-                        {item.label}
+                      <Link href={item.href} className="flex items-center justify-between py-4">
+                        <span className="flex items-baseline gap-4">
+                          <span className="font-mono text-[0.68rem] text-stone [font-variant-numeric:tabular-nums]">{String(i + 1).padStart(2, "0")}</span>
+                          <span className={`font-display text-[1.75rem] leading-none ${isActive(item.href) ? "text-ink" : "text-ink/90"}`}>{item.label}</span>
+                        </span>
+                        <span aria-hidden className="text-stone">&rarr;</span>
                       </Link>
                     </motion.div>
                   </li>
@@ -113,13 +117,16 @@ export default function Header() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.6 }}
-              className="container-x flex flex-col gap-4 border-t border-line-dark py-8 text-sm text-ash"
+              className="container-x flex flex-col gap-5 pb-10 pt-6 text-sm text-ash"
             >
-              <Link href="/growth-audit" className="text-ink">Request a free growth audit →</Link>
-              <div className="flex flex-wrap gap-x-6 gap-y-2">
+              <Link href={startWebsiteHref} className="flex items-center justify-center rounded-full bg-ink py-4 text-[0.8rem] font-medium uppercase tracking-[0.12em] text-paper" data-track="cta_click" data-track-label="menu_start_website">
+                Start your website
+              </Link>
+              <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+                <Link href="/growth-audit" className="text-ink">Free growth audit &rarr;</Link>
                 {site.contact.email && <a href={`mailto:${site.contact.email}`} data-track="email_click">{site.contact.email}</a>}
                 {whatsappHref && <a href={whatsappHref} target="_blank" rel="noopener noreferrer" data-track="whatsapp_click">WhatsApp</a>}
-                <span>Remote-first · Dubai</span>
+                <span className="text-stone">Remote-first · Dubai</span>
               </div>
             </motion.div>
           </motion.div>

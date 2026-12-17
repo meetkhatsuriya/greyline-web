@@ -18,7 +18,6 @@ type Params = { params: Promise<{ slug: string }> };
 export function generateStaticParams() {
   return services.map((s) => ({ slug: s.slug }));
 }
-export const dynamicParams = false;
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const s = getService((await params).slug);

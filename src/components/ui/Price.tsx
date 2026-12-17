@@ -79,7 +79,7 @@ export function CurrencySwitcher({ className = "" }: { className?: string }) {
           data-currency-switcher
           aria-label="Currency"
           suppressHydrationWarning
-          className="cursor-pointer appearance-none rounded-full border border-line bg-transparent py-1.5 pl-3 pr-7 font-mono text-xs text-ink outline-none transition-colors hover:border-stone focus-visible:border-ink"
+          className="cursor-pointer appearance-none rounded-full border border-line bg-transparent py-1.5 pl-3 pr-7 font-mono text-[16px] text-ink outline-none md:text-xs transition-colors hover:border-stone focus-visible:border-ink"
         >
           {CURRENCIES.map((c) => (
             <option key={c} value={c} className="bg-paper text-ink">

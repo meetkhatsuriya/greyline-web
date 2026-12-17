@@ -119,8 +119,13 @@ export default function Home() {
         <ol className="container-x mt-20 md:mt-28">
           {services.map((s, i) => (
             <Reveal as="li" key={s.n} delay={i * 0.05}>
-              <Link href={s.href} className="group grid items-center gap-6 py-10 md:grid-cols-12 md:py-14">
-                <span className="font-mono text-xs text-stone md:col-span-1 md:self-start md:pt-3">{s.n}</span>
+              <Link href={s.href} className="group grid items-center gap-5 border-b border-line py-9 md:grid-cols-12 md:gap-6 md:border-b-0 md:py-14">
+                <div className="flex items-center justify-between md:contents">
+                  <span className="font-mono text-xs text-stone md:col-span-1 md:self-start md:pt-3">{s.n}</span>
+                  <span className="md:hidden">
+                    <BrandGlyph name={s.icon} size={44} />
+                  </span>
+                </div>
                 <h3 className="font-display text-[clamp(1.9rem,1.5rem+1.2vw,2.6rem)] leading-[1.12] md:col-span-4">
                   {s.title[0]}
                   <br />
@@ -186,8 +191,23 @@ export default function Home() {
           </Reveal>
         </div>
       </section>
-      <section data-scene="pin" data-scene-min="1024" className="relative bg-paper lg:h-[340vh]">
-        <div className="snap-x snap-mandatory overflow-x-auto pb-10 [scrollbar-width:none] lg:sticky lg:top-0 lg:flex lg:h-svh lg:snap-none lg:items-center lg:overflow-hidden lg:pb-0">
+      <section className="bg-paper pb-6 lg:hidden" aria-label="Selected projects">
+        <ul className="container-x grid gap-x-6 gap-y-10 sm:grid-cols-2">
+          {gallery.slice(0, 6).map((p) => (
+            <li key={p.slug}>
+              <a href={p.url} target="_blank" rel="noopener noreferrer" className="group block" data-track="portfolio_click" data-track-label={p.slug}>
+                <BrowserFrame item={p} sizes="(min-width: 640px) 46vw, 92vw" />
+                <p className="mt-4 flex justify-between gap-4 font-mono text-[0.72rem]">
+                  <span className="text-ink">{p.name}</span>
+                  <span className="text-stone">{p.location}</span>
+                </p>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section data-scene="pin" data-scene-min="1024" className="relative hidden bg-paper lg:block lg:h-[340vh]">
+        <div className="no-scrollbar snap-x snap-mandatory overflow-x-auto pb-10 [scrollbar-width:none] lg:sticky lg:top-0 lg:flex lg:h-svh lg:snap-none lg:items-center lg:overflow-hidden lg:pb-0">
           <ul data-track className="gallery-track flex w-max items-start gap-5 px-6 sm:gap-8 lg:gap-10 lg:px-[6vw]">
             {gallery.map((p, i) => {
               const g = galleryShape[i % galleryShape.length];
