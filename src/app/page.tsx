@@ -84,7 +84,7 @@ function Eyebrow({ children }: { children: string }) {
 
 export default function Home() {
   const gallery = galleryOrder.map((s) => portfolio.find((p) => p.slug === s)!).filter(Boolean);
-  const businessSite = websitePackages.find((p) => p.slug === "business-website");
+  const landingPage = websitePackages.find((p) => p.slug === "landing-page");
 
   return (
     <>
@@ -273,15 +273,15 @@ export default function Home() {
           ))}
         </ol>
 
-        {businessSite?.fromUsd && (
+        {landingPage?.fromUsd && (
           <div data-hide-cta>
           <Reveal className="container-x mt-16 flex flex-col items-start justify-between gap-8 border-t border-line pt-12 md:mt-20 md:flex-row md:items-end">
             <div>
-              <p className="font-mono text-xs uppercase tracking-[0.12em] text-stone">Business websites from</p>
+              <p className="font-mono text-xs uppercase tracking-[0.12em] text-stone">Landing pages · fixed price</p>
               <p className="font-display mt-3 text-[clamp(2.4rem,1.8rem+2vw,3.6rem)] leading-none">
-                <Price usd={businessSite.fromUsd} id={businessSite.slug} />
+                <Price usd={landingPage.fromUsd} id={landingPage.slug} />
               </p>
-              <p className="mono-note mt-3">Fixed price, agreed before we start. Landing pages and Shopify stores are quoted within 24 hours.</p>
+              <p className="mono-note mt-3">One fixed price, live in 3 to 5 days. Business websites and Shopify stores are quoted to your requirements within 24 hours.</p>
             </div>
             <div className="flex flex-wrap gap-3">
               <Button href="/pricing" variant="outline">See pricing</Button>

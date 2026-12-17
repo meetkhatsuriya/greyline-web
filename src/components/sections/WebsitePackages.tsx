@@ -29,11 +29,11 @@ export default function WebsitePackages() {
           <p className="mt-3 min-h-[3rem] text-[0.95rem] leading-relaxed text-ash">{p.forWho}</p>
 
           <div className="mt-8 border-t border-white/10 pt-8">
-            <p className="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-stone">{p.fromUsd ? "Starting from" : "Price"}</p>
+            <p className="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-stone">{p.fromUsd ? "Fixed price" : "Price"}</p>
             <p className="font-display mt-3 text-[clamp(2rem,1.6rem+1vw,2.7rem)] leading-none [font-variant-numeric:lining-nums]">
               {p.fromUsd ? <Price usd={p.fromUsd} id={p.slug} /> : "Custom quote"}
             </p>
-            <p className="mt-3 text-xs text-stone">{p.fromUsd ? "One-off, fixed price" : "Fixed price, sent within 24 hours"}</p>
+            <p className="mt-3 text-xs text-stone">{p.fromUsd ? "One-off payment, no hidden extras" : "Based on your requirements, sent within 24 hours"}</p>
           </div>
 
           <ul className="mt-8 flex-1 space-y-3.5 border-t border-white/10 pt-8 text-[0.92rem]">

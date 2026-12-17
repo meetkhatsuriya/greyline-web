@@ -11,12 +11,13 @@ import { pageMeta } from "@/lib/metadata";
 
 export const metadata = pageMeta({
   title: "Pricing: Website Packages and Growth Retainers",
-  description: "Fixed-price website packages (landing pages, business websites and Shopify stores) delivered in about a week, plus optional monthly growth retainers.",
+  description: "Landing pages at one fixed price, plus business websites and Shopify stores quoted to your requirements within 24 hours. Optional monthly growth retainers.",
   path: "/pricing",
 });
 
 const faqKeep = [
   "How fast can you build my website?",
+  "How do you price business websites and Shopify stores?",
   "What do you need from me?",
   "Can I pay in my own currency?",
   "Do you guarantee leads or revenue?",
@@ -35,14 +36,14 @@ export default function PricingPage() {
           mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
         }}
       />
-      <PageHero lines={["Pricing"]} intro="One fixed price, agreed before we start. No hourly billing, no surprises." />
+      <PageHero lines={["Pricing"]} intro="Your price is agreed in writing before we start. No hourly billing, no surprises." />
 
       <section className="bg-paper pb-28 md:pb-36">
         <div className="container-x">
           <p className="eyebrow text-ink">Websites</p>
           <LineReveal className="font-display mt-4 mb-6 text-display-md leading-[1.02]" lines={["One-off projects.", <span key="w" className="italic text-mute">Delivered fast.</span>]} />
           <Reveal className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <p className="max-w-xl text-ash">Three fixed-scope packages. You get the price and the launch date in writing before any work starts.</p>
+            <p className="max-w-xl text-ash">Landing pages have one fixed price. Business websites and Shopify stores depend on what you need, so we send a written quote within 24 hours. Either way, the price and launch date are agreed before any work starts.</p>
             <CurrencySwitcher />
           </Reveal>
           <WebsitePackages />
@@ -75,7 +76,7 @@ export default function PricingPage() {
           <p className="eyebrow text-ink">After launch</p>
           <LineReveal className="font-display mt-4 mb-6 text-display-md leading-[1.02]" lines={["Monthly growth,", <span key="g" className="italic text-mute">when you&rsquo;re ready.</span>]} />
           <Reveal className="mb-14 max-w-xl text-ash">Optional retainers for ads, SEO, leads and automation. Ad budgets are paid separately to the platforms, and nothing is locked in beyond the first three months.</Reveal>
-          <ul className="border-t border-line">
+          <ul data-hide-cta className="border-t border-line">
             {packages.map((p) => (
               <Reveal as="li" key={p.slug} className="grid items-baseline gap-3 border-b border-line py-8 md:grid-cols-12">
                 <span className="font-display text-3xl md:col-span-4">{p.name}</span>

@@ -51,6 +51,7 @@ export const CURRENCY_NAME: Record<Cur, string> = {
 
 /** Exact local prices that replace the converted figure, keyed by price id. */
 export const PRICE_OVERRIDES: Record<string, Partial<Record<Cur, number>>> = {
+  "landing-page": { AED: 1650 },
   "business-website": { AED: 3500 },
 };
 

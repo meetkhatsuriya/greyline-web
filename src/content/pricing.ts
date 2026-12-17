@@ -19,7 +19,7 @@ export const packages: Package[] = [
   {
     slug: "digital-growth-starter",
     name: "Digital Growth Starter",
-    usd: [900, 1500],
+    usd: [500, 900],
     forWho: "For small businesses that need a stronger digital foundation.",
     bestFor: ["Local and service businesses", "Consultants", "Early-stage startups"],
     deliverables: [
@@ -35,7 +35,7 @@ export const packages: Package[] = [
   {
     slug: "growth-engine",
     name: "Growth Engine",
-    usd: [1800, 3000],
+    usd: [1000, 1800],
     forWho: "For businesses actively looking to acquire more customers.",
     bestFor: ["Real estate", "E-commerce", "Growing service companies"],
     deliverables: [
@@ -54,7 +54,7 @@ export const packages: Package[] = [
   {
     slug: "growth-partner",
     name: "Growth Partner",
-    usd: [3500, 6000],
+    usd: [2000, 3500],
     plus: true,
     forWho: "For established businesses that want an outsourced digital growth department.",
     bestFor: ["B2B companies", "Multi-location businesses", "Scaling brands"],
@@ -104,6 +104,10 @@ export const pricingFaqs = [
     a: "A typical business website of up to five pages goes live in about a week from the brief, once we have your content. Landing pages are faster; Shopify stores and larger sites usually take two to three weeks. We agree the launch date in writing before we start.",
   },
   {
+    q: "How do you price business websites and Shopify stores?",
+    a: "They depend on the number of pages, products, languages and integrations you need. Tell us about your project and we send a written quote with a fixed price and launch date within 24 hours. Once you approve it, that price does not change unless the scope does.",
+  },
+  {
     q: "What do you need from me?",
     a: "Your logo, text and photos (or we can help with copy and imagery as an add-on), access to your domain, and one person who can approve the design quickly. Fast approvals are what make fast launches possible.",
   },
@@ -147,7 +151,7 @@ export const pricingFaqs = [
 export type WebsitePackage = {
   slug: string;
   name: string;
-  /** "From" price in USD. Shown in the visitor's own currency. Leave out to show "Custom quote". */
+  /** Fixed price in USD. Shown in the visitor's own currency. Leave out to show "Custom quote". */
   fromUsd?: number;
   timeline: string;
   forWho: string;
@@ -159,6 +163,7 @@ export const websitePackages: WebsitePackage[] = [
   {
     slug: "landing-page",
     name: "Landing Page",
+    fromUsd: 450,
     timeline: "3–5 days",
     forWho: "One focused page for a launch, campaign or offer.",
     includes: [
@@ -172,7 +177,6 @@ export const websitePackages: WebsitePackage[] = [
   {
     slug: "business-website",
     name: "Business Website",
-    fromUsd: 950,
     timeline: "From 7 days",
     featured: true,
     forWho: "A complete, professional website for a growing business.",
