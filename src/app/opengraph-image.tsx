@@ -1,25 +1,85 @@
 import { ImageResponse } from "next/og";
-import { WORDMARK } from "@/components/brand/paths";
+import { MARK } from "@/components/brand/paths";
 
-export const alt = "Greyline Web: Design. Build. Launch.";
+export const alt = "Greyline Web: Design. Build. Launch. Automate.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default function OgImage() {
+async function loadFont(url: string) {
+  const res = await fetch(url);
+  return res.arrayBuffer();
+}
+
+export default async function OgImage() {
+  const [playfair, geist, geistMedium] = await Promise.all([
+    loadFont("https://cdn.jsdelivr.net/fontsource/fonts/playfair-display@latest/latin-400-normal.woff"),
+    loadFont("https://cdn.jsdelivr.net/fontsource/fonts/geist-sans@latest/latin-400-normal.woff"),
+    loadFont("https://cdn.jsdelivr.net/fontsource/fonts/geist-sans@latest/latin-500-normal.woff"),
+  ]);
+
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", background: "#0a0a0a", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 72 }}>
-        <svg width={489} height={83} viewBox={`0 0 ${WORDMARK.w} ${WORDMARK.h}`}>
-          <path fill="#f3f1ec" fillRule="evenodd" d={WORDMARK.d} />
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          background: "#000000",
+          display: "flex",
+          position: "relative",
+          overflow: "hidden",
+          fontFamily: "Geist",
+        }}
+      >
+        <svg
+          width={700}
+          height={756}
+          viewBox={`0 0 ${MARK.w} ${MARK.h}`}
+          style={{ position: "absolute", right: -260, top: -63 }}
+        >
+          <path fill="#e8e6e1" fillRule="evenodd" d={MARK.d} />
         </svg>
-        <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ fontSize: 76, color: "#f3f1ec", lineHeight: 1.02, letterSpacing: -2, fontFamily: "serif" }}>Design. Build. Launch.</div>
-          <div style={{ fontSize: 76, color: "#8a857c", lineHeight: 1.02, letterSpacing: -2, fontFamily: "serif" }}>Websites, live in about a week.</div>
-          <div style={{ marginTop: 36, height: 1, width: 1056, background: "#2e2d2b" }} />
-          <div style={{ marginTop: 24, fontSize: 22, color: "#b5b0a6", letterSpacing: 3 }}>WEBSITES · SHOPIFY STORES · DIGITAL MARKETING · LEAD GENERATION · AUTOMATION</div>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            padding: "80px 0 0 80px",
+            width: 760,
+          }}
+        >
+          <div style={{ fontSize: 22, fontWeight: 500, color: "#8a857c", letterSpacing: 2 }}>
+            GREYLINE WEB
+          </div>
+          <div
+            style={{
+              marginTop: 105,
+              fontSize: 72,
+              lineHeight: 1.18,
+              color: "#f3f1ec",
+              fontFamily: "Playfair Display",
+              display: "flex",
+              flexDirection: "column",
+            }}
+          >
+            <div>Design. Build.</div>
+            <div style={{ color: "#8a857c" }}>Launch. Automate.</div>
+          </div>
+          <div style={{ marginTop: 52, height: 1, width: 220, background: "#5a5650" }} />
+          <div style={{ marginTop: 30, fontSize: 24, color: "#d2cec6" }}>
+            Websites · Shopify · AI Automation
+          </div>
+          <div style={{ marginTop: 14, fontSize: 22, color: "#8a857c" }}>
+            27 websites in 7 countries
+          </div>
         </div>
       </div>
     ),
-    size,
+    {
+      ...size,
+      fonts: [
+        { name: "Playfair Display", data: playfair, weight: 400, style: "normal" },
+        { name: "Geist", data: geist, weight: 400, style: "normal" },
+        { name: "Geist", data: geistMedium, weight: 500, style: "normal" },
+      ],
+    },
   );
 }
