@@ -203,65 +203,56 @@
 .hero-card-in { animation: card-in 0.9s ease-out 0.15s both; }
 @keyframes card-in { from { opacity: 0; } to { opacity: 1; } }
 @media (max-width: 767px) {
-  /* Phones run the same pinned scroll scene, but five cards in one row can
-     only ever be small and heavily overlapped, floating in black once the
-     title and stats fade. So on phones the stack un-rotates and lands as a
-     3 + 2 editorial collage instead: bigger cards, no overlap, a name under
-     each, with the title and stats staying on screen as anchors (below). */
+  /* Phones run the same pinned scroll scene and land like desktop: all five
+     cards in one shallow arc row, centre card largest (the --s scale each
+     card carries), outer cards dropping a touch. The title, note, CTA and
+     stats all stay on screen (below) so the row sits in a complete
+     composition instead of floating in black. */
   .hero-deck {
-    /* Slightly larger cards than the first collage pass, with the height cap
-       biting earlier so short viewports (browser chrome showing) still land
-       the whole collage between the title and the stats. */
-    --w: max(148px, min(57vw, 242px, calc((100svh - 355px) * 0.8)));
+    /* Rest-stack card width; the height cap keeps short viewports (browser
+       chrome showing) from crowding the title and stats. */
+    --w: max(168px, min(60vw, 252px, calc((100svh - 300px) * 0.8)));
+    /* Nudge the landed row so the gaps above and below it balance between
+       the note and the stats at each phone height. */
+    --row-shift: -2.1svh;
   }
-  /* Collage slots, in deck order: three across the top, two centred below.
-     --mx is the final centre offset, --my the final centre offset in card
-     widths. The centre card is raised only a touch (0.022 of a card width),
-     and the whole collage sits a little high so the title-to-collage and
-     collage-to-stats gaps read as one rhythm instead of pooling at the top. */
-  .hero-card:nth-child(1) { --mx: -30.4vw; --my: -0.575; }
-  .hero-card:nth-child(2) { --mx: 0vw; --my: -0.597; }
-  .hero-card:nth-child(3) { --mx: 30.4vw; --my: -0.575; }
-  .hero-card:nth-child(4) { --mx: -15.7vw; --my: 0.405; }
-  .hero-card:nth-child(5) { --mx: 15.7vw; --my: 0.405; }
-  /* Extra specificity: the base .hero-card rule below would otherwise win. */
+  /* Row slots, in deck order. --mx is the final centre offset; the 18.5vw
+     step with the final scale below leaves only a slight overlap and a
+     small edge margin at every phone width. --my is the arc drop in card
+     widths: centre raised, outer cards lowest, like the desktop fan. */
+  .hero-card:nth-child(1) { --mx: -37vw; --my: 0.24; }
+  .hero-card:nth-child(2) { --mx: -18.5vw; --my: 0.07; }
+  .hero-card:nth-child(3) { --mx: 0vw; --my: -0.09; }
+  .hero-card:nth-child(4) { --mx: 18.5vw; --my: 0.07; }
+  .hero-card:nth-child(5) { --mx: 37vw; --my: 0.24; }
+  /* Extra specificity: the base .hero-card rule below would otherwise win.
+     Final scale is 0.42 of the rest width, times each card's own --s, so
+     the centre card lands largest exactly as on desktop. */
   .hero-deck .hero-card {
     transform:
       translateX(calc(var(--m) * var(--mx, 0vw)))
-      translateY(calc(var(--m) * var(--my, 0) * var(--w)))
+      translateY(calc(var(--m) * (var(--my, 0) * var(--w) + var(--row-shift, 0px))))
       translateZ(calc(var(--i) * var(--w) * 0.23 * var(--dz)))
-      scale(calc(1 - var(--m) * 0.385));
+      scale(calc(1 + var(--m) * (var(--s, 1) * 0.42 - 1)));
   }
-  /* Taller phones get more air between the rows rather than bigger dead
-     gaps above and below the collage. */
+  /* Taller phones get a deeper arc rather than bigger dead gaps above and
+     below the row. */
   @media (min-height: 780px) {
-    .hero-card:nth-child(1), .hero-card:nth-child(3) { --my: -0.62; }
-    .hero-card:nth-child(2) { --my: -0.642; }
-    .hero-card:nth-child(4), .hero-card:nth-child(5) { --my: 0.43; }
+    .hero-deck { --row-shift: -2.2svh; }
+    .hero-card:nth-child(1), .hero-card:nth-child(5) { --my: 0.32; }
+    .hero-card:nth-child(2), .hero-card:nth-child(4) { --my: 0.1; }
+    .hero-card:nth-child(3) { --my: -0.13; }
   }
   @media (min-height: 900px) {
-    .hero-card:nth-child(1), .hero-card:nth-child(3) { --my: -0.655; }
-    .hero-card:nth-child(2) { --my: -0.677; }
-    .hero-card:nth-child(4), .hero-card:nth-child(5) { --my: 0.465; }
+    .hero-deck { --row-shift: -2.7svh; }
+    .hero-card:nth-child(1), .hero-card:nth-child(5) { --my: 0.38; }
+    .hero-card:nth-child(2), .hero-card:nth-child(4) { --my: 0.12; }
+    .hero-card:nth-child(3) { --my: -0.16; }
   }
-  /* Captions live inside the scaled card (final scale 0.615), so the type is
-     sized up here to land at a readable ~9.5-11px on screen. Ash on black
-     keeps them quiet but legible; the centre caption gets the raise added
-     back as padding so all three top baselines line up. */
-  .hero-deck .hero-cap-mobile {
-    padding-top: 0.8rem;
-    color: var(--color-ash);
-    font-size: clamp(15px, 4.7vw, 18.5px);
-    font-weight: 500;
-    letter-spacing: 0.02em;
-    line-height: 1.3;
-    white-space: nowrap;
-    opacity: clamp(0, calc((var(--p, 0) - 0.42) * 2.8), 1);
-    transform: translateY(calc((1 - clamp(0, calc((var(--p, 0) - 0.42) * 2.8), 1)) * 8px));
-  }
-  .hero-card:nth-child(2) .hero-cap-mobile {
-    padding-top: calc(0.8rem + var(--w) * 0.036);
-  }
+  /* No captions in the phone row: five names across ~70px slots cannot be
+     legible without colliding, so the row stays clean like the mockup the
+     owner chose. Names return on tablet/desktop captions. */
+  .hero-deck .hero-cap-mobile { display: none; }
 }
 @media (min-width: 768px) and (max-height: 760px) {
   .hero-deck { --lift: -3svh; }
@@ -317,7 +308,7 @@
 }
 @media (max-width: 767px) {
   /* Keep the headline and stats on screen for the whole scene: they anchor
-     the collage top and bottom instead of leaving it floating in black. */
+     the row top and bottom instead of leaving it floating in black. */
   .hero-title {
     opacity: 1;
     transform: translateY(calc(var(--p, 0) * -6px));
@@ -328,35 +319,28 @@
     padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
     letter-spacing: -0.01em;
   }
-  /* The note and CTA fade out and give their space to the deck, so the
-     collage centres in the full height between title and stats. */
+  /* The note and CTA stay put for the whole scene. A one-row deck is short,
+     so keeping them anchors the composition and the CTA stays tappable in
+     the final state instead of the row floating in a black void. */
   .hero-note {
-    --c: clamp(0, calc(var(--p, 0) * 4), 1);
-    max-height: calc((1 - var(--c)) * 12rem);
-    margin-top: calc((1 - var(--c)) * 1rem);
-    overflow: hidden;
-    opacity: calc(1 - var(--c));
+    max-height: none;
+    margin-top: 1rem;
+    opacity: 1;
   }
 }
 @media (max-width: 767px) and (prefers-reduced-motion: reduce) {
-  /* Static fallback (--p = 1): keep the note and CTA reachable and shrink
-     the collage so it still fits between them and the stats. */
+  /* Static fallback (--p = 1): the same one-row arc, note and CTA reachable,
+     cards a touch smaller so the row still fits between them and the stats
+     on short phones. */
   .hero-note {
     max-height: none;
     margin-top: 0.75rem;
     opacity: 1;
   }
-  /* Compact the title block and note so the static collage gets the height
-     the scroll scene would have borrowed from them. */
+  /* Compact the title block and note so the static row gets enough height. */
   div:has(> .hero-title) { padding-top: 3.5rem; }
   .hero-note > div { margin-top: 0.75rem; }
-  .hero-deck { --w: max(92px, min(38vw, 155px, calc((100svh - 412px) * 0.72))); }
-  /* Sit the static collage a touch higher and size its captions to the
-     smaller cards, so nothing crowds the note above or the stats below. */
-  .hero-card:nth-child(1), .hero-card:nth-child(3) { --my: -0.62; }
-  .hero-card:nth-child(2) { --my: -0.642; }
-  .hero-card:nth-child(4), .hero-card:nth-child(5) { --my: 0.36; }
-  .hero-deck .hero-cap-mobile { font-size: clamp(12.5px, 3.6vw, 15px); }
+  .hero-deck { --w: max(150px, min(56vw, 235px, calc((100svh - 360px) * 0.8))); }
 }
 
 /* Services heading: a staircase that settles into one line */

@@ -73,7 +73,7 @@ export default function HomeHero() {
                   <div className="relative aspect-[4/5] overflow-hidden rounded-[11.5%/9.2%] bg-graphite ring-1 ring-white/10">
                     <Image src={`/hero/${c.slug}.webp`} alt={`${c.name}, a website by Greyline Web`} fill priority={i === 2} sizes="(min-width: 768px) 260px, 60vw" className="object-cover" />
                   </div>
-                  {/* Phones: the deck lands as a 3 + 2 collage, so each card carries just its name underneath. */}
+                  {/* Phones land in one row like desktop; captions are hidden there in CSS, names show from tablet up. */}
                   <span className="hero-cap hero-cap-mobile absolute left-[-20%] top-full w-[140%] text-center font-mono text-stone md:hidden">
                     {deckName[c.slug] ?? c.name}
                   </span>
