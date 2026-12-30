@@ -1,7 +1,7 @@
 # Greyline Web — Brand guidelines
 
 ## Idea
-Growth happens in the grey line between marketing and technology. The identity is black, white and warm grey, with a thin grey rule as its signature: section labels, dividers and the "system" line that connects the five departments.
+Growth happens in the grey line between marketing and technology. The identity is black, white and warm grey, with a thin grey rule as its signature: section labels, dividers and the "system" line that connects the six departments.
 
 ## Logo
 Vectorised from the supplied artwork. Files in `public/brand/`.

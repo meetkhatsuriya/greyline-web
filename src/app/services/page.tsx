@@ -8,7 +8,7 @@ import { pageMeta } from "@/lib/metadata";
 
 export const metadata = pageMeta({
   title: "Services: Website Design and Development, Marketing and Automation",
-  description: "Custom websites and Shopify stores delivered in about a week, plus digital marketing, lead generation, CRM automation and analytics to grow them after launch.",
+  description: "Custom websites and Shopify stores delivered in about a week, plus digital marketing, lead generation, CRM and AI automation and analytics to grow them after launch.",
   path: "/services",
 });
 
@@ -22,7 +22,7 @@ export default function ServicesPage() {
           <p className="eyebrow text-ink">Services</p>
           <LineReveal className="font-display mt-4 text-display-md leading-[1.02]" lines={["Design. Build. Launch.", <span key="g" className="italic text-mute">Then grow.</span>]} />
           <Reveal delay={0.1} className="mt-6 max-w-xl text-ash">
-            Websites are what we do first and do best. When you want more customers after launch, the same team handles the marketing, leads and automation.
+            Websites are what we do first and do best. When you want more customers after launch, the same team handles the marketing, leads, CRM and AI automation.
           </Reveal>
           <div className="mt-16">
             <ServicesList />

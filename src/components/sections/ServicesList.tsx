@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import Reveal from "@/components/motion/Reveal";
 import { services } from "@/content/services";
 
-/** Large numbered list of the five departments. */
+/** Large numbered list of the six departments. */
 export default function ServicesList({ dark: _dark = false }: { dark?: boolean }) {
   void _dark;
   const dark = false;

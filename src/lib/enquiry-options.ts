@@ -6,6 +6,7 @@ export const serviceOptions = [
   "Website Design & Development",
   "Lead Generation",
   "CRM & Marketing Automation",
+  "AI Automation for Business",
   "Analytics & Growth Optimisation",
   "Not sure yet",
 ] as const;

@@ -11,7 +11,7 @@ export const site = {
   legalName: clean(process.env.NEXT_PUBLIC_LEGAL_NAME) ?? "Greyline Web",
   tagline: "Design. Build. Launch.",
   description:
-    "Greyline Web designs and builds fast, conversion-focused websites and Shopify stores, live in days, not months, then grows them with digital marketing, lead generation, CRM automation and analytics.",
+    "Greyline Web designs and builds fast, conversion-focused websites and Shopify stores, live in days, not months, then grows them with digital marketing, lead generation, CRM and AI automation and analytics.",
   url: (clean(process.env.NEXT_PUBLIC_SITE_URL) ?? "https://greyline-web.meetkhatsuriya-co.workers.dev").replace(/\/$/, ""),
   base: "Dubai, United Arab Emirates",
   timezone: "Asia/Dubai",

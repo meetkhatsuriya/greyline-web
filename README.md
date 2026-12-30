@@ -67,7 +67,7 @@ Mark `generate_lead` and `audit_request` as conversions in GA4. Add a consent ba
 
 All copy lives in `src/content/`:
 
-- `services.ts` — the five departments and their detail pages
+- `services.ts` — the six departments and their detail pages
 - `portfolio.ts` — the 23 client websites (Work page and homepage). Screenshots live in `/public/portfolio/`. Set `featured: true` to show one on the homepage, `show: false` to hide one.
 - `pricing.ts` — website packages (`websitePackages`), growth retainers, inclusions, exclusions, FAQs. Set `fromAed` on a website package to show a price instead of "Quoted in 24h".
 - `company.ts` — methodology, principles, technology list, **testimonials** (section stays hidden until you add genuine ones), audit areas
