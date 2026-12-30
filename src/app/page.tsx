@@ -199,7 +199,7 @@ export default function Home() {
         </div>
       </section>
       <section className="bg-paper pb-6 lg:hidden" aria-label="Selected projects">
-        <ul className="container-x grid gap-x-6 gap-y-10 sm:grid-cols-2">
+        <ul className="container-x grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2">
           {gallery.slice(0, 6).map((p) => (
             <li key={p.slug}>
               <a href={p.url} target="_blank" rel="noopener noreferrer" className="group block" data-track="portfolio_click" data-track-label={p.slug}>
@@ -235,7 +235,7 @@ export default function Home() {
       </section>
 
       {/* Tools */}
-      <section className="bg-paper py-24 md:py-36">
+      <section className="overflow-x-clip bg-paper py-24 md:py-36">
         <div data-scene="enter" data-scene-start="0.95" data-scene-end="0.5" className="container-x flex flex-wrap justify-center gap-3">
           {tools.map((t, i) => (
             <span

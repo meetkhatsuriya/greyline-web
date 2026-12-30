@@ -41,7 +41,7 @@ export default function HomeHero() {
 
         <div className="container-x relative flex min-h-0 flex-1 flex-col md:mt-[clamp(1.5rem,6svh,4rem)] md:block [@media(min-width:768px)_and_(max-height:760px)]:mt-4">
           {/* left note */}
-          <div className="hero-fade relative z-30 mt-4 max-w-[300px] shrink-0 md:absolute md:left-[max(1.5rem,4vw)] md:top-[16%] md:mt-0">
+          <div className="hero-fade hero-note relative z-30 mt-4 max-w-[300px] shrink-0 md:absolute md:left-[max(1.5rem,4vw)] md:top-[16%] md:mt-0">
             <p className="mono-note">
               A web studio from Dubai. We design and build fast, conversion-focused websites and Shopify stores, live in about a week.
             </p>
@@ -71,8 +71,12 @@ export default function HomeHero() {
                     </span>
                   </figcaption>
                   <div className="relative aspect-[4/5] overflow-hidden rounded-[11.5%/9.2%] bg-graphite ring-1 ring-white/10">
-                    <Image src={`/hero/${c.slug}.webp`} alt={`${c.name}, a website by Greyline Web`} fill priority={i === 2} sizes="(min-width: 768px) 260px, 45vw" className="object-cover" />
+                    <Image src={`/hero/${c.slug}.webp`} alt={`${c.name}, a website by Greyline Web`} fill priority={i === 2} sizes="(min-width: 768px) 260px, 60vw" className="object-cover" />
                   </div>
+                  {/* Phones: the deck lands as a 3 + 2 collage, so each card carries just its name underneath. */}
+                  <span className="hero-cap hero-cap-mobile absolute left-[-20%] top-full w-[140%] text-center font-mono text-stone md:hidden">
+                    {deckName[c.slug] ?? c.name}
+                  </span>
                   <p className="hero-cap hero-cap-sell absolute left-[-15%] top-full hidden w-[130%] px-[12%] font-mono text-stone md:block">{c.sells}</p>
                 </div>
               </figure>
@@ -81,7 +85,7 @@ export default function HomeHero() {
         </div>
 
         {/* stats */}
-        <dl className="hero-fade container-x flex shrink-0 flex-nowrap items-start justify-between gap-x-3 pb-6 pt-2 md:flex-wrap md:justify-center md:gap-x-16 md:gap-y-6 md:pb-12 md:pt-8 [@media(min-width:768px)_and_(max-height:760px)]:pb-6 [@media(min-width:768px)_and_(max-height:760px)]:pt-4">
+        <dl className="hero-fade hero-stats container-x flex shrink-0 flex-nowrap items-start justify-between gap-x-3 pb-6 pt-2 md:flex-wrap md:justify-center md:gap-x-16 md:gap-y-6 md:pb-12 md:pt-8 [@media(min-width:768px)_and_(max-height:760px)]:pb-6 [@media(min-width:768px)_and_(max-height:760px)]:pt-4">
           {stats.map((s) => (
             <div key={s.unit} className="flex items-start gap-1.5">
               <dt className="sr-only">{s.label}</dt>
