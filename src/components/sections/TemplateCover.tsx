@@ -127,14 +127,41 @@ function Motif({ motif }: { motif: TemplateMotif }) {
         </div>
       );
     case "finance":
+      /* Flagship Personal Finance dashboard: ivory / sage / champagne. */
       return (
-        <div className="flex h-full flex-col gap-2.5">
-          {[["Invoice #1042", "Paid", true], ["Invoice #1043", "Paid", true], ["Invoice #1044", "Due Fri", false], ["Retainer · Monthly", "Active", true]].map(([a, b, paid]) => (
-            <div key={a as string} className={`${panel} flex items-center justify-between px-3.5 py-3`}>
-              <span className="font-mono text-[0.65rem] uppercase tracking-[0.1em] text-ash">{a}</span>
-              <span className={`rounded-full border px-2.5 py-1 font-mono text-[0.55rem] uppercase tracking-[0.12em] ${paid ? "border-ash/60 text-ink" : "border-line text-stone"}`}>{b}</span>
+        <div className="flex h-full flex-col gap-2.5 bg-[#f7f3ea] p-3 text-[#23281f] sm:p-4">
+          <div className="flex items-center justify-between gap-3">
+            <span className="font-display text-base leading-none sm:text-lg">Your money, at a glance.</span>
+            <span className="rounded-full border border-[#d8c49a] bg-[#f3ead3] px-2 py-0.5 font-mono text-[0.5rem] uppercase tracking-[0.1em] text-[#7a683f]">
+              AED · USD · INR
+            </span>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {[["Balance", "48,250"], ["Saved", "35%"], ["Budget left", "6,580"]].map(([label, value]) => (
+              <div key={label} className="border border-[#e3dac6] bg-white/70 p-2.5">
+                <span className="block font-mono text-[0.5rem] uppercase tracking-[0.1em] text-[#6b7263]">{label}</span>
+                <span className="font-display mt-1 block text-base leading-none sm:text-xl">{value}</span>
+              </div>
+            ))}
+          </div>
+          <div className="grid flex-1 grid-cols-5 gap-2">
+            <div className="col-span-3 flex items-end gap-1.5 border border-[#e3dac6] bg-white/70 p-2.5">
+              {[45, 62, 55, 78, 70, 95].map((h, i) => (
+                <span key={i} className="flex h-full flex-1 items-end justify-center gap-0.5">
+                  <span className="w-1.5 bg-[#7d8f74] sm:w-2" style={{ height: `${h}%` }} />
+                  <span className="w-1.5 bg-[#d8c49a] sm:w-2" style={{ height: `${Math.round(h * 0.68)}%` }} />
+                </span>
+              ))}
             </div>
-          ))}
+            <div className="col-span-2 flex flex-col justify-center gap-2.5 border border-[#e3dac6] bg-white/70 p-2.5">
+              {[72, 45, 88].map((pct) => (
+                <span key={pct} className="block h-1.5 bg-[#e7dfca]">
+                  <span className="block h-full bg-[#7d8f74]" style={{ width: `${pct}%` }} />
+                </span>
+              ))}
+              <span className="font-mono text-[0.5rem] uppercase tracking-[0.1em] text-[#6b7263]">Goals</span>
+            </div>
+          </div>
         </div>
       );
     case "workflow":

@@ -46,6 +46,8 @@ export type Template = {
   checkoutUrl: string;
   motif: TemplateMotif;
   featured?: boolean;
+  /** Flagship product: rich dashboard preview + dedicated sections. */
+  flagship?: boolean;
   whoFor: string[];
   inside: string[];
   includes: string[];
@@ -63,7 +65,7 @@ const checkoutEnv: Record<string, string | undefined> = {
   "client-onboarding-os": process.env.NEXT_PUBLIC_TEMPLATE_CHECKOUT_CLIENT_ONBOARDING,
   "agency-operations-dashboard": process.env.NEXT_PUBLIC_TEMPLATE_CHECKOUT_AGENCY_OPS,
   "ecommerce-launch-planner": process.env.NEXT_PUBLIC_TEMPLATE_CHECKOUT_ECOMMERCE_LAUNCH,
-  "invoice-finance-tracker": process.env.NEXT_PUBLIC_TEMPLATE_CHECKOUT_FINANCE_TRACKER,
+  "personal-finance-management-system": process.env.NEXT_PUBLIC_TEMPLATE_CHECKOUT_PERSONAL_FINANCE,
   "ai-automation-workflow-library": process.env.NEXT_PUBLIC_TEMPLATE_CHECKOUT_AI_WORKFLOWS,
   "greyline-starter-kit-free": process.env.NEXT_PUBLIC_TEMPLATE_CHECKOUT_STARTER_KIT,
   "greyline-templates-bundle": process.env.NEXT_PUBLIC_TEMPLATE_CHECKOUT_BUNDLE,
@@ -178,19 +180,41 @@ export const templates: Template[] = [
     includes: ["Notion template (duplicate to your workspace)", "Setup guide with screenshots", "Free updates to this template"],
   },
   {
-    slug: "invoice-finance-tracker",
-    name: "Invoice & Finance Tracker",
-    tagline: "Who owes you, what you owe, and what is actually profit.",
+    slug: "personal-finance-management-system",
+    name: "Personal Finance Management System",
+    tagline: "Your whole financial life in one Notion dashboard: balances, budgets, goals, debts and multi-currency reports.",
     description:
-      "A clean finance hub for freelancers and small businesses: invoices, expenses, retainers, tax set-aside and a monthly profit view. No accounting degree required.",
+      "A premium personal finance system built entirely in Notion: dashboard with KPI cards and charts, one connected transaction ledger, accounts, budgets, savings goals, debts, recurring payments, monthly reports and an optional investments module. AED reporting by default, with USD, INR and GBP kept in their original currency and converted at the rate stored on each transaction.",
     category: "Finance",
-    price: 29,
+    price: 79,
+    compareAt: 129,
     status: "coming-soon",
     checkoutUrl: "",
     motif: "finance",
-    whoFor: ["Freelancers and solo founders", "Small businesses invoicing in multiple currencies", "Anyone chasing payments from a spreadsheet"],
-    inside: ["Invoice tracker with overdue view", "Expense log with categories", "Retainer and recurring revenue tracker", "Tax set-aside calculator page", "Monthly profit summary"],
-    includes: ["Notion template (duplicate to your workspace)", "Setup guide with screenshots", "Free updates to this template"],
+    featured: true,
+    flagship: true,
+    whoFor: [
+      "Students, young professionals and working individuals who want one clear money dashboard",
+      "Freelancers and entrepreneurs with income and spending across accounts and currencies",
+      "Beginners who have never used a finance tracker and want guided setup",
+      "Anyone managing AED with USD, INR or GBP spending on the side",
+    ],
+    inside: [
+      "Dashboard: total balance, income, expenses, net savings, savings rate, remaining budget and debt",
+      "Charts: income versus expenses, category breakdown, savings trend, budget versus actual",
+      "Transactions ledger: income, expenses, transfers, refunds, debt repayments, investments",
+      "Accounts, categories and budgets with remaining-amount and percentage-used indicators",
+      "Savings goals with progress bars, debts and loans, recurring payments and monthly reports",
+      "Multi-currency: original amount and stored exchange rate preserved on every transaction",
+      "Optional investments module with manual valuations and profit or loss",
+      "Onboarding guide, help pages and a separated demo workspace with sample data",
+    ],
+    includes: [
+      "Notion template (duplicate to your workspace at launch)",
+      "Onboarding and setup guide with worked examples",
+      "Demo workspace with sample data, kept separate from your records",
+      "Free updates to this template",
+    ],
   },
   {
     slug: "ai-automation-workflow-library",
@@ -229,10 +253,10 @@ export const templates: Template[] = [
     name: "The Greyline Bundle",
     tagline: "Every template above, one price, every future update.",
     description:
-      "The complete Greyline Templates library: CRM, project planner, content system, onboarding, agency ops, e-commerce launch, finance and the AI workflow library, plus every template we add to the bundle later.",
+      "The complete Greyline Templates library: CRM, project planner, content system, onboarding, agency ops, e-commerce launch, the Personal Finance Management System and the AI workflow library, plus every template we add to the bundle later.",
     category: "Bundles",
     price: 149,
-    compareAt: 381,
+    compareAt: 422,
     status: "coming-soon",
     checkoutUrl: "",
     motif: "bundle",
@@ -266,6 +290,30 @@ export function waitlistHref(t: Template): string {
   const q = new URLSearchParams({ intent: "project", service: "Notion Templates", details });
   return `/contact?${q.toString()}#enquiry`;
 }
+
+/** Extra questions shown only on the Personal Finance product page. */
+export const personalFinanceFaqs = [
+  {
+    q: "Is this only an expense tracker?",
+    a: "No. Expenses are one part of a connected system: accounts, income, budgets, savings goals, debts, recurring payments, monthly reports and optional investments all read from the same transaction ledger, with a dashboard of KPI cards and charts on top.",
+  },
+  {
+    q: "How does multi-currency work?",
+    a: "Each transaction keeps its original amount and currency plus the exchange rate used that day, so USD 100 at a stored rate of 3.67 reports as AED 367. Dashboards total in your reporting currency, AED by default, and historical entries never change when rates move. Rates are editable; Notion cannot fetch live exchange rates by itself, so the template stores your rate honestly instead of faking a live feed.",
+  },
+  {
+    q: "Do transfers and refunds break the numbers?",
+    a: "No. Transfers between your own accounts are excluded from income and expenses, refunds reduce expenses rather than counting as income, debt repayments reduce your outstanding balance, and investment contributions move money into investments instead of counting as spending.",
+  },
+  {
+    q: "Does it connect to my bank or update investments automatically?",
+    a: "No, and be cautious of templates that claim otherwise. You record transactions in Notion, recurring payments are tracked with next payment dates rather than executed automatically, and investment valuations are entered manually so you always know which figures are live and which are yours.",
+  },
+  {
+    q: "I am a beginner. Will I understand it?",
+    a: "Yes. The template includes a start-here onboarding flow, first-transaction walkthrough, account and currency setup, budget and goal guides, chart explanations and a separated demo workspace so you can practise with sample data before touching your real records.",
+  },
+];
 
 export const templateFaqs = [
   {

@@ -60,7 +60,7 @@ export default function TemplateCard({ template }: { template: Template }) {
       </Link>
       <div className="flex flex-1 flex-col gap-4 p-6">
         <p className="flex items-center justify-between gap-3 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-stone">
-          <span>{template.category}</span>
+          <span>{template.flagship ? `${template.category} · Flagship` : template.category}</span>
           <span className={`rounded-full border px-2.5 py-1 ${buyable ? "border-ash/60 text-ink" : "border-line"}`}>
             {buyable ? "Live" : "Coming soon"}
           </span>

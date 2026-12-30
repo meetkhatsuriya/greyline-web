@@ -2,6 +2,7 @@ import Link from "next/link";
 import PageHero from "@/components/sections/PageHero";
 import TemplatesShop from "@/components/sections/TemplatesShop";
 import TemplateCover from "@/components/sections/TemplateCover";
+import FinanceDashboardPreview from "@/components/sections/FinanceDashboardPreview";
 import { TemplateBuyButton, TemplatePrice } from "@/components/sections/TemplateCard";
 import Faq from "@/components/sections/Faq";
 import Reveal from "@/components/motion/Reveal";
@@ -15,7 +16,7 @@ import { site } from "@/lib/site";
 export const metadata = pageMeta({
   title: "Notion Templates for Business, CRM, Content and AI Workflows",
   description:
-    "Greyline Templates: Notion systems for leads and CRM, website projects, content, client onboarding, agency operations, e-commerce launches, finance and AI automation. Duplicate, customise, run your business.",
+    "Greyline Templates: Notion systems for personal finance, leads and CRM, website projects, content, client onboarding, agency operations, e-commerce launches and AI automation. Duplicate, customise, run your business.",
   path: "/templates",
 });
 
@@ -28,6 +29,7 @@ const steps = [
 
 export default function TemplatesPage() {
   const bundle = templates.find((t) => t.slug === "greyline-templates-bundle")!;
+  const finance = templates.find((t) => t.slug === "personal-finance-management-system")!;
   const customHref = `/contact?${new URLSearchParams({
     intent: "project",
     service: "Notion Templates",
@@ -59,13 +61,48 @@ export default function TemplatesPage() {
 
       <PageHero
         lines={["Systems, not", "spreadsheets."]}
-        intro="Notion templates built from the systems we set up for clients: leads, projects, content, onboarding, finance and AI workflows. Duplicate one into your workspace and run the business from it."
+        intro="Notion templates built from the systems we set up for clients: personal finance, leads, projects, content, onboarding and AI workflows. Duplicate one into your workspace and run the business from it."
       />
 
-      <section className="bg-paper pb-24 md:pb-32" aria-label="Template shop">
+
+      {/* Flagship: Personal Finance Management System */}
+      <section className="grain overflow-hidden border-b border-line bg-bone" aria-label="Flagship template: Personal Finance Management System">
+        <div className="container-x relative z-[2] grid items-center gap-12 py-20 md:py-28 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <SectionLabel index="01">Flagship template</SectionLabel>
+            <Reveal as="h2" className="font-display mt-8 text-[clamp(2.05rem,1.5rem+3vw,4.4rem)] leading-[1.08]">
+              Personal Finance
+              <br />
+              <span className="italic text-ash">Management System.</span>
+            </Reveal>
+            <Reveal as="p" className="mono-note mt-8 max-w-[520px]">
+              {finance.tagline} Dashboard KPI cards, income versus expenses and category charts,
+              budgets, goals, debts, recurring payments and monthly reports, connected to one
+              transaction ledger. AED reporting with USD, INR and GBP kept original.
+            </Reveal>
+            <Reveal className="mt-8">
+              <TemplatePrice template={finance} />
+            </Reveal>
+            <Reveal className="mt-8 flex flex-wrap gap-3">
+              <TemplateBuyButton template={finance} />
+              <Button href={`/templates/${finance.slug}`} variant="outline">See the dashboard</Button>
+            </Reveal>
+            <p className="mono-note mt-5 max-w-md">
+              In final build and testing. Preview shows example demo data. Join the waitlist for the launch link.
+            </p>
+          </div>
+          <Reveal delay={0.08} className="lg:col-span-7">
+            <Link href={`/templates/${finance.slug}`} data-cursor="view" className="group block" aria-label="Personal Finance Management System: view template">
+              <FinanceDashboardPreview compact />
+            </Link>
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="bg-paper pb-24 pt-20 md:pb-32 md:pt-28" aria-label="Template shop">
         <div className="container-x">
           <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
-            <SectionLabel index="01">The shop</SectionLabel>
+            <SectionLabel index="02">The shop</SectionLabel>
             <p className="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-stone">
               Launching soon · Join the waitlist for first access
             </p>
@@ -83,7 +120,7 @@ export default function TemplatesPage() {
             </Link>
           </Reveal>
           <div className="lg:col-span-6">
-            <SectionLabel index="02">Best value</SectionLabel>
+            <SectionLabel index="03">Best value</SectionLabel>
             <Reveal as="h2" className="font-display mt-8 text-[clamp(2.4rem,1.5rem+3vw,4.4rem)] leading-[1.08]">
               Every system.
               <br />
@@ -106,7 +143,7 @@ export default function TemplatesPage() {
       {/* How it works */}
       <section className="bg-paper py-24 md:py-32" aria-label="How buying a template works">
         <div className="container-x">
-          <SectionLabel index="03">How it works</SectionLabel>
+          <SectionLabel index="04">How it works</SectionLabel>
           <Reveal as="h2" className="font-display mt-8 max-w-[900px] text-[clamp(2.4rem,1.5rem+3vw,4.4rem)] leading-[1.1]">
             Bought in a minute.
             <br />
@@ -131,7 +168,7 @@ export default function TemplatesPage() {
       <section className="bg-paper pb-24 md:pb-32" aria-label="Template questions">
         <div className="container-x grid gap-14 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <SectionLabel index="04">Questions</SectionLabel>
+            <SectionLabel index="05">Questions</SectionLabel>
             <Reveal as="h2" className="font-display mt-8 text-[clamp(2.2rem,1.5rem+2.6vw,3.8rem)] leading-[1.1]">
               Licence, delivery
               <br />

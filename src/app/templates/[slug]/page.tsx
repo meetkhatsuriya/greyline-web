@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import TemplateCover from "@/components/sections/TemplateCover";
+import FinanceDashboardPreview from "@/components/sections/FinanceDashboardPreview";
+import PersonalFinanceSections from "@/components/sections/PersonalFinanceSections";
 import TemplateCard, { TemplateBuyButton, TemplatePrice } from "@/components/sections/TemplateCard";
 import Faq from "@/components/sections/Faq";
 import Reveal from "@/components/motion/Reveal";
 import Button from "@/components/ui/Button";
 import SectionLabel from "@/components/ui/SectionLabel";
 import JsonLd from "@/components/seo/JsonLd";
-import { checkoutFor, isBuyable, templateFaqs, templates } from "@/content/templates";
+import { checkoutFor, isBuyable, personalFinanceFaqs, templateFaqs, templates } from "@/content/templates";
 import { pageMeta } from "@/lib/metadata";
 import { site } from "@/lib/site";
 
@@ -35,6 +37,7 @@ export default async function TemplatePage({ params }: Params) {
   if (idx < 0) notFound();
   const t = templates[idx];
   const buyable = isBuyable(t);
+  const isFinance = t.slug === "personal-finance-management-system";
   const related = templates
     .filter((x) => x.slug !== t.slug && (x.category === t.category || x.featured))
     .slice(0, 3);
@@ -92,7 +95,7 @@ export default async function TemplatePage({ params }: Params) {
           <div className="mt-8 grid items-start gap-12 pb-20 md:pb-28 lg:grid-cols-12">
             <div className="lg:col-span-6">
               <p className="eyebrow text-stone">
-                {t.category} · Notion template · {buyable ? "Live" : "Coming soon"}
+                {t.category} · Notion template{t.flagship ? " · Flagship" : ""} · {buyable ? "Live" : "Coming soon"}
               </p>
               <Reveal>
                 <h1 className="font-display mt-5 max-w-[14ch] text-display-lg leading-[1]">{t.name}</h1>
@@ -112,24 +115,34 @@ export default async function TemplatePage({ params }: Params) {
                 <p className="mono-note mt-5 max-w-md">
                   {buyable
                     ? "Secure checkout with our payment provider. Your Notion duplicate link and setup guide arrive by email instantly."
-                    : "Launching soon. Join the waitlist and we will send the launch link first, with launch pricing held for waitlist members."}
+                    : isFinance
+                      ? "In final build and testing. Join the waitlist and we will send the launch link first, with launch pricing held for waitlist members. No checkout is open yet."
+                      : "Launching soon. Join the waitlist and we will send the launch link first, with launch pricing held for waitlist members."}
                 </p>
               </Reveal>
             </div>
             <Reveal delay={0.1} className="group lg:col-span-6">
-              <TemplateCover motif={t.motif} name={t.name} large />
+              {isFinance ? (
+                <FinanceDashboardPreview />
+              ) : (
+                <TemplateCover motif={t.motif} name={t.name} large />
+              )}
               <p className="mt-4 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-stone">
-                Preview mockup · Duplicate into your own Notion workspace
+                {isFinance
+                  ? "Dashboard preview mockup · Example demo data · Duplicate into your own Notion workspace at launch"
+                  : "Preview mockup · Duplicate into your own Notion workspace"}
               </p>
             </Reveal>
           </div>
         </div>
       </section>
 
+      {isFinance && <PersonalFinanceSections />}
+
       <section className="bg-paper py-20 md:py-28" aria-label="What is inside">
         <div className="container-x grid gap-14 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <SectionLabel index="01">What&rsquo;s inside</SectionLabel>
+            <SectionLabel index={isFinance ? "04" : "01"}>What&rsquo;s inside</SectionLabel>
             <Reveal as="h2" className="font-display mt-8 text-[clamp(2.2rem,1.5rem+2.6vw,3.8rem)] leading-[1.1]">
               Built to run,
               <br />
@@ -170,13 +183,20 @@ export default async function TemplatePage({ params }: Params) {
 
       <section className="border-y border-line bg-bone py-20 md:py-24" aria-label="Setup steps">
         <div className="container-x">
-          <SectionLabel index="02">Setup</SectionLabel>
+          <SectionLabel index={isFinance ? "05" : "02"}>Setup</SectionLabel>
           <ol className="mt-12 grid gap-10 sm:grid-cols-3">
-            {[
-              ["Duplicate", "Click your private duplicate link after checkout and choose your Notion workspace."],
-              ["Customise", "Rename stages, categories and views for your business with the setup guide open beside you."],
-              ["Run it weekly", "Use the built-in review page once a week. That habit is where the system pays for itself."],
-            ].map(([title, body], i) => (
+            {(isFinance
+              ? [
+                  ["Duplicate", "Click your private duplicate link after checkout and choose your Notion workspace. Practise first in the separated demo workspace."],
+                  ["Set up accounts & currency", "Add your accounts, opening balances, categories, budgets and reporting currency with the onboarding guide open beside you."],
+                  ["Record & review", "Add transactions in seconds with quick actions, then use the monthly report to see income, spending, savings rate and budget performance."],
+                ]
+              : [
+                  ["Duplicate", "Click your private duplicate link after checkout and choose your Notion workspace."],
+                  ["Customise", "Rename stages, categories and views for your business with the setup guide open beside you."],
+                  ["Run it weekly", "Use the built-in review page once a week. That habit is where the system pays for itself."],
+                ]
+            ).map(([title, body], i) => (
               <Reveal as="li" key={title} delay={i * 0.06}>
                 <p className="font-mono text-xs text-stone">{String(i + 1).padStart(2, "0")}</p>
                 <h3 className="font-display mt-4 text-2xl">{title}</h3>
@@ -190,7 +210,7 @@ export default async function TemplatePage({ params }: Params) {
       <section className="bg-paper py-20 md:py-28" aria-label="Template questions">
         <div className="container-x grid gap-14 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <SectionLabel index="03">Questions</SectionLabel>
+            <SectionLabel index={isFinance ? "06" : "03"}>Questions</SectionLabel>
             <Reveal as="h2" className="font-display mt-8 text-[clamp(2.2rem,1.5rem+2.6vw,3.8rem)] leading-[1.1]">
               Before you
               <br />
@@ -201,7 +221,7 @@ export default async function TemplatePage({ params }: Params) {
             </Reveal>
           </div>
           <div className="lg:col-span-7">
-            <Faq items={templateFaqs} />
+            <Faq items={isFinance ? [...personalFinanceFaqs, ...templateFaqs] : templateFaqs} />
           </div>
         </div>
       </section>
@@ -211,7 +231,7 @@ export default async function TemplatePage({ params }: Params) {
           <div className="container-x">
             <div className="flex flex-wrap items-end justify-between gap-6">
               <div>
-                <SectionLabel index="04">Keep building</SectionLabel>
+                <SectionLabel index={isFinance ? "07" : "04"}>Keep building</SectionLabel>
                 <Reveal as="h2" className="font-display mt-8 text-[clamp(2.2rem,1.5rem+2.6vw,3.8rem)] leading-[1.1]">
                   Related templates
                 </Reveal>

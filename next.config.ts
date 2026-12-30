@@ -20,6 +20,11 @@ const nextConfig: NextConfig = {
       { source: "/industries", destination: "/services", permanent: true },
       { source: "/industries/:slug", destination: "/services", permanent: true },
       { source: "/case-studies", destination: "/work", permanent: true },
+      {
+        source: "/templates/invoice-finance-tracker",
+        destination: "/templates/personal-finance-management-system",
+        permanent: true,
+      },
       // /work/:slug are live project profile pages now.
     ];
   },

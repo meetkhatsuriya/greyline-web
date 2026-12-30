@@ -85,7 +85,13 @@ All copy lives in `src/content/`:
 ## Selling Notion templates (Greyline Templates)
 
 Shop pages live at `/templates` and `/templates/[slug]`. The whole
-catalogue is one file: `src/content/templates.ts`.
+catalogue is one file: `src/content/templates.ts`. The flagship product
+is the Personal Finance Management System
+(`/templates/personal-finance-management-system`, checkout env
+`NEXT_PUBLIC_TEMPLATE_CHECKOUT_PERSONAL_FINANCE`); its build blueprint
+lives outside this repo until the Notion template is built, tested and
+its duplicate link is set as delivery in the checkout provider. The old
+`/templates/invoice-finance-tracker` URL redirects to it.
 
 **To start selling a template:**
 
