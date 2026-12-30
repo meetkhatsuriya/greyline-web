@@ -36,6 +36,9 @@
 
 @layer base {
   html {
+    /* Dark site: tell the browser so native popups, scrollbars and form
+       controls render dark instead of white-on-white (Windows Chrome). */
+    color-scheme: dark;
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
   }
@@ -77,6 +80,31 @@
   }
   p {
     text-wrap: pretty;
+  }
+  /* Fallback for any native select: readable dark options everywhere.
+     Site dropdowns use ThemedSelect, but this guards future/native ones. */
+  select {
+    color-scheme: dark;
+  }
+  select option,
+  select optgroup {
+    background-color: var(--color-bone);
+    color: var(--color-ink);
+  }
+  select option:checked {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .themed-select-list {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line) transparent;
+  }
+  .themed-select-list::-webkit-scrollbar {
+    width: 6px;
+  }
+  .themed-select-list::-webkit-scrollbar-thumb {
+    background: var(--color-line);
+    border-radius: 999px;
   }
 }
 

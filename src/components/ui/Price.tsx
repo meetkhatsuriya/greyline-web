@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import ThemedSelect from "@/components/ui/ThemedSelect";
 import { CURRENCIES, CURRENCY_NAME, convert, currencyForCountry, formatMoney, guessCountry, type Cur } from "@/lib/currency";
 
 const KEY = "gl_currency";
@@ -72,22 +73,16 @@ export function CurrencySwitcher({ className = "" }: { className?: string }) {
   return (
     <label className={`inline-flex items-center gap-2 text-xs text-stone ${className}`}>
       <span>Prices shown in</span>
-      <span className="relative">
-        <select
+      <span data-currency-switcher suppressHydrationWarning>
+        <ThemedSelect
           value={cur}
-          onChange={(e) => setCurrency(e.target.value as Cur)}
-          data-currency-switcher
-          aria-label="Currency"
-          suppressHydrationWarning
-          className="cursor-pointer appearance-none rounded-full border border-line bg-transparent py-1.5 pl-3 pr-7 font-mono text-[16px] text-ink outline-none md:text-xs transition-colors hover:border-stone focus-visible:border-ink"
-        >
-          {CURRENCIES.map((c) => (
-            <option key={c} value={c} className="bg-paper text-ink">
-              {c} · {CURRENCY_NAME[c]}
-            </option>
-          ))}
-        </select>
-        <span aria-hidden className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[0.6rem]">▾</span>
+          onChange={(v) => setCurrency(v as Cur)}
+          ariaLabel="Currency"
+          align="right"
+          listClassName="w-64 font-sans"
+          className="rounded-full border border-line bg-transparent py-1.5 pl-3 pr-2.5 font-mono text-[16px] text-ink outline-none transition-colors hover:border-stone focus-visible:border-ink md:text-xs"
+          options={CURRENCIES.map((c) => ({ value: c, label: `${c} · ${CURRENCY_NAME[c]}`, display: c }))}
+        />
       </span>
     </label>
   );

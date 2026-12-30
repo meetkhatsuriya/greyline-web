@@ -13,6 +13,7 @@ import {
   type Intent,
 } from "@/lib/enquiry-options";
 import { site } from "@/lib/site";
+import ThemedSelect from "@/components/ui/ThemedSelect";
 
 type Errors = Partial<Record<string, string>>;
 type Status = "idle" | "submitting" | "success" | "error";
@@ -62,11 +63,6 @@ export default function EnquiryForm({ intent: initialIntent = "contact", compact
   const tone = { field: "border-line text-ink placeholder:text-stone focus:border-ink", label: "text-mute", help: "text-stone", chip: "border-line", chipOn: "bg-ink text-paper border-ink" };
 
   const fieldCls = `w-full border-0 border-b bg-transparent px-0 py-3 text-base outline-none transition-colors ${tone.field} aria-[invalid=true]:border-red-500`;
-  const selectCls = `${fieldCls} appearance-none bg-[length:12px] bg-[right_0.25rem_center] bg-no-repeat pr-6`;
-  const chevron = dark
-    ? "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23b5b0a6' fill='none'/%3E%3C/svg%3E\")"
-    : "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235e5a54' fill='none'/%3E%3C/svg%3E\")";
-
   const toggleService = (s: string) => setServices((cur) => (cur.includes(s) ? cur.filter((x) => x !== s) : [...cur, s]));
 
   function clientValidate(d: Record<string, unknown>): Errors {
@@ -163,7 +159,7 @@ export default function EnquiryForm({ intent: initialIntent = "contact", compact
   const a11y = (k: string) => ({ "aria-invalid": Boolean(errors[k]) || undefined, "aria-describedby": errors[k] ? `${uid}-${k}-err` : undefined });
 
   const Label = ({ htmlFor, children, optional }: { htmlFor: string; children: React.ReactNode; optional?: boolean }) => (
-    <label htmlFor={htmlFor} className={`eyebrow block ${tone.label}`}>
+    <label id={`${htmlFor}-label`} htmlFor={htmlFor} className={`eyebrow block ${tone.label}`}>
       {children} {optional && <span className={`normal-case tracking-normal ${tone.help}`}>(optional)</span>}
     </label>
   );
@@ -236,31 +232,43 @@ export default function EnquiryForm({ intent: initialIntent = "contact", compact
           <div className="grid gap-9 md:grid-cols-2">
             <div>
               <Label htmlFor={`${uid}-country`} optional>Country</Label>
-              <select id={`${uid}-country`} name="country" defaultValue="" className={selectCls} style={{ backgroundImage: chevron }}>
-                <option value="">Select country</option>
-                {countryOptions.map((o) => <option key={o}>{o}</option>)}
-              </select>
+              <ThemedSelect
+                id={`${uid}-country`}
+                name="country"
+                ariaLabelledBy={`${uid}-country-label`}
+                className={fieldCls}
+                options={[{ value: "", label: "Select country" }, ...countryOptions.map((o) => ({ value: o, label: o }))]}
+              />
             </div>
             <div>
               <Label htmlFor={`${uid}-industry`} optional>Industry</Label>
-              <select id={`${uid}-industry`} name="industry" defaultValue="" className={selectCls} style={{ backgroundImage: chevron }}>
-                <option value="">Select industry</option>
-                {industryOptions.map((o) => <option key={o}>{o}</option>)}
-              </select>
+              <ThemedSelect
+                id={`${uid}-industry`}
+                name="industry"
+                ariaLabelledBy={`${uid}-industry-label`}
+                className={fieldCls}
+                options={[{ value: "", label: "Select industry" }, ...industryOptions.map((o) => ({ value: o, label: o }))]}
+              />
             </div>
             <div>
               <Label htmlFor={`${uid}-challenge`} optional>Main business challenge</Label>
-              <select id={`${uid}-challenge`} name="challenge" defaultValue="" className={selectCls} style={{ backgroundImage: chevron }}>
-                <option value="">Select a challenge</option>
-                {challengeOptions.map((o) => <option key={o}>{o}</option>)}
-              </select>
+              <ThemedSelect
+                id={`${uid}-challenge`}
+                name="challenge"
+                ariaLabelledBy={`${uid}-challenge-label`}
+                className={fieldCls}
+                options={[{ value: "", label: "Select a challenge" }, ...challengeOptions.map((o) => ({ value: o, label: o }))]}
+              />
             </div>
             <div>
               <Label htmlFor={`${uid}-budget`} optional>Monthly marketing budget</Label>
-              <select id={`${uid}-budget`} name="budget" defaultValue="" className={selectCls} style={{ backgroundImage: chevron }}>
-                <option value="">Select a range</option>
-                {budgetOptions.map((o) => <option key={o}>{o}</option>)}
-              </select>
+              <ThemedSelect
+                id={`${uid}-budget`}
+                name="budget"
+                ariaLabelledBy={`${uid}-budget-label`}
+                className={fieldCls}
+                options={[{ value: "", label: "Select a range" }, ...budgetOptions.map((o) => ({ value: o, label: o }))]}
+              />
             </div>
           </div>
 
