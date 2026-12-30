@@ -371,13 +371,13 @@ export default function Home() {
             </Reveal>
             <Reveal className="flex flex-col items-start gap-4">
               <p className="mono-note max-w-[380px]">
-                Notion templates for personal finance, leads, content, onboarding and AI workflows. Duplicate, customise, run the business from them.
+                Personal Finance is built in Notion and in visual QA. Lead CRM and the rest follow in build order. Join the waitlist for launch links.
               </p>
               <Button href="/templates" variant="outline">Browse templates</Button>
             </Reveal>
           </div>
           <ul className="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
-            {["personal-finance-management-system", "lead-crm-follow-up-system", "ai-automation-workflow-library"].map((slug) => templates.find((t) => t.slug === slug)!).map((t, i) => (
+            {["personal-finance-management-system", "lead-crm-follow-up-system", "agency-operations-dashboard"].map((slug) => templates.find((t) => t.slug === slug)!).map((t, i) => (
               <Reveal as="li" key={t.slug} delay={i * 0.06}>
                 <TemplateCard template={t} />
               </Reveal>

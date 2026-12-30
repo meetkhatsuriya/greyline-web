@@ -127,39 +127,39 @@ function Motif({ motif }: { motif: TemplateMotif }) {
         </div>
       );
     case "finance":
-      /* Flagship Personal Finance dashboard: ivory / sage / champagne. */
+      /* Flagship Personal Finance dashboard: Greyline monochrome, matching Notion V3. */
       return (
-        <div className="flex h-full flex-col gap-2.5 bg-[#f7f3ea] p-3 text-[#23281f] sm:p-4">
+        <div className="flex h-full flex-col gap-2.5 bg-[#0f0f0f] p-3 text-[#fefefe] sm:p-4">
           <div className="flex items-center justify-between gap-3">
             <span className="font-display text-base leading-none sm:text-lg">Your money, at a glance.</span>
-            <span className="rounded-full border border-[#d8c49a] bg-[#f3ead3] px-2 py-0.5 font-mono text-[0.5rem] uppercase tracking-[0.1em] text-[#7a683f]">
+            <span className="rounded-full border border-[#8a8a8a] bg-[#1a1a1a] px-2 py-0.5 font-mono text-[0.5rem] uppercase tracking-[0.1em] text-[#c2c2c2]">
               AED · USD · INR
             </span>
           </div>
           <div className="grid grid-cols-3 gap-2">
             {[["Balance", "48,250"], ["Saved", "35%"], ["Budget left", "6,580"]].map(([label, value]) => (
-              <div key={label} className="border border-[#e3dac6] bg-white/70 p-2.5">
-                <span className="block font-mono text-[0.5rem] uppercase tracking-[0.1em] text-[#6b7263]">{label}</span>
+              <div key={label} className="border border-[#262626] bg-bone p-2.5">
+                <span className="block font-mono text-[0.5rem] uppercase tracking-[0.1em] text-[#8a8a8a]">{label}</span>
                 <span className="font-display mt-1 block text-base leading-none sm:text-xl">{value}</span>
               </div>
             ))}
           </div>
           <div className="grid flex-1 grid-cols-5 gap-2">
-            <div className="col-span-3 flex items-end gap-1.5 border border-[#e3dac6] bg-white/70 p-2.5">
+            <div className="col-span-3 flex items-end gap-1.5 border border-[#262626] bg-bone p-2.5">
               {[45, 62, 55, 78, 70, 95].map((h, i) => (
                 <span key={i} className="flex h-full flex-1 items-end justify-center gap-0.5">
-                  <span className="w-1.5 bg-[#7d8f74] sm:w-2" style={{ height: `${h}%` }} />
-                  <span className="w-1.5 bg-[#d8c49a] sm:w-2" style={{ height: `${Math.round(h * 0.68)}%` }} />
+                  <span className="w-1.5 bg-[#fefefe] sm:w-2" style={{ height: `${h}%` }} />
+                  <span className="w-1.5 bg-[#8a8a8a] sm:w-2" style={{ height: `${Math.round(h * 0.68)}%` }} />
                 </span>
               ))}
             </div>
-            <div className="col-span-2 flex flex-col justify-center gap-2.5 border border-[#e3dac6] bg-white/70 p-2.5">
+            <div className="col-span-2 flex flex-col justify-center gap-2.5 border border-[#262626] bg-bone p-2.5">
               {[72, 45, 88].map((pct) => (
-                <span key={pct} className="block h-1.5 bg-[#e7dfca]">
-                  <span className="block h-full bg-[#7d8f74]" style={{ width: `${pct}%` }} />
+                <span key={pct} className="block h-1.5 bg-[#262626]">
+                  <span className="block h-full bg-[#fefefe]" style={{ width: `${pct}%` }} />
                 </span>
               ))}
-              <span className="font-mono text-[0.5rem] uppercase tracking-[0.1em] text-[#6b7263]">Goals</span>
+              <span className="font-mono text-[0.5rem] uppercase tracking-[0.1em] text-[#8a8a8a]">Goals</span>
             </div>
           </div>
         </div>

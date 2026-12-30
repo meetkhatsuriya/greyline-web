@@ -1,6 +1,6 @@
 import Link from "next/link";
 import TemplateCover from "@/components/sections/TemplateCover";
-import { checkoutFor, isBuyable, priceLabel, waitlistHref, type Template } from "@/content/templates";
+import { checkoutFor, isBuyable, priceLabel, statusLabel, waitlistHref, type Template } from "@/content/templates";
 
 /** Buy button: real checkout only when live + link exists, else waitlist. */
 export function TemplateBuyButton({ template, className = "" }: { template: Template; className?: string }) {
@@ -60,9 +60,9 @@ export default function TemplateCard({ template }: { template: Template }) {
       </Link>
       <div className="flex flex-1 flex-col gap-4 p-6">
         <p className="flex items-center justify-between gap-3 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-stone">
-          <span>{template.flagship ? `${template.category} · Flagship` : template.category}</span>
+          <span>{template.flagship ? `${template.category} · Flagship` : `${template.category} · Build ${String(template.buildOrder).padStart(2, "0")}`}</span>
           <span className={`rounded-full border px-2.5 py-1 ${buyable ? "border-ash/60 text-ink" : "border-line"}`}>
-            {buyable ? "Live" : "Coming soon"}
+            {statusLabel(template)}
           </span>
         </p>
         <h3 className="font-display text-[1.65rem] leading-[1.12]">

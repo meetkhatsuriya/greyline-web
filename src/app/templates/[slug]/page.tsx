@@ -10,7 +10,7 @@ import Reveal from "@/components/motion/Reveal";
 import Button from "@/components/ui/Button";
 import SectionLabel from "@/components/ui/SectionLabel";
 import JsonLd from "@/components/seo/JsonLd";
-import { checkoutFor, isBuyable, personalFinanceFaqs, templateFaqs, templates } from "@/content/templates";
+import { checkoutFor, isBuyable, personalFinanceFaqs, statusLabel, templateFaqs, templates } from "@/content/templates";
 import { pageMeta } from "@/lib/metadata";
 import { site } from "@/lib/site";
 
@@ -38,8 +38,9 @@ export default async function TemplatePage({ params }: Params) {
   const t = templates[idx];
   const buyable = isBuyable(t);
   const isFinance = t.slug === "personal-finance-management-system";
-  const related = templates
-    .filter((x) => x.slug !== t.slug && (x.category === t.category || x.featured))
+  const related = [...templates]
+    .filter((x) => x.slug !== t.slug)
+    .sort((a, b) => a.buildOrder - b.buildOrder)
     .slice(0, 3);
   const customHref = `/contact?${new URLSearchParams({
     intent: "project",
@@ -95,7 +96,7 @@ export default async function TemplatePage({ params }: Params) {
           <div className="mt-8 grid items-start gap-12 pb-20 md:pb-28 lg:grid-cols-12">
             <div className="lg:col-span-6">
               <p className="eyebrow text-stone">
-                {t.category} · Notion template{t.flagship ? " · Flagship" : ""} · {buyable ? "Live" : "Coming soon"}
+                {t.category} · Notion template{t.flagship ? " · Flagship" : ` · Build ${String(t.buildOrder).padStart(2, "0")} of ${templates.length}`} · {statusLabel(t)}
               </p>
               <Reveal>
                 <h1 className="font-display mt-5 max-w-[14ch] text-display-lg leading-[1]">{t.name}</h1>
@@ -116,8 +117,8 @@ export default async function TemplatePage({ params }: Params) {
                   {buyable
                     ? "Secure checkout with our payment provider. Your Notion duplicate link and setup guide arrive by email instantly."
                     : isFinance
-                      ? "In final build and testing. Join the waitlist and we will send the launch link first, with launch pricing held for waitlist members. No checkout is open yet."
-                      : "Launching soon. Join the waitlist and we will send the launch link first, with launch pricing held for waitlist members."}
+                      ? "Built in Notion (V3, monochrome) and now in visual QA and final polish. Join the waitlist and we will send the launch link first, with launch pricing held for waitlist members. No checkout is open yet."
+                      : `In the build queue at position ${String(t.buildOrder).padStart(2, "0")} of ${templates.length}. This page is a preview of the planned system, not a finished product. Join the waitlist and we will send the launch link when its Notion build passes QA.`}
                 </p>
               </Reveal>
             </div>
@@ -129,8 +130,8 @@ export default async function TemplatePage({ params }: Params) {
               )}
               <p className="mt-4 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-stone">
                 {isFinance
-                  ? "Dashboard preview mockup · Example demo data · Duplicate into your own Notion workspace at launch"
-                  : "Preview mockup · Duplicate into your own Notion workspace"}
+                  ? "Monochrome dashboard preview matching Notion V3 · Example demo data · Duplicate link at launch"
+                  : "Planned system preview mockup · Built in queue order · Duplicate link at launch"}
               </p>
             </Reveal>
           </div>
@@ -142,9 +143,9 @@ export default async function TemplatePage({ params }: Params) {
       <section className="bg-paper py-20 md:py-28" aria-label="What is inside">
         <div className="container-x grid gap-14 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <SectionLabel index={isFinance ? "04" : "01"}>What&rsquo;s inside</SectionLabel>
+            <SectionLabel index={isFinance ? "04" : "01"}>{isFinance || buyable ? "What\u2019s inside" : "Planned modules"}</SectionLabel>
             <Reveal as="h2" className="font-display mt-8 text-[clamp(2.2rem,1.5rem+2.6vw,3.8rem)] leading-[1.1]">
-              Built to run,
+              {isFinance || buyable ? "Built to run," : "Planned to run,"}
               <br />
               <span className="italic text-ash">not to admire.</span>
             </Reveal>
@@ -172,7 +173,7 @@ export default async function TemplatePage({ params }: Params) {
             <div className="mt-10 grid gap-px border border-line bg-line sm:grid-cols-3">
               {t.includes.map((inc) => (
                 <div key={inc} className="bg-paper p-6">
-                  <p className="eyebrow text-stone">Included</p>
+                  <p className="eyebrow text-stone">{isFinance || buyable ? "Included" : "Planned inclusion"}</p>
                   <p className="mono-note mt-3">{inc}</p>
                 </div>
               ))}

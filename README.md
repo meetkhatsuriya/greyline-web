@@ -85,13 +85,18 @@ All copy lives in `src/content/`:
 ## Selling Notion templates (Greyline Templates)
 
 Shop pages live at `/templates` and `/templates/[slug]`. The whole
-catalogue is one file: `src/content/templates.ts`. The flagship product
-is the Personal Finance Management System
-(`/templates/personal-finance-management-system`, checkout env
-`NEXT_PUBLIC_TEMPLATE_CHECKOUT_PERSONAL_FINANCE`); its build blueprint
-lives outside this repo until the Notion template is built, tested and
-its duplicate link is set as delivery in the checkout provider. The old
-`/templates/invoice-finance-tracker` URL redirects to it.
+catalogue is one file: `src/content/templates.ts`, in exact build
+order (`buildOrder` 1-10). The flagship Personal Finance Management
+System (`/templates/personal-finance-management-system`, checkout env
+`NEXT_PUBLIC_TEMPLATE_CHECKOUT_PERSONAL_FINANCE`) is built in Notion
+(V3, Greyline monochrome: black/white/grey only, no yellow/green
+theme) and is in visual QA/final polish, status `"in-qa"`. The other
+nine are the honest build queue, status `"build-queue"`: Lead CRM,
+Agency Operations, Client Onboarding, Website Project Planner, Content
+Calendar, E-commerce Launch Planner, AI Workflow Library, Starter Kit,
+Bundle. Their pages are previews of planned modules, not finished
+products. The old `/templates/invoice-finance-tracker` URL redirects
+to the flagship.
 
 **To start selling a template:**
 
@@ -112,11 +117,12 @@ its duplicate link is set as delivery in the checkout provider. The old
    (`NEXT_PUBLIC_CONTACT_EMAIL`) before the first sale.
 5. Push to `main`. Cloudflare deploys, the buy button switches from
    "Join the waitlist" to a real checkout, and Product/Offer schema
-   appears automatically. Until then every template is honestly
-   labelled "Coming soon" with launch-placeholder pricing.
+   appears automatically. Until then templates are honestly labelled
+   "Built in Notion - Visual QA" or "Build queue - NN of 10" with
+   launch-placeholder pricing.
 
 **To add a template:** copy an entry in `templates.ts`, give it a
-unique `slug`, pick a `motif` for the drawn cover, and push. The shop
+unique `slug`, next `buildOrder`, pick a `motif` for the drawn monochrome cover, and push. The shop
 grid, filters, sitemap and product page are generated from the data.
 
 ## Before launch

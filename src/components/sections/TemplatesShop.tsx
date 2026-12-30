@@ -25,7 +25,7 @@ export default function TemplatesShop({ items }: { items: Template[] }) {
     if (sort === "price-asc") sorted.sort((a, b) => a.price - b.price);
     else if (sort === "price-desc") sorted.sort((a, b) => b.price - a.price);
     else if (sort === "name") sorted.sort((a, b) => a.name.localeCompare(b.name));
-    else sorted.sort((a, b) => Number(b.featured ?? false) - Number(a.featured ?? false));
+    else sorted.sort((a, b) => a.buildOrder - b.buildOrder);
     return sorted;
   }, [items, category, query, sort]);
 
@@ -61,7 +61,7 @@ export default function TemplatesShop({ items }: { items: Template[] }) {
             onChange={(e) => setSort(e.target.value as Sort)}
             className="min-h-11 rounded-full border border-line bg-bone px-5 py-2.5 font-mono text-[0.72rem] uppercase tracking-[0.12em] text-ash focus:border-stone/60 focus:outline-none"
           >
-            <option value="featured">Featured</option>
+            <option value="featured">Build order</option>
             <option value="price-asc">Price: low to high</option>
             <option value="price-desc">Price: high to low</option>
             <option value="name">Name A–Z</option>

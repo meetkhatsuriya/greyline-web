@@ -3,7 +3,8 @@ import SectionLabel from "@/components/ui/SectionLabel";
 
 /**
  * Rich product sections for the flagship Personal Finance Management
- * System template. Honest by design: coming soon, example demo figures,
+ * System template. Honest by design: built in Notion V3, in visual QA,
+ * example demo figures,
  * no live exchange-rate or bank-sync claims.
  */
 

@@ -21,10 +21,10 @@ export const metadata = pageMeta({
 });
 
 const steps = [
-  { n: "01", title: "Choose your template", body: "Pick the system that matches the job: leads, content, onboarding, finance or the full bundle." },
-  { n: "02", title: "Check out securely", body: "Payment is handled by Lemon Squeezy, Gumroad, Payhip or Stripe. Taxes and receipts are sorted for you." },
-  { n: "03", title: "Duplicate into Notion", body: "Your private duplicate link arrives by email instantly. One click copies the template into your workspace." },
-  { n: "04", title: "Follow the setup guide", body: "A short guide walks you through customising it for your business. Free plan friendly, no paid Notion needed." },
+  { n: "01", title: "Join the waitlist", body: "Pick the system you need and join its waitlist. Nothing is sold before its Notion build passes visual QA." },
+  { n: "02", title: "We build in order", body: "Personal Finance is built and in visual QA first. Then Lead CRM, Agency Operations, Client Onboarding and the rest of the queue, one by one." },
+  { n: "03", title: "Get the launch link", body: "When a template goes live, waitlist members get the checkout link first, with launch pricing held for them." },
+  { n: "04", title: "Duplicate and set up", body: "After checkout, your private duplicate link and setup guide arrive by email. Duplicate into Notion and follow the guide." },
 ];
 
 export default function TemplatesPage() {
@@ -61,7 +61,7 @@ export default function TemplatesPage() {
 
       <PageHero
         lines={["Systems, not", "spreadsheets."]}
-        intro="Notion templates built from the systems we set up for clients: personal finance, leads, projects, content, onboarding and AI workflows. Duplicate one into your workspace and run the business from it."
+        intro="Notion systems being built in public order: Personal Finance first, then leads, agency operations, onboarding, projects, content, e-commerce and AI workflows. Each one opens only after its Notion build passes visual QA."
       />
 
 
@@ -88,7 +88,7 @@ export default function TemplatesPage() {
               <Button href={`/templates/${finance.slug}`} variant="outline">See the dashboard</Button>
             </Reveal>
             <p className="mono-note mt-5 max-w-md">
-              In final build and testing. Preview shows example demo data. Join the waitlist for the launch link.
+              Built in Notion (V3, monochrome) and now in visual QA and final polish. Preview shows example demo data. Join the waitlist for the launch link.
             </p>
           </div>
           <Reveal delay={0.08} className="lg:col-span-7">
@@ -102,9 +102,9 @@ export default function TemplatesPage() {
       <section className="bg-paper pb-24 pt-20 md:pb-32 md:pt-28" aria-label="Template shop">
         <div className="container-x">
           <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
-            <SectionLabel index="02">The shop</SectionLabel>
+            <SectionLabel index="02">Build queue</SectionLabel>
             <p className="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-stone">
-              Launching soon · Join the waitlist for first access
+              10 systems · Built in this order · Waitlist open
             </p>
           </div>
           <TemplatesShop items={templates} />
@@ -120,7 +120,7 @@ export default function TemplatesPage() {
             </Link>
           </Reveal>
           <div className="lg:col-span-6">
-            <SectionLabel index="03">Best value</SectionLabel>
+            <SectionLabel index="03">Bundle · Last in queue</SectionLabel>
             <Reveal as="h2" className="font-display mt-8 text-[clamp(2.4rem,1.5rem+3vw,4.4rem)] leading-[1.08]">
               Every system.
               <br />
@@ -145,9 +145,9 @@ export default function TemplatesPage() {
         <div className="container-x">
           <SectionLabel index="04">How it works</SectionLabel>
           <Reveal as="h2" className="font-display mt-8 max-w-[900px] text-[clamp(2.4rem,1.5rem+3vw,4.4rem)] leading-[1.1]">
-            Bought in a minute.
+            Built properly.
             <br />
-            <span className="italic text-ash">Running the same day.</span>
+            <span className="italic text-ash">Opened one by one.</span>
           </Reveal>
           <ol className="mt-16 grid gap-px border border-line bg-line sm:grid-cols-2 xl:grid-cols-4">
             {steps.map((s, i) => (
@@ -159,7 +159,7 @@ export default function TemplatesPage() {
             ))}
           </ol>
           <Reveal as="p" className="mono-note mt-10 max-w-2xl">
-            Templates are launching soon. Join the waitlist on any template and we will send the launch link first, with launch pricing held for waitlist members.
+            Why are the other templates still previews? They are the planned build queue, not finished products. We build, test and screenshot each Notion system before opening checkout, so the waitlist is the honest way in until then.
           </Reveal>
         </div>
       </section>
