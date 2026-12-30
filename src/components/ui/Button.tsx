@@ -5,11 +5,13 @@ import Magnetic from "@/components/motion/Magnetic";
 
 type Variant = "solid" | "light" | "outline" | "outline-light";
 
+/* Fill sweep on hover/focus (see .btn-sweep in globals.css): solid pills
+   wipe to carbon, outline pills wipe to ink while the label turns paper. */
 const styles: Record<Variant, string> = {
-  solid: "bg-ink text-paper hover:bg-carbon",
-  light: "bg-ink text-paper hover:bg-carbon",
-  outline: "border border-ink/25 text-ink hover:border-ink hover:bg-ink hover:text-paper",
-  "outline-light": "border border-ink/25 text-ink hover:border-ink hover:bg-ink hover:text-paper",
+  solid: "bg-ink text-paper [--sweep:var(--color-carbon)]",
+  light: "bg-ink text-paper [--sweep:var(--color-carbon)]",
+  outline: "border border-ink/25 text-ink hover:border-ink hover:text-paper focus-visible:border-ink focus-visible:text-paper [--sweep:var(--color-ink)]",
+  "outline-light": "border border-ink/25 text-ink hover:border-ink hover:text-paper focus-visible:border-ink focus-visible:text-paper [--sweep:var(--color-ink)]",
 };
 
 type Props = {
@@ -24,7 +26,7 @@ type Props = {
 };
 
 export default function Button({ href, children, variant = "solid", className = "", external, track, trackLabel, magnetic = true }: Props) {
-  const cls = `group inline-flex items-center gap-3 rounded-full px-6 py-3.5 text-[0.8rem] font-medium uppercase tracking-[0.12em] transition-colors duration-500 ${styles[variant]} ${className}`;
+  const cls = `btn-sweep group inline-flex items-center gap-3 rounded-full px-6 py-3.5 text-[0.8rem] font-medium uppercase tracking-[0.12em] transition-[color,border-color] duration-500 ${styles[variant]} ${className}`;
   const inner = (
     <>
       <span>{children}</span>

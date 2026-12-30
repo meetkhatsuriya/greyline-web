@@ -41,21 +41,42 @@ export default function Footer() {
       links: [
         { label: "Privacy Policy", href: "/privacy" },
         { label: "Terms and Conditions", href: "/terms" },
-        ...socials.map(([label, href]) => ({ label, href: href as string })),
       ],
     },
   ];
 
   return (
-    <footer data-hide-cta className="bg-[#161616] text-ink">
-      <div className="container-x grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.2fr_repeat(4,1fr)]">
+    <footer data-hide-cta className="grain overflow-hidden border-t border-line bg-bone text-ink">
+      <div className="container-x relative z-[2] grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.2fr_repeat(4,1fr)]">
         <div className="flex flex-col justify-between gap-8">
           <Link href="/" aria-label="Greyline Web, home" className="w-fit">
             <Logo variant="wordmark" className="h-8 w-auto md:h-9" />
           </Link>
-          <div className="space-y-1 text-sm text-stone">
-            <p>Remote-first from Dubai</p>
-            <p><DubaiTime /></p>
+          <div className="space-y-4">
+            <p className="max-w-xs text-sm leading-relaxed text-mute">
+              Websites, Shopify stores and growth systems, designed and built in Dubai for brands worldwide.
+            </p>
+            <div className="space-y-1 font-mono text-[0.72rem] uppercase tracking-[0.12em] text-stone">
+              <p>Remote-first · Dubai</p>
+              <p><DubaiTime /></p>
+            </div>
+            {socials.length > 0 && (
+              <ul className="flex flex-wrap gap-2" aria-label="Greyline Web on social media">
+                {socials.map(([label, href]) => (
+                  <li key={label}>
+                    <a
+                      href={href as string}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Greyline Web on ${label}`}
+                      className="flex h-11 items-center rounded-full border border-line px-4 font-mono text-[0.68rem] uppercase tracking-[0.12em] text-ash transition-colors duration-500 hover:border-ink hover:bg-ink hover:text-paper"
+                    >
+                      {label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
         {cols.map((c) => (
@@ -79,9 +100,12 @@ export default function Footer() {
           </div>
         ))}
       </div>
-      <div className="container-x flex flex-col gap-2 border-t border-[#262626] py-6 text-xs text-stone sm:flex-row sm:justify-between">
+      <div className="container-x relative z-[2] flex flex-col gap-2 border-t border-line py-6 text-xs text-stone sm:flex-row sm:items-center sm:justify-between">
         <p>© {new Date().getFullYear()} {site.legalName}</p>
-        <p>Design. Build. Launch.</p>
+        <p className="font-mono uppercase tracking-[0.14em]">Design. Build. Launch.</p>
+        <a href="#main" className="link-underline w-fit font-mono uppercase tracking-[0.14em] text-ash hover:text-ink">
+          Back to top &uarr;
+        </a>
       </div>
     </footer>
   );

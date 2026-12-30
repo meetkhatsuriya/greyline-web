@@ -148,8 +148,8 @@ export default async function ServicePage({ params }: Params) {
 
 
       {/* Service CTA */}
-      <section className="theme-dark bg-paper py-24 text-ink md:py-32">
-        <div className="container-x flex flex-col justify-between gap-12 md:flex-row md:items-end">
+      <section className="theme-dark grain section-y overflow-hidden bg-paper text-ink">
+        <div className="container-x relative z-[2] flex flex-col justify-between gap-12 md:flex-row md:items-end">
           <LineReveal className="font-display max-w-3xl text-display-md leading-[1]" lines={[`Let's talk about`, <span key="t" className="italic text-ash">{s.title.toLowerCase()}.</span>]} />
           <div className="flex flex-wrap gap-3">
             <Button href={`/contact?intent=project&service=${encodeURIComponent(s.title)}#enquiry`} variant="light" track="cta_click" trackLabel={`service_${s.slug}`}>
@@ -158,7 +158,7 @@ export default async function ServicePage({ params }: Params) {
             <Button href={bookingHref} variant="outline-light" track="discovery_call_click" trackLabel={`service_${s.slug}`}>Book a call</Button>
           </div>
         </div>
-        <div className="container-x mt-20 border-t border-line-dark pt-8">
+        <div className="container-x relative z-[2] mt-20 border-t border-line-dark pt-8">
           <Link href={`/services/${next.slug}`} className="group flex items-baseline justify-between gap-6">
             <span className="eyebrow text-stone">Next service</span>
             <span className="font-display text-2xl transition-transform duration-700 group-hover:-translate-x-2 md:text-4xl">{next.title} →</span>

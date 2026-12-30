@@ -85,8 +85,15 @@ const results: Result[] = [
   { client: "Salvatori", metric: "$140k+ in recovered cart revenue.", photo: "/results/salvatori.webp", url: "https://www.salvatoriofficial.com/" },
 ]
 
+/* Brand label style (Geist Mono uppercase + signature grey rule),
+   matching SectionLabel on the inner pages. */
 function Eyebrow({ children }: { children: string }) {
-  return <p className="font-sans text-[0.95rem] font-semibold uppercase tracking-[0.08em] text-ink">{children}</p>;
+  return (
+    <p className="flex items-center gap-4 text-mute">
+      <span aria-hidden className="h-px w-10 bg-line" />
+      <span className="eyebrow">{children}</span>
+    </p>
+  );
 }
 
 export default function Home() {
@@ -206,9 +213,12 @@ export default function Home() {
             <li key={p.slug}>
               <a href={p.url} target="_blank" rel="noopener noreferrer" className="group block" data-track="portfolio_click" data-track-label={p.slug}>
                 <BrowserFrame item={p} sizes="(min-width: 640px) 46vw, 92vw" />
-                <p className="mt-4 flex justify-between gap-4 font-mono text-[0.72rem]">
-                  <span className="text-ink">{p.name}</span>
-                  <span className="text-stone">{p.location}</span>
+                <p className="mt-4 flex items-baseline justify-between gap-4 font-mono text-[0.72rem]">
+                  <span className="text-ink">
+                    <span className="link-underline">{p.name}</span>{" "}
+                    <span aria-hidden className="inline-block text-stone transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-focus-visible:-translate-y-0.5 group-focus-visible:translate-x-0.5">&#8599;</span>
+                  </span>
+                  <span className="text-right text-stone">{p.category} · {p.location}</span>
                 </p>
               </a>
             </li>
@@ -224,9 +234,12 @@ export default function Home() {
                 <li key={p.slug} className="w-[80vw] shrink-0 snap-center sm:w-[46vw] lg:w-[var(--w)] lg:[margin-top:var(--y)]" style={{ "--w": g.w, "--y": g.y } as CSSProperties}>
                   <a href={p.url} target="_blank" rel="noopener noreferrer" className="group block" data-track="portfolio_click" data-track-label={p.slug}>
                     <BrowserFrame item={p} sizes="(min-width: 1024px) 34vw, (min-width: 640px) 46vw, 80vw" eager />
-                    <p className="mt-4 flex justify-between gap-4 font-mono text-[0.72rem]">
-                      <span className="text-ink">{p.name}</span>
-                      <span className="text-stone">{p.location}</span>
+                    <p className="mt-4 flex items-baseline justify-between gap-4 font-mono text-[0.72rem]">
+                      <span className="text-ink">
+                        <span className="link-underline">{p.name}</span>{" "}
+                        <span aria-hidden className="inline-block text-stone transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-focus-visible:-translate-y-0.5 group-focus-visible:translate-x-0.5">&#8599;</span>
+                      </span>
+                      <span className="text-right text-stone">{p.category} · {p.location}</span>
                     </p>
                   </a>
                 </li>
@@ -242,11 +255,11 @@ export default function Home() {
           {tools.map((t, i) => (
             <span
               key={t}
-              className="tool-tile flex h-14 w-14 items-center justify-center rounded-[16px] shadow-[0_14px_30px_-12px_rgba(0,0,0,0.9)] ring-1 ring-white/10 md:h-[76px] md:w-[76px] md:rounded-[20px]"
-              style={{ "--i": i - (tools.length - 1) / 2, background: ["vercel", "sanity"].includes(t) ? "#161616" : brandIcons[t].hex } as CSSProperties}
+              className="tool-tile group flex h-14 w-14 items-center justify-center rounded-[16px] border border-line bg-graphite shadow-[0_14px_30px_-12px_rgba(0,0,0,0.9)] transition-[border-color,transform] duration-500 hover:-translate-y-1 hover:border-stone/60 md:h-[76px] md:w-[76px] md:rounded-[20px]"
+              style={{ "--i": i - (tools.length - 1) / 2 } as CSSProperties}
               title={brandIcons[t].title}
             >
-              <BrandGlyph name={t} size={34} color="#fff" />
+              <BrandGlyph name={t} size={34} className="fill-ash transition-[fill] duration-500 group-hover:fill-ink" />
             </span>
           ))}
         </div>
@@ -302,7 +315,7 @@ export default function Home() {
       </section>
 
       {/* Results */}
-      <section data-hide-cta className="bg-paper py-24 md:py-36" aria-label="Client results">
+      <section data-hide-cta className="section-y bg-paper" aria-label="Client results">
         <div className="container-x">
           <Eyebrow>Results</Eyebrow>
           <Reveal as="h2" className="font-display mt-8 mb-14 max-w-[900px] text-[clamp(2.4rem,1.5rem+3vw,4.4rem)] leading-[1.1] md:mb-20">
@@ -315,8 +328,8 @@ export default function Home() {
       </section>
 
       {/* Contact */}
-      <section id="contact" data-hide-cta className="border-t border-line bg-paper py-24 md:py-36">
-        <div className="container-x grid gap-16 md:grid-cols-12">
+      <section id="contact" data-hide-cta className="grain section-y overflow-hidden border-t border-line bg-paper">
+        <div className="container-x relative z-[2] grid gap-16 md:grid-cols-12">
           <div className="md:col-span-5">
             <Eyebrow>Start your website</Eyebrow>
             <h2 className="font-display mt-8 text-[clamp(2.4rem,1.5rem+3vw,4.4rem)] leading-[1.08]">

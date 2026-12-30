@@ -21,8 +21,8 @@ export default function WorkPage() {
           <WorkGrid />
         </div>
       </section>
-      <section className="border-t border-line bg-paper py-24 text-center">
-        <Reveal className="container-x">
+      <section className="grain section-y overflow-hidden border-t border-line bg-paper text-center">
+        <Reveal className="container-x relative z-[2]">
           <h2 className="font-display text-display-sm">Your brand could be next.</h2>
           <p className="mx-auto mt-4 max-w-md text-ash">Custom website or Shopify store, live in about a week.</p>
           <div className="mt-8 flex justify-center">

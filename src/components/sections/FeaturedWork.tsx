@@ -31,7 +31,7 @@ export default function FeaturedWork({ items }: { items: PortfolioItem[] }) {
             >
               <div className="relative">
                 <BrowserFrame item={item} sizes="(min-width: 768px) 58vw, 100vw" />
-                <span className="eyebrow absolute bottom-4 right-4 flex translate-y-3 items-center gap-2 rounded-full bg-paper px-4 py-2 text-[0.62rem] text-ink opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
+                <span className="eyebrow absolute bottom-4 right-4 flex translate-y-3 items-center gap-2 rounded-full border border-line bg-paper/85 px-4 py-2 text-[0.62rem] text-ink opacity-0 backdrop-blur-sm transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
                   Visit site <ArrowUpRight className="h-3 w-3" />
                 </span>
               </div>
@@ -39,7 +39,7 @@ export default function FeaturedWork({ items }: { items: PortfolioItem[] }) {
                 <h3 className="font-display text-2xl md:text-3xl"><span className="link-underline">{item.name}</span></h3>
                 <p className="eyebrow shrink-0 text-mute">{item.country}</p>
               </div>
-              <p className="mt-1 text-sm text-mute">{item.category} · Website design &amp; development</p>
+              <p className="mt-1 text-sm text-mute">{item.category} · {item.platform ?? "Website"} · {item.location}</p>
             </a>
           </Reveal>
         );

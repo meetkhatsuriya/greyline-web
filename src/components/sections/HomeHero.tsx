@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import Button from "@/components/ui/Button";
+import Counter from "@/components/motion/Counter";
 import { portfolio, portfolioCountries } from "@/content/portfolio";
 import { startWebsiteHref } from "@/lib/site";
 
@@ -28,14 +29,14 @@ export default function HomeHero() {
      laptop and phone all read "27 Websites / 7 Countries / 7 Days". The fuller
      phrases are screen-reader only. */
   const stats = [
-    { value: String(portfolio.length), unit: "Websites", srLabel: "Websites live" },
-    { value: String(portfolioCountries.length), unit: "Countries", srLabel: "Client countries" },
-    { value: "7", unit: "Days", srLabel: "Typical launch time" },
+    { value: portfolio.length, unit: "Websites", srLabel: "Websites live" },
+    { value: portfolioCountries.length, unit: "Countries", srLabel: "Client countries" },
+    { value: 7, unit: "Days", srLabel: "Typical launch time" },
   ];
 
   return (
     <section data-scene="pin" data-scene-fallback="1" className="relative h-[185svh] bg-paper text-ink md:h-[230vh]">
-      <div className="sticky top-0 flex h-svh flex-col overflow-hidden">
+      <div className="grain sticky top-0 flex h-svh flex-col overflow-hidden">
         <div className="container-x shrink-0 pt-20 md:pt-[clamp(7rem,15svh,9.5rem)] [@media(min-width:768px)_and_(max-height:760px)]:pt-[5.5rem]">
           <h1 className="hero-title font-display text-[clamp(2.2rem,10.5vw,3rem)] leading-[1.02] tracking-[-0.015em] md:whitespace-nowrap md:text-[clamp(2.4rem,5.2vw,6rem)] md:leading-[1]">
             Design. Build. Launch.
@@ -100,9 +101,11 @@ export default function HomeHero() {
             <div key={s.unit} className="flex items-baseline gap-2 md:gap-2.5">
               <dt className="sr-only">{s.srLabel}</dt>
               <dd className="flex items-baseline gap-2 whitespace-nowrap md:gap-2.5">
-                <span className="font-display text-[clamp(1.3rem,5.8vw,1.65rem)] leading-none [font-variant-numeric:lining-nums] md:text-[clamp(1.9rem,1.35rem+1.35vw,2.65rem)]">
-                  {s.value}
-                </span>
+                <Counter
+                  to={s.value}
+                  pad={1}
+                  className="font-display text-[clamp(1.3rem,5.8vw,1.65rem)] leading-none [font-variant-numeric:lining-nums] md:text-[clamp(1.9rem,1.35rem+1.35vw,2.65rem)]"
+                />
                 <span aria-hidden className="font-mono text-[clamp(0.58rem,2.65vw,0.72rem)] font-medium uppercase leading-none tracking-[0.14em] text-stone">
                   {s.unit}
                 </span>

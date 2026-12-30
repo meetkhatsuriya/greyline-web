@@ -11,11 +11,13 @@ export default function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const { scrollY } = useScroll();
 
   useMotionValueEvent(scrollY, "change", (y) => {
     const prev = scrollY.getPrevious() ?? 0;
     setHidden(y > 160 && y > prev && !open);
+    setScrolled(y > 24);
   });
 
   useEffect(() => setOpen(false), [pathname]);
@@ -38,9 +40,17 @@ export default function Header() {
         initial={false}
         animate={{ y: hidden ? "-110%" : "0%" }}
         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        className={`fixed inset-x-0 top-0 z-50 text-white ${open ? "" : "mix-blend-difference"}`}
+        className={`fixed inset-x-0 top-0 z-50 text-ink transition-[background-color,border-color,backdrop-filter] duration-500 ${
+          scrolled && !open
+            ? "border-b border-line bg-paper/75 backdrop-blur-md"
+            : "border-b border-transparent bg-transparent"
+        }`}
       >
-        <div className="container-x flex h-20 items-center justify-between gap-6 md:h-24">
+        <div
+          className={`container-x flex items-center justify-between gap-6 transition-[height] duration-500 ${
+            scrolled ? "h-16 md:h-[4.5rem]" : "h-20 md:h-24"
+          }`}
+        >
           <Link href="/" aria-label="Greyline Web, home" className="relative z-10 shrink-0">
             <Logo variant="mark" className="h-9 w-auto md:h-10" />
           </Link>
@@ -62,6 +72,17 @@ export default function Header() {
           </nav>
 
           <div className="flex items-center gap-3">
+            <Link
+              href={startWebsiteHref}
+              data-track="cta_click"
+              data-track-label="header_start_website"
+              className="btn-sweep group hidden items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-[0.78rem] font-medium uppercase tracking-[0.12em] text-paper transition-colors duration-500 [--sweep:var(--color-carbon)] lg:inline-flex"
+            >
+              Start your website
+              <span aria-hidden className="transition-transform duration-500 ease-[cubic-bezier(.16,1,.3,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                &#8599;
+              </span>
+            </Link>
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}

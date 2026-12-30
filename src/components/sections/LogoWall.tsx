@@ -40,7 +40,7 @@ function Rail({ items, reverse = false, speed }: { items: PortfolioItem[]; rever
                 data-track="client_logo_click"
                 data-track-label={p.slug}
                 title={p.name}
-                className="block opacity-50 transition-opacity duration-500 hover:opacity-100 focus-visible:opacity-100"
+                className="block opacity-50 grayscale transition-[opacity,filter,transform] duration-500 hover:scale-[1.03] hover:opacity-100 hover:grayscale-0 focus-visible:opacity-100 focus-visible:grayscale-0 motion-reduce:transition-none motion-reduce:hover:scale-100"
               >
                 <Image src={`/clients/${p.slug}.webp`} alt={clone ? "" : p.name} width={w} height={h} style={{ width: w, height: h }} />
               </a>

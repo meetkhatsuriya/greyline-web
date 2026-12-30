@@ -35,7 +35,7 @@ export default function GrowthAuditPage() {
         intro="A personalised review of the systems behind your growth, with clear, prioritised recommendations, yours to keep, whether or not we work together."
       />
 
-      <section className="bg-paper py-24 md:py-32">
+      <section className="bg-paper py-28 md:py-36">
         <div className="container-x grid gap-14 md:grid-cols-12">
           <div className="md:col-span-4">
             <SectionLabel index="01">What we review</SectionLabel>
@@ -67,7 +67,7 @@ export default function GrowthAuditPage() {
         </div>
       </section>
 
-      <section id="request" className="scroll-mt-24 bg-paper py-24 md:py-32">
+      <section id="request" className="scroll-mt-24 bg-paper py-28 md:py-36">
         <div className="container-x grid gap-16 md:grid-cols-12">
           <div className="md:col-span-4">
             <SectionLabel index="03">Request your audit</SectionLabel>
@@ -80,7 +80,7 @@ export default function GrowthAuditPage() {
         </div>
       </section>
 
-      <section className="border-t border-line bg-paper py-24 md:py-32">
+      <section className="border-t border-line bg-paper py-28 md:py-36">
         <div className="container-x grid gap-14 md:grid-cols-12">
           <div className="md:col-span-4"><SectionLabel>Questions</SectionLabel></div>
           <div className="md:col-span-8"><Faq items={faqs} /></div>
