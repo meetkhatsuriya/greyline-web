@@ -21,11 +21,16 @@ export type Result = {
  */
 export default function ResultsSlider({ items }: { items: Result[] }) {
   const n = items.length;
-  const per = 3.6; // seconds each result stays on screen, including the slide
+  // One timeline drives both the slides and the progress bars, so they cannot drift:
+  // each result holds still for `holdShare` of its slot while its bar fills, the bar
+  // reaches 100% at the exact moment the slide starts leaving, stays full through the
+  // slide, then resets as the next result lands and its bar starts.
+  const per = 3.6; // seconds per result, hold + slide together
+  const holdShare = 0.8; // share of the slot spent holding still (bar filling)
   const dur = n * per;
   const pct = (x: number) => `${+(x * 100).toFixed(3)}%`;
   const out = 1 / n; // the moment a slide has finished leaving
-  const hold = 0.8 / n; // the moment it starts leaving
+  const hold = holdShare / n; // the moment it starts leaving, and its bar completes
   const keyframes = `@keyframes result-slide-${n} {
   0%, ${pct(hold)} { transform: translate3d(0,0,0); visibility: visible; }
   ${pct(out)} { transform: translate3d(-100%,0,0); visibility: visible; }
@@ -33,7 +38,11 @@ export default function ResultsSlider({ items }: { items: Result[] }) {
   ${pct(1 - (out - hold) + 0.0001)} { visibility: visible; }
   100% { transform: translate3d(0,0,0); visibility: visible; }
 }
-@keyframes result-bar-${n} { 0% { transform: scaleX(0); } ${pct(out - 0.0005)} { transform: scaleX(1); } ${pct(out)}, 100% { transform: scaleX(0); } }`;
+@keyframes result-bar-${n} {
+  0% { transform: scaleX(0); }
+  ${pct(hold)}, ${pct(out)} { transform: scaleX(1); }
+  ${pct(out + 0.0001)}, 100% { transform: scaleX(0); }
+}`;
   // a negative delay starts each slide part-way through the cycle, so slide i is on screen at i * per seconds
   const delay = (i: number) => `${-(((n - i) % n) * per)}s`;
 

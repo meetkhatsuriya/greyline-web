@@ -434,7 +434,9 @@
 /* Results slider: slides share one spot; ResultsSlider writes the keyframes for the number of slides. */
 .result-slide {
   animation-duration: var(--dur, 14.4s);
-  animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1);
+  /* Starts moving straight away when the bar completes (the old curve barely
+     moved for the first quarter of the slide), then settles smoothly. */
+  animation-timing-function: cubic-bezier(0.45, 0, 0.15, 1);
   animation-iteration-count: infinite;
   animation-fill-mode: both;
   will-change: transform;
@@ -446,6 +448,17 @@
   animation-timing-function: linear;
   animation-iteration-count: infinite;
   animation-fill-mode: both;
+}
+/* Pause slides and bars together, so they stay in sync on resume. */
+.results-slider:focus-within .result-slide,
+.results-slider:focus-within .results-bar {
+  animation-play-state: paused;
+}
+@media (hover: hover) {
+  .results-slider:hover .result-slide,
+  .results-slider:hover .results-bar {
+    animation-play-state: paused;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .result-slide, .results-bar { animation: none; }
