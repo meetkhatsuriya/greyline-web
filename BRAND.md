@@ -44,6 +44,7 @@ Approximate split: 45% paper, 45% ink, 10% greys.
 - **Layout:** 12-column grid, generous whitespace (sections 7–10 rem vertical), thin rules instead of boxes, few cards.
 - **Imagery:** monochrome, high contrast, subtle grain. Prefer real work: screenshots, dashboards, pipelines. No generic stock photos of handshakes or laptops.
 - **Motion:** masked line reveals for headlines, soft fade-ups, slow parallax, magnetic buttons. Every animation respects reduced-motion settings.
+- **Motion system:** one easing family (expo-out `cubic-bezier(0.16,1,0.3,1)` for entrances and hovers, quart-out for the hero deck, in-out-quart for the menu) and duration tokens: press 140ms, fast 220ms, base 360ms (colour/border/arrows), slow 560ms (large type, shadows), reveal 800ms, line 1100ms. Stagger 0.06s. Transform/opacity only; Tailwind v4 `translate`/`scale`/`rotate` are separate properties and must be named in transition lists. Cursor hover never pauses the results slider, logo rails or marquee (keyboard focus does, slides and bars together). Results bar reaches 100% exactly as its slide starts leaving. Page transitions are enter-only opacity; exit animations break pinned scroll scenes and Lenis restoration.
 
 ## Voice
 Clear, direct and calm. Specific over clever. No hype, no guarantees, no "revolutionise". British spelling on the website, adapted per market in outreach.

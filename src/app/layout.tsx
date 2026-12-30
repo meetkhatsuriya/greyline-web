@@ -45,12 +45,14 @@ export const viewport: Viewport = {
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const org = {
     "@context": "https://schema.org",
     "@type": "ProfessionalService",
+    "@id": `${site.url}/#organisation`,
     name: site.name,
     description: site.description,
     url: site.url,
@@ -59,7 +61,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     slogan: site.tagline,
     ...(site.contact.email ? { email: site.contact.email } : {}),
     address: { "@type": "PostalAddress", addressLocality: "Dubai", addressCountry: "AE" },
-    areaServed: ["US", "GB", "AE", "EU", "AU"].map((c) => ({ "@type": "Place", name: c })),
+    areaServed: ["US", "GB", "AE", "EU", "AU", "IN"].map((c) => ({ "@type": "Place", name: c })),
     knowsAbout: services.map((s) => s.title),
     sameAs: Object.values(site.social).filter(Boolean),
   };

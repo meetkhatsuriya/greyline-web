@@ -11,7 +11,8 @@
   if (window.__glScenes) return;
   window.__glScenes = true;
 
-  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var mq = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : null;
+  var reduce = !!(mq && mq.matches);
   var els = [];
   var clamp = function (v) { return Math.max(0, Math.min(1, v)); };
 
@@ -61,8 +62,8 @@
           io.unobserve(en.target);
           var el = en.target, to = +el.getAttribute("data-countup"), t0 = performance.now();
           (function step(t) {
-            var k = Math.min(1, (t - t0) / 1600);
-            el.textContent = String(Math.round(to * (1 - Math.pow(1 - k, 4))));
+            var k = Math.min(1, (t - t0) / 1400);
+            el.textContent = String(Math.round(to * (k >= 1 ? 1 : 1 - Math.pow(2, -10 * k))));
             if (k < 1) requestAnimationFrame(step);
           })(t0);
         });
@@ -83,21 +84,26 @@
 
   /* Desktop mouse parallax for the hero deck: lerped --mxp/--myp (-1..1),
      hover-capable pointers only, never under reduced motion. */
-  var mx = 0, my = 0, tx = 0, ty = 0, hero = null, pRaf = 0;
-  function parallaxStep() {
+  var mx = 0, my = 0, tx = 0, ty = 0, hero = null, pRaf = 0, heroRect = null, lastT = 0;
+  function parallaxStep(t) {
     pRaf = 0;
-    mx += (tx - mx) * 0.06; my += (ty - my) * 0.06;
+    var dt = lastT ? Math.min(50, t - lastT) : 16.7;
+    lastT = t;
+    var f = 1 - Math.pow(0.94, dt / 16.7);
+    mx += (tx - mx) * f; my += (ty - my) * f;
     if (hero) {
       hero.style.setProperty("--mxp", mx.toFixed(3));
       hero.style.setProperty("--myp", my.toFixed(3));
     }
     if (Math.abs(tx - mx) > 0.001 || Math.abs(ty - my) > 0.001) pRaf = requestAnimationFrame(parallaxStep);
+    else lastT = 0;
   }
   if (!reduce && window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches) {
     window.addEventListener("pointermove", function (e) {
-      if (!hero || !document.contains(hero)) hero = document.querySelector(".hero-deck");
+      if (!hero || !document.contains(hero)) { hero = document.querySelector(".hero-deck"); heroRect = null; }
       if (!hero) return;
-      var r = hero.getBoundingClientRect();
+      if (!heroRect) heroRect = hero.getBoundingClientRect();
+      var r = heroRect;
       if (r.bottom < 0 || r.top > window.innerHeight) { tx = 0; ty = 0; }
       else {
         tx = Math.max(-1, Math.min(1, (e.clientX / window.innerWidth) * 2 - 1));
@@ -107,19 +113,56 @@
     }, { passive: true });
   }
 
-  function init() { collect(); update(); prepareCounters(); }
+  /* Pause decorative loops (hero float, results slider) while offscreen.
+     Slides and bars pause together, so sync is preserved; hover never pauses. */
+  var pauseIo = "IntersectionObserver" in window
+    ? new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          en.target.classList.toggle("anim-paused", !en.isIntersecting);
+        });
+      }, { rootMargin: "80px" })
+    : null;
+  function preparePauses() {
+    if (!pauseIo) return;
+    document.querySelectorAll(".hero-deck, .results-slider").forEach(function (el) {
+      if (!el.__pauseObserved) { el.__pauseObserved = true; pauseIo.observe(el); }
+    });
+  }
+
+  function init() { collect(); update(); prepareCounters(); preparePauses(); }
+
+  if (mq && mq.addEventListener) {
+    mq.addEventListener("change", function () {
+      reduce = mq.matches;
+      els.forEach(function (el) { el.__p = undefined; });
+      update();
+      prepareCounters();
+    });
+  }
 
   window.addEventListener("scroll", request, { passive: true });
-  window.addEventListener("resize", function () { els.forEach(function (el) { el.__track = undefined; }); request(); });
+  window.addEventListener("resize", function () { els.forEach(function (el) { el.__track = undefined; }); heroRect = null; request(); });
+  window.addEventListener("scroll", function () { heroRect = null; }, { passive: true });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 
   // Client-side navigation swaps the page content: pick up new scenes.
+  var moQueued = false;
   var mo = new MutationObserver(function (list) {
+    if (moQueued) return;
     for (var i = 0; i < list.length; i++) {
       var added = list[i].addedNodes;
       for (var j = 0; j < added.length; j++) {
-        if (added[j].nodeType === 1) { collect(); prepareCounters(); request(); return; }
+        var n = added[j];
+        if (n.nodeType === 1 && (n.matches("[data-scene],[data-countup],.hero-deck,.results-slider") ||
+            (n.querySelector && n.querySelector("[data-scene],[data-countup],.hero-deck,.results-slider")))) {
+          moQueued = true;
+          requestAnimationFrame(function () {
+            moQueued = false;
+            collect(); prepareCounters(); preparePauses(); request();
+          });
+          return;
+        }
       }
     }
   });

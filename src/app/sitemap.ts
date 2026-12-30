@@ -3,7 +3,6 @@ import { site } from "@/lib/site";
 import { services } from "@/content/services";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
   const fixed: [string, number][] = [
     ["", 1],
     ["/services", 0.9],
@@ -16,7 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ["/terms", 0.2],
   ];
   return [
-    ...fixed.map(([p, priority]) => ({ url: `${site.url}${p}`, lastModified: now, priority })),
-    ...services.map((s) => ({ url: `${site.url}/services/${s.slug}`, lastModified: now, priority: 0.8 })),
+    ...fixed.map(([p, priority]) => ({ url: `${site.url}${p}`, priority })),
+    ...services.map((s) => ({ url: `${site.url}/services/${s.slug}`, priority: 0.8 })),
   ];
 }

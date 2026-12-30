@@ -24,11 +24,11 @@ export default function ContactPage() {
         <div className="mx-auto max-w-[760px] px-6">
           <EnquiryForm intent="project" />
 
-          <div className="mt-20 grid gap-8 border-t border-line pt-10 text-sm sm:grid-cols-3">
+          <div className="mt-20 grid grid-cols-1 gap-8 border-t border-line pt-10 text-sm sm:grid-cols-3">
             {direct.map((d) => (
               <div key={d.label}>
                 <p className="eyebrow text-stone">{d.label}</p>
-                <a href={d.href} target={d.href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" data-track={d.track} className="link-underline mt-2 inline-block text-ink">
+                <a href={d.href} target={d.href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" data-track={d.track} className="link-underline mt-2 inline-flex min-h-11 items-center text-ink [overflow-wrap:anywhere]">
                   {d.value}
                 </a>
               </div>
@@ -39,7 +39,7 @@ export default function ContactPage() {
             </div>
             <div>
               <p className="eyebrow text-stone">Not ready yet?</p>
-              <Link href="/growth-audit" className="link-underline mt-2 inline-block text-ink">Get a free website audit</Link>
+              <Link href="/growth-audit" className="link-underline mt-2 inline-flex min-h-11 items-center text-ink [overflow-wrap:anywhere]">Get a free website audit</Link>
             </div>
           </div>
         </div>

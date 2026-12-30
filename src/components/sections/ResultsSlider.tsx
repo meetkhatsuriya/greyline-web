@@ -56,9 +56,9 @@ export default function ResultsSlider({ items }: { items: Result[] }) {
             className="result-slide grid items-center gap-8 px-1 [grid-area:1/1] md:grid-cols-12 md:gap-12"
             style={{ animationName: `result-slide-${n}`, animationDelay: delay(i) } as CSSProperties}
           >
-            <div className="relative aspect-[3/4] w-[62%] overflow-hidden rounded-[18px] bg-graphite ring-1 ring-white/10 sm:w-[44%] md:col-span-4 md:w-full">
+            <div className="relative aspect-[3/4] w-[min(62%,20rem)] overflow-hidden rounded-[18px] bg-graphite ring-1 ring-white/10 md:col-span-4 md:w-full">
               {r.photo ? (
-                <Image src={r.photo} alt={r.client} fill loading="eager" quality={90} sizes="(min-width: 768px) 34vw, 70vw" className="object-cover" />
+                <Image src={r.photo} alt={r.client} fill loading="eager" quality={90} sizes="(min-width: 768px) 34vw, 62vw" className="object-cover" />
               ) : (
                 <div className="absolute inset-0 flex flex-col justify-between bg-[radial-gradient(120%_80%_at_20%_10%,#2a2a2a_0%,#111_55%,#0a0a0a_100%)] p-7">
                   <span className="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-stone">{r.client}</span>
@@ -76,7 +76,7 @@ export default function ResultsSlider({ items }: { items: Result[] }) {
                 </blockquote>
               )}
               {r.url && (
-                <a href={r.url} target="_blank" rel="noopener noreferrer" className="mt-8 inline-block font-mono text-sm text-ink underline decoration-white/30 underline-offset-[6px] transition-colors hover:decoration-white">
+                <a href={r.url} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex min-h-11 items-center font-mono text-sm text-ink underline decoration-white/30 underline-offset-[6px] transition-colors duration-[360ms] hover:decoration-white">
                   Visit the site &gt;
                 </a>
               )}

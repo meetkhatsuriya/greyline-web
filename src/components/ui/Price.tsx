@@ -79,8 +79,8 @@ export function CurrencySwitcher({ className = "" }: { className?: string }) {
           onChange={(v) => setCurrency(v as Cur)}
           ariaLabel="Currency"
           align="right"
-          listClassName="w-64 font-sans"
-          className="rounded-full border border-line bg-transparent py-1.5 pl-3 pr-2.5 font-mono text-[16px] text-ink outline-none transition-colors hover:border-stone focus-visible:border-ink md:text-xs"
+          listClassName="w-[min(16rem,calc(100vw-2.5rem))] font-sans"
+          className="min-h-11 rounded-full border border-line bg-transparent py-1.5 pl-3 pr-2.5 font-mono text-[16px] text-ink outline-none transition-colors duration-[360ms] hover:border-stone focus-visible:border-ink active:scale-[0.98] md:min-h-10 md:text-xs"
           options={CURRENCIES.map((c) => ({ value: c, label: `${c} · ${CURRENCY_NAME[c]}`, display: c }))}
         />
       </span>

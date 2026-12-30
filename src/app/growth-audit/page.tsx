@@ -36,7 +36,7 @@ export default function GrowthAuditPage() {
       />
 
       <section className="bg-paper py-28 md:py-36">
-        <div className="container-x grid gap-14 md:grid-cols-12">
+        <div className="container-x grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-8 lg:gap-14">
           <div className="md:col-span-4">
             <SectionLabel index="01">What we review</SectionLabel>
           </div>
@@ -55,7 +55,7 @@ export default function GrowthAuditPage() {
       <section className="theme-dark bg-paper py-24 text-ink md:py-32">
         <div className="container-x">
           <SectionLabel index="02" dark>How it works</SectionLabel>
-          <ol className="mt-14 grid gap-12 md:grid-cols-3">
+          <ol className="mt-14 grid grid-cols-1 gap-12 md:grid-cols-3">
             {steps.map((s, i) => (
               <Reveal as="li" key={s.t} delay={i * 0.08}>
                 <p className="font-display text-7xl text-stone">{i + 1}</p>
@@ -67,8 +67,8 @@ export default function GrowthAuditPage() {
         </div>
       </section>
 
-      <section id="request" className="scroll-mt-24 bg-paper py-28 md:py-36">
-        <div className="container-x grid gap-16 md:grid-cols-12">
+      <section id="request" data-hide-cta className="scroll-mt-24 bg-paper py-28 md:py-36">
+        <div className="container-x grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-8 lg:gap-16">
           <div className="md:col-span-4">
             <SectionLabel index="03">Request your audit</SectionLabel>
             <LineReveal className="font-display mt-8 text-display-sm leading-[1.05]" lines={["Two minutes now.", "Clarity for months."]} />
@@ -81,7 +81,7 @@ export default function GrowthAuditPage() {
       </section>
 
       <section className="border-t border-line bg-paper py-28 md:py-36">
-        <div className="container-x grid gap-14 md:grid-cols-12">
+        <div className="container-x grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-8 lg:gap-14">
           <div className="md:col-span-4"><SectionLabel>Questions</SectionLabel></div>
           <div className="md:col-span-8"><Faq items={faqs} /></div>
         </div>

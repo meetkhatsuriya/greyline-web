@@ -7,12 +7,12 @@ import { Price } from "@/components/ui/Price";
 /** The core offer: fixed-scope website builds, shown as three cards with the most popular one raised. */
 export default function WebsitePackages() {
   return (
-    <div className="grid gap-4 lg:grid-cols-3 lg:items-stretch">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:items-stretch">
       {websitePackages.map((p, i) => (
         <Reveal
           key={p.slug}
           delay={i * 0.06}
-          className={`relative flex flex-col rounded-[20px] border p-8 md:p-10 ${
+          className={`relative flex flex-col rounded-[20px] border p-8 md:p-10 ${i === 2 ? "md:col-span-2 lg:col-span-1" : ""} ${
             p.featured
               ? "border-ink/40 bg-[linear-gradient(180deg,#1b1b1b_0%,#111_100%)] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.9)] before:absolute before:inset-x-8 before:top-0 before:h-px before:bg-ink"
               : "border-white/10 bg-[#0d0d0d]"

@@ -35,11 +35,11 @@ export default function HomeHero() {
   ];
 
   return (
-    <section data-scene="pin" data-scene-fallback="1" className="relative h-[185svh] bg-paper text-ink md:h-[230vh]">
+    <section data-scene="pin" data-scene-fallback="1" className="relative h-[185svh] bg-paper text-ink md:h-[230svh]">
       <div className="grain sticky top-0 flex h-svh flex-col overflow-hidden">
         <div aria-hidden className="hero-glow" />
-        <div className="container-x shrink-0 pt-20 md:pt-[clamp(7rem,15svh,9.5rem)] [@media(min-width:768px)_and_(max-height:760px)]:pt-[5.5rem]">
-          <h1 className="hero-title font-display text-[clamp(2.2rem,10.5vw,3rem)] leading-[1.02] tracking-[-0.015em] md:whitespace-nowrap md:text-[clamp(2.4rem,5.2vw,6rem)] md:leading-[1]">
+        <div className="container-x shrink-0 pt-[5.5rem] md:pt-[clamp(7rem,15svh,9.5rem)] [@media(min-width:768px)_and_(max-height:760px)]:pt-[5.5rem]">
+          <h1 className="hero-title font-display text-[clamp(2.2rem,10.5vw,3rem)] leading-[1.02] tracking-[-0.015em] md:whitespace-nowrap md:text-[clamp(3rem,5.2vw,6rem)] md:leading-[1]">
             Design. Build. Launch.
           </h1>
         </div>
@@ -98,14 +98,15 @@ export default function HomeHero() {
             the brand's thin grey rule. Same at every breakpoint; only
             the number scales. */}
         <dl className="hero-stats container-x flex shrink-0 flex-nowrap items-baseline justify-between gap-x-2 border-t border-line pb-6 pt-4 md:flex-wrap md:justify-center md:gap-x-20 md:gap-y-6 md:pb-12 md:pt-7 [@media(min-width:768px)_and_(max-height:760px)]:pb-6 [@media(min-width:768px)_and_(max-height:760px)]:pt-5">
-          {stats.map((s) => (
+          {stats.map((s, i) => (
             <div key={s.unit} className="flex items-baseline gap-2 md:gap-2.5">
               <dt className="sr-only">{s.srLabel}</dt>
               <dd className="flex items-baseline gap-2 whitespace-nowrap md:gap-2.5">
                 <Counter
                   to={s.value}
                   pad={1}
-                  className="font-display text-[clamp(1.3rem,5.8vw,1.65rem)] leading-none [font-variant-numeric:lining-nums] md:text-[clamp(1.9rem,1.35rem+1.35vw,2.65rem)]"
+                  delay={i * 0.08}
+                  className="font-display text-[clamp(1.3rem,5.8vw,1.65rem)] leading-none [font-variant-numeric:lining-nums_tabular-nums] md:text-[clamp(1.9rem,1.35rem+1.35vw,2.65rem)]"
                 />
                 <span aria-hidden className="font-mono text-[clamp(0.58rem,2.65vw,0.72rem)] font-medium uppercase leading-none tracking-[0.14em] text-stone">
                   {s.unit}

@@ -1,12 +1,13 @@
 import Link from "next/link";
 import PageHero from "@/components/sections/PageHero";
 import WebsitePackages from "@/components/sections/WebsitePackages";
+import PricingTiers from "@/components/sections/PricingTiers";
 import Faq from "@/components/sections/Faq";
 import LineReveal from "@/components/motion/LineReveal";
 import Reveal from "@/components/motion/Reveal";
 import JsonLd from "@/components/seo/JsonLd";
-import { everyProject, packages, pricingFaqs, websiteAddOns } from "@/content/pricing";
-import { CurrencySwitcher, PriceRange } from "@/components/ui/Price";
+import { everyProject, pricingFaqs, websiteAddOns } from "@/content/pricing";
+import { CurrencySwitcher } from "@/components/ui/Price";
 import { pageMeta } from "@/lib/metadata";
 
 export const metadata = pageMeta({
@@ -49,7 +50,7 @@ export default function PricingPage() {
           <WebsitePackages />
 
           {/* what every project includes */}
-          <Reveal className="mt-16 grid gap-px overflow-hidden rounded-[20px] border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
+          <Reveal className="mt-16 grid grid-cols-1 gap-px overflow-hidden rounded-[20px] border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
             {everyProject.map((e, i) => (
               <div key={e.title} className="bg-paper p-7">
                 <p className="font-mono text-[0.68rem] text-stone [font-variant-numeric:tabular-nums]">{String(i + 1).padStart(2, "0")}</p>
@@ -76,26 +77,17 @@ export default function PricingPage() {
           <p className="eyebrow text-ink">After launch</p>
           <LineReveal className="font-display mt-4 mb-6 text-display-md leading-[1.02]" lines={["Monthly growth,", <span key="g" className="italic text-mute">when you&rsquo;re ready.</span>]} />
           <Reveal className="mb-14 max-w-xl text-ash">Optional retainers for ads, SEO, leads and automation. Ad budgets are paid separately to the platforms, and nothing is locked in beyond the first three months.</Reveal>
-          <ul data-hide-cta className="border-t border-line">
-            {packages.map((p) => (
-              <Reveal as="li" key={p.slug} className="grid items-baseline gap-3 border-b border-line py-8 md:grid-cols-12">
-                <span className="font-display text-3xl md:col-span-4">{p.name}</span>
-                <span className="text-ash md:col-span-5">{p.forWho}</span>
-                <span className="md:col-span-3 md:text-right">
-                  <PriceRange usd={p.usd} plus={p.plus} className="font-display text-2xl" />
-                  <span className="block text-xs text-stone">per month</span>
-                </span>
-              </Reveal>
-            ))}
-          </ul>
+          <div data-hide-cta>
+            <PricingTiers />
+          </div>
           <p className="mt-8 text-sm text-stone">
-            Need something specific? <Link href="/contact?intent=project#enquiry" className="underline underline-offset-4">Ask for a custom proposal</Link>.
+            Need something specific? <Link href="/contact?intent=project#enquiry" className="inline-flex min-h-11 items-center underline underline-offset-4">Ask for a custom proposal</Link>.
           </p>
         </div>
       </section>
 
       <section className="border-t border-line bg-paper py-28 md:py-36">
-        <div className="mx-auto max-w-[820px] px-6">
+        <div data-hide-cta className="mx-auto max-w-[820px] px-6">
           <p className="eyebrow mb-8 text-ink">Questions</p>
           <Faq items={faqs} />
         </div>

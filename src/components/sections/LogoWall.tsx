@@ -31,7 +31,7 @@ function Rail({ items, reverse = false, speed }: { items: PortfolioItem[]; rever
           const { w, h } = logoSize(clientLogoAspect[p.slug] ?? 3);
           const clone = i >= items.length;
           return (
-            <li key={`${p.slug}-${i}`} className="flex h-24 shrink-0 items-center px-8 md:h-28 md:px-12" aria-hidden={clone || undefined}>
+            <li key={`${p.slug}-${i}`} className="flex shrink-0 items-center" aria-hidden={clone || undefined}>
               <a
                 href={p.url}
                 target="_blank"
@@ -43,9 +43,9 @@ function Rail({ items, reverse = false, speed }: { items: PortfolioItem[]; rever
                 // No per-logo hover effect: logos move under a stationary cursor,
                 // so hover scale/colour would flicker from logo to logo and
                 // repaint the moving rail. Keyboard focus still highlights.
-                className="block opacity-60 grayscale transition-opacity duration-500 focus-visible:opacity-100 focus-visible:grayscale-0 motion-reduce:transition-none"
+                className="flex h-24 items-center px-8 opacity-60 grayscale transition-opacity duration-[360ms] focus-visible:opacity-100 focus-visible:grayscale-0 motion-reduce:transition-none md:h-28 md:px-12"
               >
-                <Image src={`/clients/${p.slug}.webp`} alt={clone ? "" : p.name} width={w} height={h} style={{ width: w, height: h }} />
+                <Image src={`/clients/${p.slug}.webp`} alt={clone ? "" : p.name} width={w} height={h} style={{ width: w, height: "auto", maxWidth: "62vw", aspectRatio: `${w} / ${h}` }} />
               </a>
             </li>
           );

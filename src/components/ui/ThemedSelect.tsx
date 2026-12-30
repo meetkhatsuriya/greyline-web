@@ -59,6 +59,7 @@ export default function ThemedSelect({
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(selectedIndex);
   const [dropUp, setDropUp] = useState(false);
+  const [shift, setShift] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -69,6 +70,9 @@ export default function ThemedSelect({
     if (rect) {
       const spaceBelow = window.innerHeight - rect.bottom;
       setDropUp(spaceBelow < 320 && rect.top > spaceBelow);
+      /* Right-aligned lists (currency pill) shift right instead of
+         leaving the viewport on narrow phones. */
+      setShift(align === "right" ? Math.max(0, 8 - (rect.right - 256)) : 0);
     }
     setActiveIndex(fromIndex);
     setOpen(true);
@@ -195,7 +199,7 @@ export default function ThemedSelect({
         </span>
         <ChevronDown
           aria-hidden
-          className={`h-4 w-4 shrink-0 text-stone transition-transform duration-300 ${open ? "rotate-180" : ""}`}
+          className={`h-4 w-4 shrink-0 text-stone transition-transform duration-[220ms] ease-[cubic-bezier(.16,1,.3,1)] ${open ? "rotate-180" : ""}`}
         />
       </button>
 
@@ -207,7 +211,9 @@ export default function ThemedSelect({
           aria-label={ariaLabel}
           aria-labelledby={ariaLabelledBy}
           data-lenis-prevent
-          className={`themed-select-list absolute z-[80] max-h-72 min-w-full overflow-y-auto overscroll-contain rounded-xl border border-line bg-bone py-1.5 text-ink shadow-[0_24px_60px_rgba(0,0,0,0.65)] ${
+          data-drop-up={dropUp}
+          style={shift ? { translate: `${shift}px 0` } : undefined}
+          className={`themed-select-list absolute z-[80] max-h-[min(18rem,calc(100svh-6rem))] min-w-full max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-xl border border-line bg-bone py-1.5 text-ink shadow-[0_24px_60px_rgba(0,0,0,0.65)] ${
             align === "right" ? "right-0" : "left-0"
           } ${dropUp ? "bottom-full mb-2" : "top-full mt-2"} ${listClassName}`}
         >
@@ -223,7 +229,7 @@ export default function ThemedSelect({
                 aria-selected={isSelected}
                 onMouseEnter={() => setActiveIndex(index)}
                 onClick={() => choose(index)}
-                className={`flex min-h-11 cursor-pointer items-center justify-between gap-4 px-4 py-2.5 text-base leading-snug transition-colors ${
+                className={`flex min-h-11 cursor-pointer items-center justify-between gap-4 px-4 py-2.5 text-base leading-snug transition-colors duration-150 ${
                   isActive ? "bg-[#242424] text-ink" : "text-ash"
                 } ${isSelected ? "font-medium text-ink" : ""} ${option.value === "" ? "text-stone" : ""}`}
               >

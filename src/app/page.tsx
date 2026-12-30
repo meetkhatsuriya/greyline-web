@@ -15,11 +15,12 @@ import { portfolio } from "@/content/portfolio";
 import { websitePackages } from "@/content/pricing";
 import { site, startWebsiteHref, whatsappHref } from "@/lib/site";
 
-const services: { n: string; title: [string, string]; body: string; icon: BrandName; href: string }[] = [
+const services: { n: string; title: [string, string]; body: string; meta: string; icon: BrandName; href: string }[] = [
   {
     n: "01",
     title: ["Website Design", "& Development"],
     body: "Custom, mobile-first websites that load fast and turn visitors into enquiries. Designed, built and live in about a week.",
+    meta: "About a week · Landing pages fixed price",
     icon: "framer",
     href: "/services/website-development",
   },
@@ -27,13 +28,15 @@ const services: { n: string; title: [string, string]; body: string; icon: BrandN
     n: "02",
     title: ["Shopify", "Stores"],
     body: "Conversion-focused online stores with payments, shipping and tracking set up, ready to take orders from day one.",
+    meta: "Typically 2–3 weeks · Quoted in 24 hours",
     icon: "shopify",
     href: "/services/website-development",
   },
   {
     n: "03",
     title: ["Digital", "Marketing"],
-    body: "Google and Meta ads, SEO and content that bring the right people to your site, with clear monthly reporting.",
+    body: "Google and Meta ads and SEO that bring the right people to your site, tracked to qualified leads with clear monthly reporting.",
+    meta: "Monthly retainer · Ad spend paid direct",
     icon: "meta",
     href: "/services/digital-marketing",
   },
@@ -41,6 +44,7 @@ const services: { n: string; title: [string, string]; body: string; icon: BrandN
     n: "04",
     title: ["AI Automation", "for Business"],
     body: "AI assistants and workflows that answer enquiries, qualify leads and remove repetitive admin, connected to your CRM and tools.",
+    meta: "Audit first · Human handover included",
     icon: "make",
     href: "/services/ai-automation-for-business",
   },
@@ -48,6 +52,7 @@ const services: { n: string; title: [string, string]; body: string; icon: BrandN
     n: "05",
     title: ["Leads &", "Automation"],
     body: "Enquiry forms, WhatsApp, CRM and automatic follow-ups, so every lead gets an answer and nothing slips.",
+    meta: "Fixed-scope setup or retainer",
     icon: "n8n",
     href: "/services/crm-automation",
   },
@@ -137,10 +142,10 @@ export default function Home() {
                 <div className="flex items-center justify-between md:contents">
                   <span className="font-mono text-xs text-stone md:col-span-1 md:self-start md:pt-3">{s.n}</span>
                   <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-line bg-graphite transition-colors duration-500 group-hover:border-stone/60 md:hidden">
-                    <BrandGlyph name={s.icon} size={34} className="fill-ash transition-[fill] duration-500 group-hover:fill-ink" />
+                    <BrandGlyph name={s.icon} size={34} className="fill-ash transition-[fill] duration-[360ms] group-hover:fill-ink" />
                   </span>
                 </div>
-                <h3 className="font-display text-[clamp(1.9rem,1.5rem+1.2vw,2.6rem)] leading-[1.12] transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover:translate-x-2 md:col-span-4">
+                <h3 className="font-display text-[clamp(1.9rem,1.5rem+1.2vw,2.6rem)] leading-[1.12] transition-transform duration-[560ms] ease-[cubic-bezier(.16,1,.3,1)] group-hover:translate-x-2 group-focus-visible:translate-x-2 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 md:col-span-4">
                   {s.title[0]}
                   <br />
                   {s.title[1]}
@@ -148,10 +153,13 @@ export default function Home() {
                     <span className="ml-3 inline-block translate-y-[-0.55em] rounded-full border border-ash/50 px-2.5 py-1 align-middle font-mono text-[0.58rem] uppercase tracking-[0.14em] text-ash">New</span>
                   )}
                 </h3>
-                <p className="mono-note max-w-[340px] md:col-span-4">{s.body}</p>
+                <div className="md:col-span-4">
+                  <p className="mono-note max-w-[340px]">{s.body}</p>
+                  <p className="mt-4 font-mono text-[0.68rem] uppercase tracking-[0.14em] text-stone">{s.meta}</p>
+                </div>
                 <span className="hidden justify-center md:col-span-3 md:flex">
-                  <span className="flex h-32 w-32 items-center justify-center rounded-full border border-line bg-graphite transition duration-500 group-hover:-translate-y-1 group-hover:scale-105 group-hover:border-stone/60">
-                    <BrandGlyph name={s.icon} size={68} className="fill-ash transition-[fill] duration-500 group-hover:fill-ink" />
+                  <span className="flex h-24 w-24 items-center justify-center rounded-full border border-line bg-graphite transition-[translate,scale,border-color] duration-[360ms] ease-[cubic-bezier(.16,1,.3,1)] group-hover:-translate-y-1 group-hover:scale-105 group-hover:border-stone/60 group-focus-visible:-translate-y-1 group-focus-visible:scale-105 group-focus-visible:border-stone/60 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 motion-reduce:group-hover:scale-100 lg:h-32 lg:w-32">
+                    <BrandGlyph name={s.icon} size={68} className="fill-ash transition-[fill] duration-[360ms] group-hover:fill-ink" />
                   </span>
                 </span>
               </Link>
@@ -168,10 +176,10 @@ export default function Home() {
               <dt className="sr-only">{o.label}</dt>
               <dd className="font-display whitespace-nowrap text-[clamp(2.8rem,1.8rem+3vw,4.6rem)] leading-none tracking-[-0.01em] [font-variant-numeric:lining-nums]">
                 {o.pre}
-                <span data-countup={o.from}>{o.from}</span>
+                <span data-countup={o.from} className="inline-block min-w-[2ch] text-right [font-variant-numeric:tabular-nums]">{o.from}</span>
                 {o.to ? (
                   <>
-                    –<span data-countup={o.to}>{o.to}</span>
+                    –<span data-countup={o.to} className="inline-block min-w-[2ch] text-right [font-variant-numeric:tabular-nums]">{o.to}</span>
                   </>
                 ) : null}
                 <span className="text-[0.8em]">{o.post}</span>
@@ -204,7 +212,7 @@ export default function Home() {
             Shopify stores and business websites for brands from Dubai and Abu Dhabi to Jaipur, Surrey, Milan and the Sunshine Coast. Every one designed from scratch and built to load fast.
           </Reveal>
           <Reveal className="mt-8">
-            <Link href="/work" className="font-mono text-sm text-ink underline decoration-white/30 underline-offset-[6px] transition-colors hover:decoration-white">
+            <Link href="/work" className="inline-flex min-h-11 items-center font-mono text-sm text-ink underline decoration-white/30 underline-offset-[6px] transition-colors hover:decoration-white">
               View all {portfolio.length} projects &gt;
             </Link>
           </Reveal>
@@ -219,7 +227,7 @@ export default function Home() {
                 <p className="mt-4 flex items-baseline justify-between gap-4 font-mono text-[0.72rem]">
                   <span className="text-ink">
                     <span className="link-underline">{p.name}</span>{" "}
-                    <span aria-hidden className="inline-block text-stone transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-focus-visible:-translate-y-0.5 group-focus-visible:translate-x-0.5">&#8599;</span>
+                    <span aria-hidden className="inline-block text-stone transition-transform duration-[360ms] ease-[cubic-bezier(.16,1,.3,1)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-focus-visible:-translate-y-0.5 group-focus-visible:translate-x-0.5">&#8599;</span>
                   </span>
                   <span className="text-right text-stone">{p.category} · {p.location}</span>
                 </p>
@@ -228,7 +236,7 @@ export default function Home() {
           ))}
         </ul>
       </section>
-      <section data-scene="pin" data-scene-min="1024" className="relative hidden bg-paper lg:block lg:h-[340vh]">
+      <section data-scene="pin" data-scene-min="1024" className="relative hidden bg-paper lg:block lg:h-[340svh]">
         <div className="no-scrollbar snap-x snap-mandatory overflow-x-auto pb-10 [scrollbar-width:none] lg:sticky lg:top-0 lg:flex lg:h-svh lg:snap-none lg:items-center lg:overflow-hidden lg:pb-0">
           <ul data-track className="gallery-track flex w-max items-start gap-5 px-6 sm:gap-8 lg:gap-10 lg:px-[6vw]">
             {gallery.map((p, i) => {
@@ -240,7 +248,7 @@ export default function Home() {
                     <p className="mt-4 flex items-baseline justify-between gap-4 font-mono text-[0.72rem]">
                       <span className="text-ink">
                         <span className="link-underline">{p.name}</span>{" "}
-                        <span aria-hidden className="inline-block text-stone transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-focus-visible:-translate-y-0.5 group-focus-visible:translate-x-0.5">&#8599;</span>
+                        <span aria-hidden className="inline-block text-stone transition-transform duration-[360ms] ease-[cubic-bezier(.16,1,.3,1)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-focus-visible:-translate-y-0.5 group-focus-visible:translate-x-0.5">&#8599;</span>
                       </span>
                       <span className="text-right text-stone">{p.category} · {p.location}</span>
                     </p>
@@ -258,11 +266,11 @@ export default function Home() {
           {tools.map((t, i) => (
             <span
               key={t}
-              className="tool-tile group flex h-14 w-14 items-center justify-center rounded-[16px] border border-line bg-graphite shadow-[0_14px_30px_-12px_rgba(0,0,0,0.9)] transition-[border-color,transform] duration-500 hover:-translate-y-1 hover:border-stone/60 md:h-[76px] md:w-[76px] md:rounded-[20px]"
+              className="tool-tile group flex h-14 w-14 items-center justify-center rounded-[16px] border border-line bg-graphite shadow-[0_14px_30px_-12px_rgba(0,0,0,0.9)] transition-[border-color,translate] duration-[360ms] ease-[cubic-bezier(.16,1,.3,1)] hover:-translate-y-1 hover:border-stone/60 motion-reduce:transition-none motion-reduce:hover:translate-y-0 md:h-[76px] md:w-[76px] md:rounded-[20px]"
               style={{ "--i": i - (tools.length - 1) / 2 } as CSSProperties}
               title={brandIcons[t].title}
             >
-              <BrandGlyph name={t} size={34} className="fill-ash transition-[fill] duration-500 group-hover:fill-ink" />
+              <BrandGlyph name={t} size={34} className="fill-ash transition-[fill] duration-[360ms] group-hover:fill-ink" />
             </span>
           ))}
         </div>
@@ -332,7 +340,7 @@ export default function Home() {
 
       {/* Contact */}
       <section id="contact" data-hide-cta className="grain section-y overflow-hidden border-t border-line bg-paper">
-        <div className="container-x relative z-[2] grid gap-16 md:grid-cols-12">
+        <div className="container-x relative z-[2] grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-8 lg:gap-16">
           <div className="md:col-span-5">
             <Eyebrow>Start your website</Eyebrow>
             <h2 className="font-display mt-8 text-[clamp(2.4rem,1.5rem+3vw,4.4rem)] leading-[1.08]">

@@ -35,8 +35,12 @@ export default function ServicesPage() {
           <p className="eyebrow text-ink">Website packages</p>
           <LineReveal className="font-display mt-4 mb-16 text-display-md leading-[1.02]" lines={["Fixed price.", <span key="w" className="italic text-mute">Live in about a week.</span>]} />
           <WebsitePackages />
-          <div className="mt-14">
+          <div className="mt-14 flex flex-wrap items-center gap-6">
             <Button href="/pricing" variant="outline">See full pricing</Button>
+            <p className="max-w-md text-sm leading-relaxed text-mute">
+              Marketing, leads, AI automation, CRM and analytics are priced as monthly growth retainers or fixed-scope projects.{" "}
+              <a href="/pricing#retainers" className="inline-flex min-h-11 items-center text-ink underline underline-offset-4">See retainers</a>
+            </p>
           </div>
         </div>
       </section>

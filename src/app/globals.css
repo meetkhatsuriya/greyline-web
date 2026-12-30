@@ -28,7 +28,18 @@
   --text-display-sm: clamp(1.6rem, 1.2rem + 1.5vw, 2.6rem);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+
+  /* One motion system: press / fast / base / slow / reveal / line.
+     Colour and border hovers use base, arrows use base, large type and
+     shadows use slow, scroll reveals use reveal/line. */
+  --dur-press: 140ms;
+  --dur-fast: 220ms;
+  --dur-base: 360ms;
+  --dur-slow: 560ms;
+  --dur-reveal: 800ms;
+  --dur-line: 1100ms;
 
   --breakpoint-xs: 26rem;
   --breakpoint-3xl: 112rem;
@@ -39,6 +50,9 @@
     /* Dark site: tell the browser so native popups, scrollbars and form
        controls render dark instead of white-on-white (Windows Chrome). */
     color-scheme: dark;
+    /* Anchors and keyboard focus land clear of the fixed header. */
+    scroll-padding-top: 6.5rem;
+    interpolate-size: allow-keywords;
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
   }
@@ -119,7 +133,9 @@
     width: 100%;
     margin-inline: auto;
     max-width: 104rem;
-    padding-inline: clamp(1.25rem, 0.6rem + 2.8vw, 3.5rem);
+    /* Safe-area aware: landscape notch phones keep content clear. */
+    padding-left: max(clamp(1.25rem, 0.6rem + 2.8vw, 3.5rem), env(safe-area-inset-left, 0px));
+    padding-right: max(clamp(1.25rem, 0.6rem + 2.8vw, 3.5rem), env(safe-area-inset-right, 0px));
   }
   .font-display {
     font-family: var(--font-display);
@@ -190,7 +206,7 @@
     background: var(--sweep, var(--color-carbon));
     transform: scaleX(0);
     transform-origin: left;
-    transition: transform 0.55s var(--ease-out-expo);
+    transition: transform 0.45s var(--ease-out-expo);
   }
   .btn-sweep:hover::before,
   .btn-sweep:focus-visible::before {
@@ -201,7 +217,7 @@
     background-size: 0% 1px;
     background-position: 0 100%;
     background-repeat: no-repeat;
-    transition: background-size 0.5s var(--ease-out-expo);
+    transition: background-size 0.4s var(--ease-out-expo);
   }
   .link-underline:hover,
   .link-underline:focus-visible {
@@ -233,10 +249,14 @@
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
+    animation-delay: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+    transition-delay: 0.001ms !important;
     scroll-behavior: auto !important;
   }
+  .hero-deck { animation: none; --dz: 1; }
+  .hero-card-in { animation: none; opacity: 1; }
 }
 
 .logo-rail {
@@ -280,14 +300,14 @@
   transform-style: preserve-3d;
   transform: perspective(5000px) rotateZ(calc(var(--k) * -10deg)) rotateX(calc(var(--k) * 10deg)) rotateY(calc(var(--k) * 55deg));
   /* On load the cards start pressed together and spread apart along the stack, as on windborne.solutions */
-  animation: deck-open 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+  animation: deck-open 1.4s var(--ease-out-quart) 0.2s both;
 }
 @keyframes deck-open {
   from { --dz: 0; }
   to { --dz: 1; }
 }
 /* the photos fade in as the stack opens (opacity on the flat inner layer keeps the 3D intact) */
-.hero-card-in { animation: card-in 0.9s ease-out 0.15s both; }
+.hero-card-in { animation: card-in 0.9s var(--ease-out-expo) 0.15s both; }
 @keyframes card-in { from { opacity: 0; } to { opacity: 1; } }
 @media (max-width: 767px) {
   /* Phones run the same pinned scroll scene and land like desktop: all five
@@ -374,14 +394,15 @@
   }
 }
 .hero-cap-name, .hero-cap-line { white-space: nowrap; }
-.hero-cap-name { font-size: clamp(8px, calc(var(--w) * 0.06), 14px); line-height: 1.45; }
-.hero-cap-line { font-size: clamp(7.5px, calc(var(--w) * 0.05), 11px); line-height: 1.4; }
-@media (min-width: 768px) and (max-width: 900px) {
-  /* Tablet cards are narrow: keep the longest result on one line without
-     running into the next card's caption. */
-  .hero-cap-line, .hero-cap-sell { font-size: 7px; }
+.hero-cap-name { font-size: clamp(9px, calc(var(--w) * 0.06), 14px); line-height: 1.45; }
+.hero-cap-line { font-size: clamp(8.5px, calc(var(--w) * 0.05), 11px); line-height: 1.4; }
+@media (min-width: 768px) and (max-width: 1023px) {
+  /* Tablet cards are narrow: keep the longest result on one line, and drop
+     the sells line rather than shrinking it below legibility. */
+  .hero-cap-line { font-size: 8.5px; }
+  .hero-cap-sell { display: none !important; }
 }
-.hero-cap-sell { padding-top: calc(var(--w) * 0.08); font-size: clamp(7.5px, calc(var(--w) * 0.05), 11px); line-height: 1.4; }
+.hero-cap-sell { padding-top: calc(var(--w) * 0.08); font-size: clamp(8.5px, calc(var(--w) * 0.05), 11px); line-height: 1.4; }
 .hero-cap {
   opacity: clamp(0, calc((var(--p, 0) - 0.5) * 3.2), 1);
   transform: translateY(calc((1 - clamp(0, calc((var(--p, 0) - 0.5) * 3.2), 1)) * 10px));
@@ -553,3 +574,59 @@
 }
 @keyframes skeleton-slide { from { background-position: 120% 0; } to { background-position: -80% 0; } }
 @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
+/* ---------- Motion system additions ---------- */
+/* Dropdown list entrance (enter only; instant close on choose/Escape is
+   the correct feel and avoids aria/focus timing risk). */
+.themed-select-list {
+  animation: select-in var(--dur-fast) var(--ease-out-expo) both;
+  transform-origin: top center;
+}
+.themed-select-list[data-drop-up="true"] { transform-origin: bottom center; }
+@keyframes select-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.themed-select-list[data-drop-up="true"] { animation-name: select-in-up; }
+@keyframes select-in-up {
+  from { opacity: 0; transform: translateY(4px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+/* FAQ height transition where supported; instant fallback elsewhere. */
+details.faq-item::details-content {
+  height: 0;
+  overflow: clip;
+  transition: height 0.45s var(--ease-out-expo), content-visibility 0.45s allow-discrete;
+}
+details.faq-item[open]::details-content { height: auto; }
+/* Form feedback entrances: errors, expanded detail, success. */
+@keyframes fade-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-rise { animation: fade-rise 0.45s var(--ease-out-expo) both; }
+.fade-rise-fast { animation: fade-rise var(--dur-fast) var(--ease-out-expo) both; }
+@keyframes pop-in {
+  from { opacity: 0; scale: 0.6; }
+  to { opacity: 1; scale: 1; }
+}
+.pop-in { animation: pop-in 0.5s var(--ease-out-expo) both; }
+/* scenes.js pauses decorative loops while their section is offscreen
+   (never on hover), so will-change layers do not burn frames. */
+.anim-paused .hero-photo,
+.anim-paused .result-slide,
+.anim-paused .results-bar { animation-play-state: paused; }
+/* Page heroes stay generous, but not cavernous on short landscape windows. */
+@media (max-height: 540px) {
+  .page-hero-inner { min-height: 0 !important; padding-top: 7.5rem !important; padding-bottom: 3.5rem !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .themed-select-list, .fade-rise, .fade-rise-fast, .pop-in { animation: none; }
+  details.faq-item::details-content { transition: none; }
+}
+
+/* Reduced-motion hero rest states, after the deck rules they override. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-deck { animation: none !important; --dz: 1; }
+  .hero-card-in { animation: none !important; opacity: 1; }
+}

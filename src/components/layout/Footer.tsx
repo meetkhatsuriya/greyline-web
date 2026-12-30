@@ -47,9 +47,9 @@ export default function Footer() {
 
   return (
     <footer data-hide-cta className="grain overflow-hidden border-t border-line bg-bone text-ink">
-      <div className="container-x relative z-[2] grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.2fr_repeat(4,1fr)]">
+      <div className="container-x relative z-[2] grid grid-cols-1 gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.2fr_repeat(4,1fr)] lg:gap-8 xl:gap-12">
         <div className="flex flex-col justify-between gap-8">
-          <Link href="/" aria-label="Greyline Web, home" className="w-fit">
+          <Link href="/" aria-label="Greyline Web, home" className="flex min-h-11 w-fit items-center">
             <Logo variant="wordmark" className="h-8 w-auto md:h-9" />
           </Link>
           <div className="space-y-4">
@@ -69,7 +69,7 @@ export default function Footer() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`Greyline Web on ${label}`}
-                      className="flex h-11 items-center rounded-full border border-line px-4 font-mono text-[0.68rem] uppercase tracking-[0.12em] text-ash transition-colors duration-500 hover:border-ink hover:bg-ink hover:text-paper"
+                      className="flex h-11 items-center rounded-full border border-line px-4 font-mono text-[0.68rem] uppercase tracking-[0.12em] text-ash transition-colors duration-[360ms] hover:border-ink hover:bg-ink hover:text-paper active:scale-[0.98]"
                     >
                       {label}
                     </a>
@@ -82,7 +82,7 @@ export default function Footer() {
         {cols.map((c) => (
           <div key={c.title}>
             <p className="eyebrow mb-5 text-stone">{c.title}</p>
-            <ul className="space-y-2.5 text-sm">
+            <ul className="text-sm">
               {c.links.map((l) => (
                 <li key={l.label}>
                   <a
@@ -90,7 +90,7 @@ export default function Footer() {
                     {...ext(l.href)}
                     {...(l.href === bookingHref && bookingIsExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                     {...(l.track ? { "data-track": l.track, "data-track-label": "footer" } : {})}
-                    className="link-underline text-ash hover:text-ink"
+                    className="link-underline flex min-h-11 items-center text-ash [overflow-wrap:anywhere] hover:text-ink"
                   >
                     {l.label}
                   </a>
@@ -100,10 +100,10 @@ export default function Footer() {
           </div>
         ))}
       </div>
-      <div className="container-x relative z-[2] flex flex-col gap-2 border-t border-line py-6 text-xs text-stone sm:flex-row sm:items-center sm:justify-between">
+      <div className="container-x relative z-[2] flex flex-col gap-2 border-t border-line py-6 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] text-xs text-stone sm:flex-row sm:items-center sm:justify-between">
         <p>© {new Date().getFullYear()} {site.legalName}</p>
         <p className="font-mono uppercase tracking-[0.14em]">Design. Build. Launch.</p>
-        <a href="#main" className="link-underline w-fit font-mono uppercase tracking-[0.14em] text-ash hover:text-ink">
+        <a href="#main" className="link-underline inline-flex min-h-11 w-fit items-center font-mono uppercase tracking-[0.14em] text-ash hover:text-ink">
           Back to top &uarr;
         </a>
       </div>

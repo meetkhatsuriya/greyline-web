@@ -29,17 +29,17 @@ export default function BrowserFrame({
   eager?: boolean;
 }) {
   return (
-    <div className={`overflow-hidden rounded-xl border border-line bg-graphite shadow-[0_24px_60px_-28px_rgba(0,0,0,0.9)] transition-[border-color,box-shadow] duration-700 group-hover:border-stone/50 group-hover:shadow-[0_36px_70px_-28px_rgba(0,0,0,0.95)] group-focus-visible:border-stone/60 ${className}`}>
+    <div className={`overflow-hidden rounded-xl border border-line bg-graphite shadow-[0_24px_60px_-28px_rgba(0,0,0,0.9)] transition-[border-color,box-shadow] duration-[560ms] ease-[cubic-bezier(.16,1,.3,1)] group-hover:border-stone/50 group-hover:shadow-[0_36px_70px_-28px_rgba(0,0,0,0.95)] group-focus-visible:border-stone/60 ${className}`}>
       <div className="flex h-8 items-center gap-3 border-b border-line px-3">
         <span className="flex gap-1.5" aria-hidden="true">
           <i className="h-2.5 w-2.5 rounded-full bg-stone/40" />
           <i className="h-2.5 w-2.5 rounded-full bg-stone/40" />
           <i className="h-2.5 w-2.5 rounded-full bg-stone/40" />
         </span>
-        <span className="mx-auto max-w-[60%] truncate rounded-md bg-bone px-3 py-0.5 font-mono text-[0.68rem] text-stone">
+        <span className="mx-auto min-w-0 max-w-[60%] truncate rounded-md bg-bone px-3 py-0.5 font-mono text-[0.68rem] text-stone">
           {host(item.url)}
         </span>
-        <span className="w-[42px]" aria-hidden="true" />
+        <span className="hidden w-[42px] sm:block" aria-hidden="true" />
       </div>
       <div className={`relative ${SHOT_ASPECT} overflow-hidden bg-graphite`}>
         {item.image ? (
@@ -50,7 +50,7 @@ export default function BrowserFrame({
             priority={priority}
             loading={priority ? undefined : eager ? "eager" : "lazy"}
             sizes={sizes}
-            className="object-cover object-top grayscale-[35%] transition-[transform,filter] duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.05] group-hover:grayscale-0 group-focus-visible:scale-[1.05] group-focus-visible:grayscale-0 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            className="object-cover object-top grayscale-[35%] transition-[scale,filter] duration-[1.2s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.05] group-hover:grayscale-0 group-focus-visible:scale-[1.05] group-focus-visible:grayscale-0 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
         ) : (
           <SiteTile item={item} compact className="!p-4" />

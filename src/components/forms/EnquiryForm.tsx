@@ -44,7 +44,7 @@ export default function EnquiryForm({ intent: initialIntent = "contact", compact
     if (status !== "success" || !successRef.current) return;
     const el = successRef.current;
     const top = el.getBoundingClientRect().top;
-    if (top < 80 || top > window.innerHeight * 0.6) el.scrollIntoView({ block: "center", behavior: "smooth" });
+    if (top < 80 || top > window.innerHeight * 0.6) el.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     el.focus({ preventScroll: true });
   }, [status]);
 
@@ -60,9 +60,9 @@ export default function EnquiryForm({ intent: initialIntent = "contact", compact
 
   // One tone for the dark site; `dark` is kept for API compatibility.
   void dark;
-  const tone = { field: "border-line text-ink placeholder:text-stone focus:border-ink", label: "text-mute", help: "text-stone", chip: "border-line", chipOn: "bg-ink text-paper border-ink" };
+  const tone = { field: "border-line text-ink placeholder:text-stone focus:border-ink focus:shadow-[0_1px_0_0_var(--color-ink)]", label: "text-mute", help: "text-stone", chip: "border-line hover:border-stone hover:text-ink", chipOn: "bg-ink text-paper border-ink" };
 
-  const fieldCls = `w-full border-0 border-b bg-transparent px-0 py-3 text-base outline-none transition-colors ${tone.field} aria-[invalid=true]:border-ink aria-[invalid=true]:shadow-[0_1px_0_0_var(--color-ink)]`;
+  const fieldCls = `w-full scroll-mt-28 border-0 border-b bg-transparent px-0 py-3 text-base outline-none transition-[border-color,box-shadow] duration-300 ${tone.field} aria-[invalid=true]:border-ink aria-[invalid=true]:shadow-[0_1px_0_0_var(--color-ink)]`;
   const toggleService = (s: string) => setServices((cur) => (cur.includes(s) ? cur.filter((x) => x !== s) : [...cur, s]));
 
   function clientValidate(d: Record<string, unknown>): Errors {
@@ -136,8 +136,8 @@ export default function EnquiryForm({ intent: initialIntent = "contact", compact
 
   if (status === "success") {
     return (
-      <div ref={successRef} tabIndex={-1} role="status" aria-live="polite" className={`border-t py-12 outline-none ${dark ? "border-line-dark" : "border-line"}`}>
-        <span className={`flex h-12 w-12 items-center justify-center rounded-full bg-ink text-paper`}>
+      <div ref={successRef} tabIndex={-1} role="status" aria-live="polite" className={`fade-rise border-t py-12 outline-none ${dark ? "border-line-dark" : "border-line"}`}>
+        <span className="pop-in flex h-12 w-12 items-center justify-center rounded-full bg-ink text-paper">
           <Check className="h-5 w-5" />
         </span>
         <p className="font-display mt-8 text-display-sm leading-[1.05]">
@@ -154,7 +154,7 @@ export default function EnquiryForm({ intent: initialIntent = "contact", compact
 
   const err = (k: string) =>
     errors[k] ? (
-      <p id={`${uid}-${k}-err`} className="mt-2 font-mono text-[0.78rem] text-ink"><span aria-hidden>— </span>{errors[k]}</p>
+      <p id={`${uid}-${k}-err`} className="fade-rise-fast mt-2 font-mono text-[0.78rem] text-ink"><span aria-hidden>— </span>{errors[k]}</p>
     ) : null;
   const a11y = (k: string) => ({ "aria-invalid": Boolean(errors[k]) || undefined, "aria-describedby": errors[k] ? `${uid}-${k}-err` : undefined });
 
@@ -165,7 +165,7 @@ export default function EnquiryForm({ intent: initialIntent = "contact", compact
   );
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} noValidate className="space-y-9" aria-describedby={message ? `${uid}-form-msg` : undefined}>
+    <form ref={formRef} onSubmit={onSubmit} noValidate className="relative space-y-9" aria-describedby={message ? `${uid}-form-msg` : undefined}>
       {/* Honeypot - hidden from people, tempting for bots */}
       <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label htmlFor={`${uid}-fax`}>Company fax</label>
@@ -178,7 +178,7 @@ export default function EnquiryForm({ intent: initialIntent = "contact", compact
           <div className="flex flex-wrap gap-2">
             {(
               [
-                ["project", "Start a website"],
+                ["project", "Start a project"],
                 ["contact", "Ask a question"],
                 ["discovery-call", "Book a discovery call"],
                 ["audit", "Get a free audit"],
@@ -189,7 +189,7 @@ export default function EnquiryForm({ intent: initialIntent = "contact", compact
                 type="button"
                 onClick={() => setIntent(v)}
                 aria-pressed={intent === v}
-                className={`rounded-full border px-4 py-2 text-sm transition-colors ${intent === v ? tone.chipOn : tone.chip}`}
+                className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm transition-[color,border-color,background-color,scale] duration-[360ms] ease-[cubic-bezier(.16,1,.3,1)] active:scale-[0.98] active:duration-[140ms] ${intent === v ? tone.chipOn : tone.chip}`}
               >
                 {l}
               </button>
@@ -198,7 +198,7 @@ export default function EnquiryForm({ intent: initialIntent = "contact", compact
         </fieldset>
       )}
 
-      <div className="grid gap-9 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-9 md:grid-cols-2">
         <div>
           <Label htmlFor={`${uid}-name`}>Full name</Label>
           <input id={`${uid}-name`} name="fullName" autoComplete="name" required className={fieldCls} {...a11y("fullName")} />
@@ -222,14 +222,14 @@ export default function EnquiryForm({ intent: initialIntent = "contact", compact
       </div>
 
       {!expanded && (
-        <button type="button" onClick={() => setExpanded(true)} className={`link-underline text-sm ${tone.label}`}>
+        <button type="button" onClick={() => setExpanded(true)} className={`link-underline inline-flex min-h-11 items-center text-left text-sm ${tone.label}`}>
           + Add more detail (country, industry, budget, services)
         </button>
       )}
 
       {expanded && (
         <>
-          <div className="grid gap-9 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-9 md:grid-cols-2">
             <div>
               <Label htmlFor={`${uid}-country`} optional>Country</Label>
               <ThemedSelect
@@ -283,7 +283,7 @@ export default function EnquiryForm({ intent: initialIntent = "contact", compact
                   type="button"
                   onClick={() => toggleService(s)}
                   aria-pressed={services.includes(s)}
-                  className={`rounded-full border px-4 py-2 text-sm transition-colors ${services.includes(s) ? tone.chipOn : tone.chip}`}
+                  className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm transition-[color,border-color,background-color,scale] duration-[360ms] ease-[cubic-bezier(.16,1,.3,1)] active:scale-[0.98] active:duration-[140ms] ${services.includes(s) ? tone.chipOn : tone.chip}`}
                 >
                   {s}
                 </button>
@@ -306,11 +306,11 @@ export default function EnquiryForm({ intent: initialIntent = "contact", compact
       )}
 
       <div>
-        <label className={`flex cursor-pointer items-start gap-3 text-sm leading-relaxed ${tone.label}`}>
+        <label className={`flex cursor-pointer items-start gap-3 py-2 text-sm leading-relaxed ${tone.label}`}>
           <input
             type="checkbox"
             name="consent"
-            className={`mt-1 h-4 w-4 shrink-0 accent-white`}
+            className="mt-0.5 h-5 w-5 shrink-0 accent-white"
             {...a11y("consent")}
           />
           <span>
@@ -322,7 +322,7 @@ export default function EnquiryForm({ intent: initialIntent = "contact", compact
       </div>
 
       {status === "error" && message && (
-        <p id={`${uid}-form-msg`} role="alert" className="border border-ash/40 bg-bone px-4 py-3 font-mono text-[0.82rem] text-ink">
+        <p id={`${uid}-form-msg`} role="alert" className="fade-rise-fast border border-ash/40 bg-bone px-4 py-3 font-mono text-[0.82rem] text-ink">
           {message}
           {site.contact.email && (
             <>
@@ -336,7 +336,7 @@ export default function EnquiryForm({ intent: initialIntent = "contact", compact
       <button
         type="submit"
         disabled={status === "submitting"}
-        className={`group inline-flex items-center gap-3 rounded-full px-7 py-4 text-[0.8rem] font-medium uppercase tracking-[0.12em] transition-colors disabled:opacity-60 bg-ink text-paper hover:bg-carbon`}
+        className="group inline-flex min-h-11 min-w-[13rem] items-center justify-center gap-3 rounded-full bg-ink px-7 py-4 text-[0.8rem] font-medium uppercase tracking-[0.12em] text-paper transition-[background-color,scale] duration-[360ms] ease-[cubic-bezier(.16,1,.3,1)] hover:bg-carbon active:scale-[0.98] active:duration-[140ms] disabled:opacity-60"
       >
         {status === "submitting" ? (
           <>
@@ -345,7 +345,7 @@ export default function EnquiryForm({ intent: initialIntent = "contact", compact
         ) : (
           <>
             {submitLabel ?? (intent === "audit" ? "Request my free audit" : intent === "discovery-call" ? "Request a discovery call" : "Send enquiry")}
-            <ArrowUpRight className="h-4 w-4 transition-transform duration-500 group-hover:rotate-45" />
+            <ArrowUpRight className="h-4 w-4 transition-transform duration-[360ms] ease-[cubic-bezier(.16,1,.3,1)] group-hover:rotate-45 group-focus-visible:rotate-45" />
           </>
         )}
       </button>

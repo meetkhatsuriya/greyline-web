@@ -65,7 +65,7 @@ export default function AboutPage() {
             <Button href="/work" variant="outline">See our work</Button>
           </Reveal>
           <p className="mt-10 text-sm text-stone">
-            Prefer to read the details first? <Link href="/pricing" className="underline underline-offset-4">See pricing</Link>.
+            Prefer to read the details first? <Link href="/pricing" className="inline-flex min-h-11 items-center underline underline-offset-4">See pricing</Link>.
           </p>
         </div>
       </section>

@@ -1,15 +1,17 @@
+import { services } from "@/content/services";
+
 export const intents = ["contact", "audit", "discovery-call", "project"] as const;
 export type Intent = (typeof intents)[number];
 
-export const serviceOptions = [
-  "Digital Marketing",
-  "Website Design & Development",
-  "Lead Generation",
-  "AI Automation for Business",
-  "CRM & Marketing Automation",
-  "Analytics & Growth Optimisation",
-  "Not sure yet",
-] as const;
+/** Derived from the service catalogue so order and titles can never drift. */
+export const serviceOptions = [...services.map((s) => s.title), "Not sure yet"] as const;
+
+/** Contact-form deep link with intent and service pre-selected. */
+export function enquiryHref(intent: Intent, serviceTitle?: string) {
+  const q = new URLSearchParams({ intent });
+  if (serviceTitle) q.set("service", serviceTitle);
+  return `/contact?${q.toString()}#enquiry`;
+}
 
 export const industryOptions = [
   "Real estate",

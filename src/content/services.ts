@@ -2,8 +2,27 @@ export type Service = {
   slug: string;
   number: string;
   title: string;
+  /** Small pill shown beside the title, e.g. "New" for AI Automation. */
+  badge?: string;
   short: string;
   headline: string;
+  /** Who this service is for, in one or two sentences. */
+  who: string;
+  /** The single outcome the service is bought for. */
+  outcome: string;
+  /** Concrete examples of the work, where that helps clarity. */
+  examples?: { title: string; body: string }[];
+  timeline: { label: string; detail: string };
+  pricing: {
+    route: "website-packages" | "retainers" | "project-or-retainer" | "retainer-or-custom" | "audit-then-custom-quote";
+    label: string;
+    detail: string;
+    href: string;
+  };
+  /** Proof shown on the page. "none" renders the free-audit route instead of invented proof. */
+  proof: { kind: "portfolio" | "none"; note: string };
+  faqs: { q: string; a: string }[];
+  cta: { label: string; intent: "project" | "discovery-call" | "audit" };
   problem: { title: string; body: string; points: string[] };
   solution: { lead: string; body: string };
   included: string[];
@@ -20,6 +39,26 @@ export const services: Service[] = [
     title: "Website Design & Development",
     short: "Business websites, Shopify stores and landing pages: designed, built and launched in days, not months.",
     headline: "Your website, designed, built and live. Fast.",
+    who: "Businesses that need a business website, Shopify store or landing page, and want it live fast without waiting months.",
+    outcome: "A fast, mobile-first site designed around a single goal: turning the right visitors into enquiries and orders, with analytics and CRM connected from day one.",
+    timeline: {
+      label: "3 days to 3 weeks",
+      detail: "Landing pages: 3–5 days. Business websites: from 7 days, and a typical site of up to five pages goes live in about a week once we have your content. Shopify stores: typically 2–3 weeks. We agree the launch date in writing before we start.",
+    },
+    pricing: {
+      route: "website-packages",
+      label: "Fixed price or fixed quote",
+      detail: "Landing pages have one fixed price. Business websites and Shopify stores are quoted to your requirements within 24 hours, with a fixed price and launch date agreed in writing before work starts.",
+      href: "/pricing",
+    },
+    proof: { kind: "portfolio", note: "Live websites designed and built by Greyline Web for brands across the world." },
+    faqs: [
+      { q: "How fast can you build my website?", a: "A typical business website of up to five pages goes live in about a week from the brief, once we have your content. Landing pages are faster; Shopify stores and larger sites usually take two to three weeks. We agree the launch date in writing before we start." },
+      { q: "How do you price business websites and Shopify stores?", a: "They depend on the number of pages, products, languages and integrations you need. Tell us about your project and we send a written quote with a fixed price and launch date within 24 hours. Once you approve it, that price does not change unless the scope does." },
+      { q: "What do you need from me?", a: "Your logo, text and photos (or we can help with copy and imagery as an add-on), access to your domain, and one person who can approve the design quickly. Fast approvals are what make fast launches possible." },
+      { q: "Who owns the website?", a: "You do. Site, domain, content and accounts stay in your name, and every project includes 30 days of fixes for anything we built after launch." },
+    ],
+    cta: { label: "Start your website", intent: "project" },
     problem: {
       title: "A website that looks fine can still lose most of its visitors.",
       body: "Slow pages, unclear offers and forms that go nowhere cost businesses enquiries every day. Many sites were built as a brochure and never connected to marketing, tracking or the sales process.",
@@ -69,6 +108,26 @@ export const services: Service[] = [
     title: "Digital Marketing",
     short: "Google Ads, Meta Ads, SEO and performance campaigns run against revenue, not vanity metrics.",
     headline: "Paid and organic acquisition, managed like an investment.",
+    who: "Businesses actively looking to acquire more customers, including real estate, e-commerce and growing service companies, and established brands that want an outsourced growth department.",
+    outcome: "Know your cost per lead and cost per customer by channel, with budget moved toward the campaigns that produce qualified pipeline.",
+    timeline: {
+      label: "Weekly / monthly",
+      detail: "Tracking is in place before any budget is spent. Weekly adjustments, monthly reallocation and clear reporting on cost per qualified lead. Retainers start with an audit, tracking fixes, a channel plan and the first round of campaigns or builds.",
+    },
+    pricing: {
+      route: "retainers",
+      label: "Monthly growth retainer",
+      detail: "Managed as part of a monthly growth retainer. Advertising budgets are paid directly to Google, Meta and other platforms from your own accounts; our fee covers strategy, management, optimisation and reporting. SEO implementation is also available as a fixed-scope project.",
+      href: "/pricing#retainers",
+    },
+    proof: { kind: "none", note: "Not sure where spend is leaking? The free growth audit reviews advertising opportunities, search visibility and lead follow-up before you commit to a retainer." },
+    faqs: [
+      { q: "Is advertising spend included?", a: "No. Ad budgets are paid directly to the platforms from your own accounts. Our fee covers strategy, management, optimisation and reporting. This keeps spend transparent and the accounts yours." },
+      { q: "Do you guarantee leads or revenue?", a: "No, and you should be cautious of anyone who does. Results depend on your market, offer and sales process. We commit to clear deliverables, honest reporting and continuous improvement." },
+      { q: "Why do you show a price range instead of a fixed price?", a: "Scope depends on the number of channels, markets and integrations involved. The range shows where most engagements sit; we confirm an exact monthly fee in a written proposal after a discovery call." },
+      { q: "How long is the commitment?", a: "We recommend an initial three-month term, as marketing systems need time to gather data. After that, retainers continue month to month." },
+    ],
+    cta: { label: "Discuss digital marketing", intent: "discovery-call" },
     problem: {
       title: "Most ad spend is spent before anyone knows if it worked.",
       body: "Campaigns launch without conversion tracking, audiences are too broad, and reporting stops at clicks and impressions. Budget leaks quietly, and nobody can say which channel actually produces customers.",
@@ -116,6 +175,26 @@ export const services: Service[] = [
     title: "Lead Generation",
     short: "Prospect research, capture funnels and qualification systems that keep your pipeline full.",
     headline: "A pipeline you can predict, instead of one you hope for.",
+    who: "B2B and service businesses whose growth depends on referrals alone, with a sales team that needs a steadier flow of qualified opportunities.",
+    outcome: "Every lead arrives tagged, scored and routed, so your team spends its time on conversations worth having.",
+    timeline: {
+      label: "Agreed in writing",
+      detail: "We start by defining your ideal customer profile, qualification criteria and offer with your sales team, then source, qualify and convert. Timings and volumes are agreed in a written scope before work starts.",
+    },
+    pricing: {
+      route: "retainer-or-custom",
+      label: "Retainer or custom proposal",
+      detail: "Lead generation is planned inside a monthly growth retainer, from lead generation strategy to lead nurturing systems, or as a custom proposal. We do not guarantee leads or revenue; we commit to clear deliverables, honest reporting and continuous improvement.",
+      href: "/pricing#retainers",
+    },
+    proof: { kind: "none", note: "Start with the free growth audit: it reviews how leads arrive today, which sources work, response times and where volume could come from." },
+    faqs: [
+      { q: "Do you guarantee leads?", a: "No, and you should be cautious of anyone who does. Results depend on your market, offer and sales process. We commit to clear deliverables, honest reporting and continuous improvement." },
+      { q: "What do you need from us?", a: "Your ideal customer profile, qualification criteria and offer, agreed with your sales team, so scoring and routing send the right leads to the right person fast." },
+      { q: "Who owns the data and accounts?", a: "Your ad accounts, CRM and data stay in your name. If we part ways, everything stays with you." },
+      { q: "How are leads handed over?", a: "Tagged, scored and routed, with booking flows and nurture sequences that move leads to a sales conversation instead of letting warm leads go cold." },
+    ],
+    cta: { label: "Discuss lead generation", intent: "discovery-call" },
     problem: {
       title: "Growth stalls when new business depends on referrals alone.",
       body: "Without a deliberate system, lead flow rises and falls with luck. Sales teams chase unqualified contacts, good leads wait days for a reply, and nobody knows where the best opportunities come from.",
@@ -162,7 +241,34 @@ export const services: Service[] = [
     number: "04",
     title: "AI Automation for Business",
     short: "Practical AI assistants and workflows that answer enquiries, qualify leads and remove repetitive admin.",
+    badge: "New",
     headline: "Less manual work. Faster answers. More business done.",
+    who: "Businesses where enquiries wait for replies and staff copy the same information between tools: slow replies, repetitive data entry and follow-up that depends on who remembers.",
+    outcome: "Common enquiries answered promptly with human handover when a person is needed, repetitive admin handled automatically, and every enquiry qualified, recorded in your CRM and followed up on time.",
+    examples: [
+      { title: "WhatsApp and website enquiry assistant", body: "An AI assistant trained on your services and FAQs answers common enquiries promptly, qualifies the lead, records it in your CRM and hands over to a person when it matters." },
+      { title: "Lead qualification and follow-up", body: "Every enquiry scored against your criteria, routed to the right person and followed up on time, so no lead is left waiting." },
+      { title: "Booking and calendar hand-offs", body: "Qualified enquiries connected to your calendar and booking flow, with the details already in your CRM." },
+      { title: "Admin and document automation", body: "Document, invoice and form processing with AI extraction, plus email drafting, summarisation and inbox triage." },
+    ],
+    timeline: {
+      label: "Audit first",
+      detail: "We map your current process first, define the workflow, data sources, approval points and safeguards, build and test with real business examples, then train your team and refine after go-live.",
+    },
+    pricing: {
+      route: "audit-then-custom-quote",
+      label: "Audit, then custom quote",
+      detail: "Start with an AI automation audit and implementation roadmap. Builds are quoted as fixed-scope projects, such as custom workflow automation with Make, n8n or Zapier, documented and tested, or planned inside a growth retainer. Third-party software subscriptions are not included.",
+      href: "/pricing#retainers",
+    },
+    proof: { kind: "none", note: "The free growth audit includes automation opportunities: repetitive tasks that could be automated to save time and prevent lost leads." },
+    faqs: [
+      { q: "Will it replace our team?", a: "No. Every system is handed over with clear controls and human handover where it matters, and your team is trained before go-live." },
+      { q: "Does it work with our existing tools?", a: "Yes. Every system is connected to your existing tools, including CRM, calendar and business-tool integrations, and tested with real business examples." },
+      { q: "What about WhatsApp?", a: "WhatsApp AI assistants are available where supported and compliant, connected to your CRM so every conversation is recorded and followed up." },
+      { q: "Where do we start?", a: "With an audit of your enquiries, tools and repetitive tasks to find the highest-value automation opportunities, then a roadmap before anything is built." },
+    ],
+    cta: { label: "Book an AI automation audit", intent: "audit" },
     problem: {
       title: "Your team is spending hours on work software can handle.",
       body: "Enquiries wait for replies, staff copy the same information between tools, documents are checked by hand, and follow-up depends on who remembers. As the business grows, the manual work grows with it.",
@@ -210,6 +316,32 @@ export const services: Service[] = [
     title: "CRM & Marketing Automation",
     short: "HubSpot, GoHighLevel and Zoho set up properly, with workflows that follow up for you.",
     headline: "Every lead captured. Every follow-up on time.",
+    who: "Businesses whose enquiries arrive by form, email, WhatsApp and phone and live in inboxes and spreadsheets, where follow-up depends on memory.",
+    outcome: "Every enquiry lands in one place with an owner, repetitive admin is handled automatically, and pipeline stages and forecasts are accurate enough for real decisions.",
+    examples: [
+      { title: "Enquiry capture with an owner", body: "Forms, email and WhatsApp enquiries land in one CRM pipeline, classified and assigned, instead of sitting in inboxes and spreadsheets." },
+      { title: "Automatic follow-up", body: "Confirmations, reminders and nurture emails sent on time, so warm leads do not go cold while your team is busy." },
+      { title: "Missed-lead recovery", body: "Leads that stall get a task, a reminder or a nurture sequence, with hand-offs between tools handled automatically." },
+      { title: "A pipeline you can trust", body: "Stages shaped around how you actually sell, so managers can see what is really happening and forecast from real data." },
+    ],
+    timeline: {
+      label: "Map, build, train",
+      detail: "Map how leads arrive and where they get stuck, design pipeline stages and automation logic, implement and test end to end, then train your team and adjust after go-live.",
+    },
+    pricing: {
+      route: "project-or-retainer",
+      label: "Fixed-scope setup or retainer",
+      detail: "Available as a fixed-scope CRM implementation with HubSpot, GoHighLevel or Zoho, including migration, or as part of a monthly retainer from basic CRM setup to advanced CRM management. Third-party software subscriptions are not included.",
+      href: "/pricing#retainers",
+    },
+    proof: { kind: "none", note: "The free growth audit reviews where leads are stored, how the pipeline is defined, response times and follow-up consistency." },
+    faqs: [
+      { q: "We already have a CRM. Can you fix it?", a: "Yes. CRM audit, clean-up and optimisation, with data migrated and integrations built and tested end to end." },
+      { q: "Who owns the CRM and data?", a: "Your ad accounts, CRM and data stay in your name. If we part ways, everything stays with you." },
+      { q: "Do you take one-off projects?", a: "Yes. Websites, landing pages, CRM implementations, automation builds, dashboards and audits are available as fixed-scope projects." },
+      { q: "Will our team know how to use it?", a: "Your team is trained, workflows are documented, and adjustments are made after go-live." },
+    ],
+    cta: { label: "Discuss your CRM", intent: "project" },
     problem: {
       title: "Leads fall through the gaps between tools and people.",
       body: "Enquiries arrive by form, email, WhatsApp and phone, and live in inboxes and spreadsheets. Follow-up depends on memory. Pipelines are out of date, and managers can't see what's really happening.",
@@ -257,6 +389,26 @@ export const services: Service[] = [
     title: "Analytics & Growth Optimisation",
     short: "GA4, Tag Manager, dashboards and CRO, so every decision is backed by data you trust.",
     headline: "Measure what matters. Improve it every month.",
+    who: "Businesses where analytics is installed but not configured, ad platforms disagree with the CRM, and reports describe activity instead of outcomes.",
+    outcome: "One version of the truth: dashboards that connect spend, leads, pipeline and revenue, and a steady programme of tested conversion gains.",
+    timeline: {
+      label: "Measure, then improve monthly",
+      detail: "Tracking audit and measurement plan first, then GA4, Tag Manager and platform conversions implemented and verified, dashboards built, and prioritised experiments run month after month: tested, not guessed.",
+    },
+    pricing: {
+      route: "project-or-retainer",
+      label: "Fixed-scope setup or retainer",
+      detail: "Analytics dashboards with GA4, GTM and Looker Studio reporting are available as a fixed-scope project. Ongoing reporting, attribution and conversion optimisation are planned inside monthly growth retainers.",
+      href: "/pricing#retainers",
+    },
+    proof: { kind: "none", note: "The free growth audit reviews website experience, search visibility and advertising opportunities, so you can see what is measurable today and what is missing." },
+    faqs: [
+      { q: "What will we be able to see?", a: "Dashboards that connect spend, leads, pipeline and revenue, so marketing and sales data finally agree and questions are answered in seconds." },
+      { q: "Do you guarantee results?", a: "No, and you should be cautious of anyone who does. We commit to clear deliverables, honest reporting and continuous improvement, with experiments tested rather than guessed." },
+      { q: "What is set up first?", a: "A tracking audit and a measurement plan covering every meaningful action, then GA4, GTM and platform conversions implemented and verified." },
+      { q: "Do you take one-off projects?", a: "Yes. Websites, landing pages, CRM implementations, automation builds, dashboards and audits are available as fixed-scope projects." },
+    ],
+    cta: { label: "Discuss analytics and growth", intent: "discovery-call" },
     problem: {
       title: "You can't improve what you can't see.",
       body: "Analytics is often installed but not configured. Conversions are double-counted or missing, ad platforms disagree with the CRM, and reports take hours to build and still don't answer the important questions.",

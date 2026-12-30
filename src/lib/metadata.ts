@@ -5,7 +5,7 @@ export function pageMeta({ title, description, path }: { title: string; descript
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { title, description, url: path },
+    openGraph: { type: "website", siteName: "Greyline Web", locale: "en_GB", title, description, url: path },
     twitter: { title, description },
   };
 }

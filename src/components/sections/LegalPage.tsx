@@ -19,7 +19,7 @@ export default function LegalPage({
     <>
       <PageHero lines={[title]} intro={intro} />
       <section className="bg-paper pb-28 pt-4 md:pb-36">
-        <div className="container-x grid gap-14 md:grid-cols-12">
+        <div className="container-x grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-8 lg:gap-14">
           <aside className="md:col-span-4 lg:col-span-3">
             <div className="md:sticky md:top-28">
               <p className="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-stone">Last updated {updated}</p>
@@ -27,7 +27,7 @@ export default function LegalPage({
                 <ol className="space-y-3 text-sm">
                   {sections.map((s, i) => (
                     <li key={s.id}>
-                      <a href={`#${s.id}`} className="flex gap-3 text-ash transition-colors hover:text-ink">
+                      <a href={`#${s.id}`} className="flex min-h-11 items-center gap-3 text-ash transition-colors duration-[360ms] hover:text-ink">
                         <span className="font-mono text-stone [font-variant-numeric:tabular-nums]">{String(i + 1).padStart(2, "0")}</span>
                         <span>{s.title}</span>
                       </a>

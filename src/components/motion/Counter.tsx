@@ -3,7 +3,7 @@
 import { animate, useInView, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 
-export default function Counter({ to, pad = 2, className }: { to: number; pad?: number; className?: string }) {
+export default function Counter({ to, pad = 2, delay = 0, className }: { to: number; pad?: number; delay?: number; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "0px 0px -10% 0px" });
   const reduce = useReducedMotion();
@@ -11,9 +11,14 @@ export default function Counter({ to, pad = 2, className }: { to: number; pad?: 
 
   useEffect(() => {
     if (!inView || reduce) return;
-    const c = animate(0, to, { duration: 1.6, ease: [0.16, 1, 0.3, 1], onUpdate: (v) => setVal(Math.round(v)) });
+    /* Already on screen at load (hero stats): keep the final value instead
+       of flashing it, dropping to 0 and counting back up. Only count when
+       the number scrolls into view. */
+    const r = ref.current?.getBoundingClientRect();
+    if (r && r.top < window.innerHeight && r.bottom > 0 && performance.now() < 1200) return;
+    const c = animate(0, to, { duration: 1.4, delay, ease: [0.16, 1, 0.3, 1], onUpdate: (v) => setVal(Math.round(v)) });
     return () => c.stop();
-  }, [inView, to, reduce]);
+  }, [inView, to, reduce, delay]);
 
   return (
     <span
