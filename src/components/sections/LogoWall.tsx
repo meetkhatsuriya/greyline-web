@@ -40,7 +40,10 @@ function Rail({ items, reverse = false, speed }: { items: PortfolioItem[]; rever
                 data-track="client_logo_click"
                 data-track-label={p.slug}
                 title={p.name}
-                className="block opacity-50 grayscale transition-[opacity,filter,transform] duration-500 hover:scale-[1.03] hover:opacity-100 hover:grayscale-0 focus-visible:opacity-100 focus-visible:grayscale-0 motion-reduce:transition-none motion-reduce:hover:scale-100"
+                // No per-logo hover effect: logos move under a stationary cursor,
+                // so hover scale/colour would flicker from logo to logo and
+                // repaint the moving rail. Keyboard focus still highlights.
+                className="block opacity-50 grayscale transition-opacity duration-500 focus-visible:opacity-100 focus-visible:grayscale-0 motion-reduce:transition-none"
               >
                 <Image src={`/clients/${p.slug}.webp`} alt={clone ? "" : p.name} width={w} height={h} style={{ width: w, height: h }} />
               </a>
@@ -52,7 +55,7 @@ function Rail({ items, reverse = false, speed }: { items: PortfolioItem[]; rever
   );
 }
 
-/** Two slow rails of client logos moving in opposite directions. Hover pauses both. */
+/** Two slow rails of client logos moving in opposite directions. Hover never pauses them; keyboard focus does. */
 export default function LogoWall({ items }: { items: PortfolioItem[] }) {
   const withLogos = items.filter((p) => p.slug in clientLogoAspect);
   const half = Math.ceil(withLogos.length / 2);
