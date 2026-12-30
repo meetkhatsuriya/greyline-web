@@ -90,12 +90,22 @@ export default function HomeHero() {
         {/* stats: same three, same wording and order at every size, and they
             stay on screen for the whole scene on desktop and phone alike
             (no hero-fade), so rest and final states match. */}
-        <dl className="hero-stats container-x flex shrink-0 flex-nowrap items-start justify-between gap-x-3 pb-6 pt-2 md:flex-wrap md:justify-center md:gap-x-16 md:gap-y-6 md:pb-12 md:pt-8 [@media(min-width:768px)_and_(max-height:760px)]:pb-6 [@media(min-width:768px)_and_(max-height:760px)]:pt-4">
+        {/* Typography follows BRAND.md and the Outcomes section below:
+            Playfair Display for the number, Geist Mono uppercase label
+            (0.72rem, +14% tracking) for the unit, baseline-aligned under
+            the brand's thin grey rule. Same at every breakpoint; only
+            the number scales. */}
+        <dl className="hero-stats container-x flex shrink-0 flex-nowrap items-baseline justify-between gap-x-2 border-t border-line pb-6 pt-4 md:flex-wrap md:justify-center md:gap-x-20 md:gap-y-6 md:pb-12 md:pt-7 [@media(min-width:768px)_and_(max-height:760px)]:pb-6 [@media(min-width:768px)_and_(max-height:760px)]:pt-5">
           {stats.map((s) => (
-            <div key={s.unit} className="flex items-start gap-1.5">
+            <div key={s.unit} className="flex items-baseline gap-2 md:gap-2.5">
               <dt className="sr-only">{s.srLabel}</dt>
-              <dd className="font-display whitespace-nowrap text-[clamp(0.95rem,4.4vw,1.25rem)] leading-none [font-variant-numeric:lining-nums] md:text-[clamp(1.5rem,1.1rem+1.2vw,2.1rem)]">
-                {s.value} <span className="italic text-ash">{s.unit}</span>
+              <dd className="flex items-baseline gap-2 whitespace-nowrap md:gap-2.5">
+                <span className="font-display text-[clamp(1.3rem,5.8vw,1.65rem)] leading-none [font-variant-numeric:lining-nums] md:text-[clamp(1.9rem,1.35rem+1.35vw,2.65rem)]">
+                  {s.value}
+                </span>
+                <span aria-hidden className="font-mono text-[clamp(0.58rem,2.65vw,0.72rem)] font-medium uppercase leading-none tracking-[0.14em] text-stone">
+                  {s.unit}
+                </span>
               </dd>
             </div>
           ))}

@@ -315,9 +315,9 @@
   }
   .hero-stats {
     opacity: 1;
-    padding-top: 0.75rem;
+    /* Breathing room under the thin rule above the stats. */
+    padding-top: 1rem;
     padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
-    letter-spacing: -0.01em;
   }
   /* The note and CTA stay put for the whole scene. A one-row deck is short,
      so keeping them anchors the composition and the CTA stays tappable in
