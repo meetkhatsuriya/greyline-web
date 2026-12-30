@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Check, ChevronDown } from "lucide-react";
 
 export type ThemedSelectOption = {
@@ -59,24 +60,72 @@ export default function ThemedSelect({
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(selectedIndex);
   const [dropUp, setDropUp] = useState(false);
-  const [shift, setShift] = useState(0);
+  /* The open list is portalled to <body> and fixed-positioned. Rendered in
+     place, it inherits ancestor stacking contexts: the currency switcher
+     sits inside a Reveal (transform/filter) and the pricing cards below are
+     later Reveal siblings, so the cards painted over the list despite its
+     z-index. A body-level portal escapes every ancestor context. */
+  const [coords, setCoords] = useState<{ left: number; top: number; minWidth: number } | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const typeahead = useRef({ text: "", at: 0 });
 
   function openList(fromIndex = selectedIndex) {
-    const rect = buttonRef.current?.getBoundingClientRect();
-    if (rect) {
-      const spaceBelow = window.innerHeight - rect.bottom;
-      setDropUp(spaceBelow < 320 && rect.top > spaceBelow);
-      /* Right-aligned lists (currency pill) shift right instead of
-         leaving the viewport on narrow phones. */
-      setShift(align === "right" ? Math.max(0, 8 - (rect.right - 256)) : 0);
-    }
+    setCoords(null);
     setActiveIndex(fromIndex);
     setOpen(true);
   }
+
+  /* Measure the button and the rendered list, then place the list fixed in
+     the viewport: aligned to the button, clamped inside 8px viewport
+     margins (320px phones included), flipped above the button when there
+     is not enough room below. Runs before paint and again on scroll/resize
+     so the list tracks its button under Lenis/native scrolling. */
+  const place = useCallback(() => {
+    const button = buttonRef.current;
+    const list = listRef.current;
+    if (!button || !list) return;
+    const rect = button.getBoundingClientRect();
+    const width = list.offsetWidth;
+    const height = list.offsetHeight;
+    const margin = 8;
+    const gap = 8;
+    let left = align === "right" ? rect.right - width : rect.left;
+    left = Math.min(Math.max(left, margin), Math.max(margin, window.innerWidth - margin - width));
+    const spaceBelow = window.innerHeight - rect.bottom - gap - margin;
+    const spaceAbove = rect.top - gap - margin;
+    const up = height > spaceBelow && spaceAbove > spaceBelow;
+    const top = up
+      ? Math.max(margin, rect.top - gap - height)
+      : Math.min(rect.bottom + gap, Math.max(margin, window.innerHeight - margin - height));
+    setDropUp(up);
+    setCoords((prev) =>
+      prev && prev.left === left && prev.top === top && prev.minWidth === rect.width
+        ? prev
+        : { left, top, minWidth: rect.width },
+    );
+  }, [align]);
+
+  useLayoutEffect(() => {
+    if (open) place();
+  }, [open, place]);
+
+  useEffect(() => {
+    if (!open) return;
+    let raf = 0;
+    const onMove = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(place);
+    };
+    window.addEventListener("scroll", onMove, { capture: true, passive: true });
+    window.addEventListener("resize", onMove);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onMove, { capture: true });
+      window.removeEventListener("resize", onMove);
+    };
+  }, [open, place]);
 
   function choose(index: number) {
     const option = options[index];
@@ -91,7 +140,8 @@ export default function ThemedSelect({
   useEffect(() => {
     if (!open) return;
     const onPointerDown = (e: PointerEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+      const target = e.target as Node;
+      if (!rootRef.current?.contains(target) && !listRef.current?.contains(target)) setOpen(false);
     };
     document.addEventListener("pointerdown", onPointerDown);
     return () => document.removeEventListener("pointerdown", onPointerDown);
@@ -100,9 +150,16 @@ export default function ThemedSelect({
   // Keep the active option visible while arrowing through a long list.
   useEffect(() => {
     if (!open) return;
-    listRef.current
-      ?.querySelector<HTMLElement>(`[data-index="${activeIndex}"]`)
-      ?.scrollIntoView({ block: "nearest" });
+    const list = listRef.current;
+    const option = list?.querySelector<HTMLElement>(`[data-index="${activeIndex}"]`);
+    if (list && option) {
+      /* Scroll the list itself only; scrollIntoView would also scroll the
+         page now that the list is fixed in a body portal. */
+      const top = option.offsetTop;
+      const bottom = top + option.offsetHeight;
+      if (top < list.scrollTop) list.scrollTop = top;
+      else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
+    }
   }, [open, activeIndex]);
 
   function onKeyDown(e: React.KeyboardEvent) {
@@ -203,7 +260,8 @@ export default function ThemedSelect({
         />
       </button>
 
-      {open && (
+      {open &&
+        createPortal(
         <ul
           ref={listRef}
           id={listId}
@@ -212,10 +270,12 @@ export default function ThemedSelect({
           aria-labelledby={ariaLabelledBy}
           data-lenis-prevent
           data-drop-up={dropUp}
-          style={shift ? { translate: `${shift}px 0` } : undefined}
-          className={`themed-select-list absolute z-[80] max-h-[min(18rem,calc(100svh-6rem))] min-w-full max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-xl border border-line bg-bone py-1.5 text-ink shadow-[0_24px_60px_rgba(0,0,0,0.65)] ${
-            align === "right" ? "right-0" : "left-0"
-          } ${dropUp ? "bottom-full mb-2" : "top-full mt-2"} ${listClassName}`}
+          style={
+            coords
+              ? { left: coords.left, top: coords.top, minWidth: coords.minWidth }
+              : { left: 0, top: 0, visibility: "hidden" as const }
+          }
+          className={`themed-select-list fixed z-[70] max-h-[min(18rem,calc(100svh-6rem))] max-w-[calc(100vw-1rem)] overflow-y-auto overscroll-contain rounded-xl border border-line bg-bone py-1.5 text-ink shadow-[0_24px_60px_rgba(0,0,0,0.65)] ${listClassName}`}
         >
           {options.map((option, index) => {
             const isSelected = option.value === value;
@@ -238,8 +298,9 @@ export default function ThemedSelect({
               </li>
             );
           })}
-        </ul>
-      )}
+        </ul>,
+        document.body,
+        )}
     </div>
   );
 }
