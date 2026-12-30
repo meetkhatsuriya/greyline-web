@@ -4,6 +4,9 @@ import type { CSSProperties } from "react";
 import HomeHero from "@/components/sections/HomeHero";
 import LogoWall from "@/components/sections/LogoWall";
 import ResultsSlider, { type Result } from "@/components/sections/ResultsSlider";
+import AiDemo from "@/components/sections/AiDemo";
+import DesignSlider from "@/components/sections/DesignSlider";
+import ProcessTimeline from "@/components/sections/ProcessTimeline";
 import EnquiryForm from "@/components/forms/EnquiryForm";
 import BrowserFrame from "@/components/visuals/BrowserFrame";
 import BrandGlyph, { type BrandName } from "@/components/ui/BrandGlyph";
@@ -76,12 +79,6 @@ const galleryShape = [
 
 const tools: BrandName[] = ["shopify", "framer", "vercel", "stripe", "semrush", "sanity", "googletagmanager", "make", "calendly"];
 
-const process = [
-  { step: "Brief", when: "Day 1" },
-  { step: "Design", when: "Days 2–3" },
-  { step: "Build", when: "Days 4–6" },
-  { step: "Launch", when: "Day 7" },
-]
 
 const results: Result[] = [
   { client: "Only Watches", metric: "+38% jump in mobile checkout completion.", photo: "/results/only-watches.webp", url: "https://onlywatches.in/" },
@@ -168,6 +165,29 @@ export default function Home() {
         </ol>
       </section>
 
+      {/* AI demo */}
+      <section className="bg-paper pb-28 md:pb-40" aria-label="AI Automation demo">
+        <div className="container-x grid items-center gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <Eyebrow>AI Automation for Business</Eyebrow>
+            <Reveal as="h2" className="font-display mt-8 text-[clamp(2.4rem,1.5rem+3vw,4.4rem)] leading-[1.08]">
+              See the assistant
+              <br />
+              <span className="italic text-ash">answer, qualify, book.</span>
+            </Reveal>
+            <Reveal as="p" className="mono-note mt-8 max-w-[460px]">
+              An example conversation, not a client chat. The assistant answers instantly, asks the qualifying questions, and hands over to a human with the lead already saved to your CRM.
+            </Reveal>
+            <Reveal className="mt-8">
+              <Button href="/services/ai-automation-for-business" variant="outline">Explore AI Automation</Button>
+            </Reveal>
+          </div>
+          <Reveal className="lg:col-span-7" delay={0.08}>
+            <AiDemo />
+          </Reveal>
+        </div>
+      </section>
+
       {/* Outcomes */}
       <section data-hide-cta className="bg-paper pb-28 md:pb-40" aria-label="Typical outcomes">
         <dl className="container-x grid gap-12 sm:grid-cols-3 sm:gap-6 lg:gap-8">
@@ -222,7 +242,7 @@ export default function Home() {
         <ul className="container-x grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2">
           {gallery.slice(0, 6).map((p) => (
             <li key={p.slug}>
-              <a href={p.url} target="_blank" rel="noopener noreferrer" className="group block" data-track="portfolio_click" data-track-label={p.slug}>
+              <Link href={`/work/${p.slug}`} className="group block" data-cursor="view" data-track="portfolio_click" data-track-label={p.slug}>
                 <BrowserFrame item={p} sizes="(min-width: 640px) 46vw, 92vw" />
                 <p className="mt-4 flex items-baseline justify-between gap-4 font-mono text-[0.72rem]">
                   <span className="text-ink">
@@ -231,7 +251,7 @@ export default function Home() {
                   </span>
                   <span className="text-right text-stone">{p.category} · {p.location}</span>
                 </p>
-              </a>
+              </Link>
             </li>
           ))}
         </ul>
@@ -243,7 +263,7 @@ export default function Home() {
               const g = galleryShape[i % galleryShape.length];
               return (
                 <li key={p.slug} className="w-[80vw] shrink-0 snap-center sm:w-[46vw] lg:w-[var(--w)] lg:[margin-top:var(--y)]" style={{ "--w": g.w, "--y": g.y } as CSSProperties}>
-                  <a href={p.url} target="_blank" rel="noopener noreferrer" className="group block" data-track="portfolio_click" data-track-label={p.slug}>
+                  <Link href={`/work/${p.slug}`} className="group block" data-cursor="view" data-track="portfolio_click" data-track-label={p.slug}>
                     <BrowserFrame item={p} sizes="(min-width: 1024px) 34vw, (min-width: 640px) 46vw, 80vw" eager />
                     <p className="mt-4 flex items-baseline justify-between gap-4 font-mono text-[0.72rem]">
                       <span className="text-ink">
@@ -252,11 +272,31 @@ export default function Home() {
                       </span>
                       <span className="text-right text-stone">{p.category} · {p.location}</span>
                     </p>
-                  </a>
+                  </Link>
                 </li>
               );
             })}
           </ul>
+        </div>
+      </section>
+
+      {/* Wireframe to live */}
+      <section className="bg-paper py-24 md:py-36" aria-label="From wireframe to live design">
+        <div className="container-x grid items-center gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <Eyebrow>From wireframe to live</Eyebrow>
+            <Reveal as="h2" className="font-display mt-8 text-[clamp(2.4rem,1.5rem+3vw,4.4rem)] leading-[1.08]">
+              Structure first.
+              <br />
+              <span className="italic text-ash">Then the finish.</span>
+            </Reveal>
+            <Reveal as="p" className="mono-note mt-8 max-w-[420px]">
+              Every build starts as a clear structure: headline, offer, proof, action. Then design, photography and motion turn it into a store that sells. Drag to compare.
+            </Reveal>
+          </div>
+          <Reveal className="lg:col-span-8" delay={0.08}>
+            <DesignSlider />
+          </Reveal>
         </div>
       </section>
 
@@ -295,16 +335,7 @@ export default function Home() {
           </Reveal>
         </div>
 
-        <ol className="mx-auto mt-14 grid max-w-[1040px] grid-cols-2 gap-y-10 px-6 md:mt-16 md:grid-cols-4">
-          {process.map((p, i) => (
-            <Reveal as="li" key={p.step} delay={i * 0.06} className="relative border-t border-line pr-6 pt-6">
-              <span aria-hidden className="absolute -top-[3px] left-0 h-[5px] w-[5px] rounded-full bg-ink" />
-              <p className="font-mono text-xs text-stone [font-variant-numeric:tabular-nums]">{String(i + 1).padStart(2, "0")}</p>
-              <p className="font-display mt-4 text-[clamp(1.8rem,1.3rem+1.4vw,2.6rem)] leading-none">{p.step}</p>
-              <p className="mt-3 font-mono text-xs text-ash">{p.when}</p>
-            </Reveal>
-          ))}
-        </ol>
+        <ProcessTimeline />
 
         {landingPage?.fromUsd && (
           <div data-hide-cta>

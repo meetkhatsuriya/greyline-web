@@ -14,6 +14,7 @@ import { getService, services } from "@/content/services";
 import { featuredPortfolio, portfolio } from "@/content/portfolio";
 import { included as retainerIncluded, excluded as retainerExcluded, packages } from "@/content/pricing";
 import FeaturedWork from "@/components/sections/FeaturedWork";
+import AiDemo from "@/components/sections/AiDemo";
 import { pageMeta } from "@/lib/metadata";
 import { enquiryHref } from "@/lib/enquiry-options";
 import { bookingHref, bookingIsExternal, site } from "@/lib/site";
@@ -151,6 +152,25 @@ export default async function ServicePage({ params }: Params) {
           </div>
         </div>
       </section>
+
+      {s.slug === "ai-automation-for-business" && (
+        <section className="border-t border-line bg-paper py-24 md:py-36" aria-label="AI assistant demo">
+          <div className="container-x grid items-center gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <SectionLabel index="B2">See it work</SectionLabel>
+              <Reveal as="h2" className="font-display mt-8 text-display-sm leading-[1.08]">
+                Answer. Qualify. <span className="italic text-ash">Hand over.</span>
+              </Reveal>
+              <Reveal as="p" className="mt-6 max-w-md leading-relaxed text-mute">
+                Try the example scenarios. This is a demo conversation, not a client chat: your assistant is trained on your services, prices and booking rules, with a human hand-over whenever it matters.
+              </Reveal>
+            </div>
+            <Reveal className="lg:col-span-7" delay={0.08}>
+              <AiDemo />
+            </Reveal>
+          </div>
+        </section>
+      )}
 
       {/* How we work */}
       <section className="bg-paper py-24 md:py-36">

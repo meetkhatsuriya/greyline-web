@@ -8,6 +8,7 @@ import Reveal from "@/components/motion/Reveal";
 import JsonLd from "@/components/seo/JsonLd";
 import { everyProject, pricingFaqs, websiteAddOns } from "@/content/pricing";
 import { CurrencySwitcher } from "@/components/ui/Price";
+import CostCalculator from "@/components/sections/CostCalculator";
 import { pageMeta } from "@/lib/metadata";
 
 export const metadata = pageMeta({
@@ -69,6 +70,15 @@ export default function PricingPage() {
               ))}
             </ul>
           </Reveal>
+        </div>
+      </section>
+
+      <section className="border-t border-line bg-paper py-28 md:py-36" aria-label="Website scope calculator">
+        <div className="container-x">
+          <p className="eyebrow text-ink">Scope calculator</p>
+          <LineReveal className="font-display mt-4 mb-6 text-display-md leading-[1.02]" lines={["What will yours", <span key="c" className="italic text-mute">look like?</span>]} />
+          <Reveal className="mb-14 max-w-xl text-ash">Answer four questions. You get the scope, timeline and pricing route from our published prices, then send it straight into an enquiry.</Reveal>
+          <Reveal><CostCalculator /></Reveal>
         </div>
       </section>
 

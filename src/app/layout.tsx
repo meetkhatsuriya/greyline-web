@@ -7,6 +7,7 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import FloatingCta from "@/components/layout/FloatingCta";
 import SmoothScroll from "@/components/motion/SmoothScroll";
+import CustomCursor from "@/components/motion/CustomCursor";
 import Analytics from "@/components/layout/Analytics";
 import JsonLd from "@/components/seo/JsonLd";
 import { site } from "@/lib/site";
@@ -74,6 +75,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </noscript>
         <JsonLd data={org} />
         <SmoothScroll />
+        <CustomCursor />
         <Header />
         <main id="main">{children}</main>
         <Footer />

@@ -5,6 +5,7 @@ import Reveal from "@/components/motion/Reveal";
 import LineReveal from "@/components/motion/LineReveal";
 import Faq from "@/components/sections/Faq";
 import { auditAreas } from "@/content/company";
+import AuditPreview from "@/components/sections/AuditPreview";
 import { pageMeta } from "@/lib/metadata";
 
 export const metadata = pageMeta({
@@ -64,6 +65,19 @@ export default function GrowthAuditPage() {
               </Reveal>
             ))}
           </ol>
+        </div>
+      </section>
+
+      <section className="border-t border-line bg-paper py-28 md:py-36" aria-label="What your audit looks like">
+        <div className="container-x grid items-center gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <SectionLabel index="02b">What you receive</SectionLabel>
+            <LineReveal className="font-display mt-8 text-display-sm leading-[1.05]" lines={["Prioritised,", "not a data dump."]} />
+            <p className="mt-6 leading-relaxed text-mute">Every area is reviewed, then ranked: what to fix first, what comes next, and where the opportunity sits. Yours to keep, whether or not we work together.</p>
+          </div>
+          <Reveal className="lg:col-span-8" delay={0.08}>
+            <AuditPreview />
+          </Reveal>
         </div>
       </section>
 

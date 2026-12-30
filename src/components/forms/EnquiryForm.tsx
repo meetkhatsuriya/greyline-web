@@ -38,6 +38,7 @@ export default function EnquiryForm({ intent: initialIntent = "contact", compact
   const [message, setMessage] = useState("");
   const [services, setServices] = useState<string[]>(defaultServices);
   const [expanded, setExpanded] = useState(!compact);
+  const [details, setDetails] = useState("");
   const successRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -56,6 +57,11 @@ export default function EnquiryForm({ intent: initialIntent = "contact", compact
     if (i === "discovery-call" || i === "project" || i === "audit") setIntent(i);
     const svc = p.get("service");
     if (svc && (serviceOptions as readonly string[]).includes(svc)) setServices((s) => (s.includes(svc) ? s : [...s, svc]));
+    const det = p.get("details");
+    if (det) {
+      setExpanded(true);
+      setDetails(det.slice(0, 4000));
+    }
   }, []);
 
   // One tone for the dark site; `dark` is kept for API compatibility.
@@ -298,6 +304,8 @@ export default function EnquiryForm({ intent: initialIntent = "contact", compact
               name="details"
               rows={4}
               maxLength={4000}
+              value={details}
+              onChange={(e) => setDetails(e.target.value)}
               placeholder="What are you trying to achieve, and by when?"
               className={`${fieldCls} resize-y`}
             />

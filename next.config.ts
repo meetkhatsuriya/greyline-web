@@ -20,7 +20,7 @@ const nextConfig: NextConfig = {
       { source: "/industries", destination: "/services", permanent: true },
       { source: "/industries/:slug", destination: "/services", permanent: true },
       { source: "/case-studies", destination: "/work", permanent: true },
-      { source: "/work/:slug", destination: "/work", permanent: true },
+      // /work/:slug are live project profile pages now.
     ];
   },
 };

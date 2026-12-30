@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { CSSProperties } from "react";
 import Button from "@/components/ui/Button";
 import Counter from "@/components/motion/Counter";
@@ -75,9 +76,11 @@ export default function HomeHero() {
                       {deckResult[c.slug] ?? c.location}
                     </span>
                   </figcaption>
-                  <div className="hero-photo relative aspect-[4/5] overflow-hidden rounded-[11.5%/9.2%] bg-graphite ring-1 ring-white/10">
-                    <Image src={`/hero/${c.slug}.webp`} alt={`${c.name}, a website by Greyline Web`} fill priority={i === 2} sizes="(min-width: 768px) 260px, 60vw" className="object-cover" />
-                  </div>
+                  <Link href={`/work/${c.slug}`} data-cursor="view" aria-label={`${c.name}: view project profile`} className="block rounded-[11.5%/9.2%]">
+                    <div className="hero-photo relative aspect-[4/5] overflow-hidden rounded-[11.5%/9.2%] bg-graphite ring-1 ring-white/10">
+                      <Image src={`/hero/${c.slug}.webp`} alt={`${c.name}, a website by Greyline Web`} fill priority={i === 2} sizes="(min-width: 768px) 260px, 60vw" className="object-cover" />
+                    </div>
+                  </Link>
                   {/* Phones land in one row like desktop; captions are hidden there in CSS, names show from tablet up. */}
                   <span className="hero-cap hero-cap-mobile absolute left-[-20%] top-full w-[140%] text-center font-mono text-stone md:hidden">
                     {deckName[c.slug] ?? c.name}

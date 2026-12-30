@@ -630,3 +630,18 @@ details.faq-item[open]::details-content { height: auto; }
   .hero-deck { animation: none !important; --dz: 1; }
   .hero-card-in { animation: none !important; opacity: 1; }
 }
+
+/* ---------- Amazing upgrade layer ---------- */
+/* AI demo typing dots */
+.ai-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--color-stone); animation: ai-blink 1s ease-in-out infinite; }
+@keyframes ai-blink { 0%,100% { opacity: .25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-2px); } }
+/* Compare slider thumb: monochrome, large enough to grab */
+.compare-range { -webkit-appearance: none; appearance: none; height: 2px; border-radius: 999px; background: var(--color-line); outline-offset: 6px; }
+.compare-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 999px; background: var(--color-ink); border: 2px solid var(--color-paper); box-shadow: 0 6px 18px rgb(0 0 0 / .6); cursor: ew-resize; }
+.compare-range::-moz-range-thumb { width: 20px; height: 20px; border-radius: 999px; background: var(--color-ink); border: 2px solid var(--color-paper); cursor: ew-resize; }
+/* Hero cards are links to their project profile: glow on hover/focus,
+   captions never block the tap. */
+.hero-cap { pointer-events: none; }
+.hero-photo { transition: filter .56s var(--ease-out-expo), box-shadow .56s var(--ease-out-expo); }
+a:hover .hero-photo, a:focus-visible .hero-photo { filter: brightness(1.08); box-shadow: 0 40px 80px -20px rgb(0 0 0 / .9), 0 0 0 1px rgb(255 255 255 / .35), 0 0 44px rgb(255 255 255 / .14); }
+@media (prefers-reduced-motion: reduce) { .ai-dot { animation: none; } .hero-photo { transition: none; } }

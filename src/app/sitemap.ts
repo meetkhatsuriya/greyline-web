@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { site } from "@/lib/site";
 import { services } from "@/content/services";
+import { portfolio } from "@/content/portfolio";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const fixed: [string, number][] = [
@@ -17,5 +18,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...fixed.map(([p, priority]) => ({ url: `${site.url}${p}`, priority })),
     ...services.map((s) => ({ url: `${site.url}/services/${s.slug}`, priority: 0.8 })),
+    ...portfolio.map((p) => ({ url: `${site.url}/work/${p.slug}`, priority: 0.6 })),
   ];
 }
