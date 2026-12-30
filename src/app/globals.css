@@ -176,7 +176,13 @@
   initial-value: 1;
 }
 .hero-deck {
-  --w: min(15vw, 230px, calc((100svh - 430px) * 0.72));
+  /* Card width follows the viewport, capped for large screens and shortened
+     viewports. The height cap only bites on genuinely short windows, so a
+     small laptop still gets near-full-size cards instead of a tiny row. */
+  --w: max(72px, min(calc(13vw + 24px), 230px, calc((100svh - 300px) * 0.72)));
+  --fan: 1;
+  --end-scale: 1;
+  --arc: 0px;
   --m: clamp(0, calc((var(--p, 0) - 0.08) * 1.9), 1);
   --k: calc(1 - var(--m));
   /* At rest the cards sit in a tilted 3D stack; as the page scrolls the stack turns flat and fans out into a row */
@@ -193,7 +199,19 @@
 .hero-card-in { animation: card-in 0.9s ease-out 0.15s both; }
 @keyframes card-in { from { opacity: 0; } to { opacity: 1; } }
 @media (max-width: 767px) {
-  .hero-deck { --w: 40vw; --lift: 0px; }
+  /* Phones run the same pinned scroll scene: the stack un-rotates and fans
+     into a shallow arc. Cards shrink as they spread so the row fits the
+     screen with no sideways overflow. */
+  .hero-deck {
+    --w: max(92px, min(42vw, 175px, calc((100svh - 400px) * 0.72)));
+    --lift: calc(-15svh - 36px);
+    --fan: 0.36;
+    --end-scale: 0.6;
+    --arc: 9px;
+  }
+}
+@media (min-width: 768px) and (max-height: 760px) {
+  .hero-deck { --lift: -3svh; }
 }
 .hero-card {
   position: absolute;
@@ -204,17 +222,35 @@
   margin-top: calc(var(--w) * -0.625);
   transform-style: preserve-3d;
   transform:
-    translateX(calc(var(--m) * var(--x, 0) * var(--w)))
-    translateY(calc(var(--m) * var(--lift, -5svh)))
+    translateX(calc(var(--m) * var(--x, 0) * var(--w) * var(--fan)))
+    translateY(calc(var(--m) * (var(--lift, -5svh) + var(--arc) * var(--i) * var(--i))))
     translateZ(calc(var(--i) * var(--w) * 0.23 * var(--dz)))
-    scale(calc(1 + var(--m) * (var(--s, 1) - 1)));
+    scale(calc(1 + var(--m) * (var(--s, 1) * var(--end-scale) - 1)));
   will-change: transform;
 }
-/* Caption text scales with the card (as on windborne.solutions), so it never crowds a narrow window */
-.hero-cap-top { padding-bottom: calc(var(--w) * 0.06); }
-.hero-cap-name { font-size: clamp(11px, calc(var(--w) * 0.075), 14px); line-height: 1.5; }
-.hero-cap-line { font-size: clamp(10px, calc(var(--w) * 0.06), 11px); line-height: 1.45; }
-.hero-cap-sell { padding-top: calc(var(--w) * 0.12); font-size: clamp(10px, calc(var(--w) * 0.06), 11px); line-height: 1.45; }
+/* Caption text scales with the card (as on windborne.solutions), so it never
+   crowds a narrow window. The minimums stay low enough that the type really
+   does shrink with the card on small laptops instead of wrapping word by word. */
+.hero-cap-top { padding-bottom: calc(var(--w) * 0.05); }
+@media (min-width: 768px) {
+  /* Reserve the same caption block on every card and sit the text on the
+     card's top edge, so names form one intentional line across the row. */
+  .hero-cap-top {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: calc(var(--w) * 0.36);
+  }
+}
+.hero-cap-name, .hero-cap-line { white-space: nowrap; }
+.hero-cap-name { font-size: clamp(8px, calc(var(--w) * 0.06), 14px); line-height: 1.45; }
+.hero-cap-line { font-size: clamp(7.5px, calc(var(--w) * 0.05), 11px); line-height: 1.4; }
+@media (min-width: 768px) and (max-width: 900px) {
+  /* Tablet cards are narrow: keep the longest result on one line without
+     running into the next card's caption. */
+  .hero-cap-line, .hero-cap-sell { font-size: 7px; }
+}
+.hero-cap-sell { padding-top: calc(var(--w) * 0.08); font-size: clamp(7.5px, calc(var(--w) * 0.05), 11px); line-height: 1.4; }
 .hero-cap {
   opacity: clamp(0, calc((var(--p, 0) - 0.5) * 3.2), 1);
   transform: translateY(calc((1 - clamp(0, calc((var(--p, 0) - 0.5) * 3.2), 1)) * 10px));

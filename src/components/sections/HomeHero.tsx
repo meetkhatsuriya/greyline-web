@@ -31,21 +31,21 @@ export default function HomeHero() {
   ];
 
   return (
-    <section data-scene="pin" data-scene-min="768" className="relative bg-paper text-ink md:h-[230vh]">
-      <div className="flex flex-col md:sticky md:top-0 md:h-svh md:overflow-hidden">
-        <div className="container-x pt-28 md:pt-[clamp(7rem,15svh,9.5rem)]">
-          <h1 className="hero-title font-display text-[clamp(2.4rem,5.2vw,6rem)] leading-[1] tracking-[-0.015em] md:whitespace-nowrap">
+    <section data-scene="pin" data-scene-fallback="1" className="relative h-[185svh] bg-paper text-ink md:h-[230vh]">
+      <div className="sticky top-0 flex h-svh flex-col overflow-hidden">
+        <div className="container-x shrink-0 pt-20 md:pt-[clamp(7rem,15svh,9.5rem)] [@media(min-width:768px)_and_(max-height:760px)]:pt-[5.5rem]">
+          <h1 className="hero-title font-display text-[clamp(2.2rem,10.5vw,3rem)] leading-[1.02] tracking-[-0.015em] md:whitespace-nowrap md:text-[clamp(2.4rem,5.2vw,6rem)] md:leading-[1]">
             Design. Build. Launch.
           </h1>
         </div>
 
-        <div className="container-x relative flex-1 md:mt-[clamp(1.5rem,6svh,4rem)]">
+        <div className="container-x relative flex min-h-0 flex-1 flex-col md:mt-[clamp(1.5rem,6svh,4rem)] md:block [@media(min-width:768px)_and_(max-height:760px)]:mt-4">
           {/* left note */}
-          <div className="hero-fade relative z-30 mt-8 max-w-[300px] md:absolute md:left-[max(1.5rem,4vw)] md:top-[16%] md:mt-0">
+          <div className="hero-fade relative z-30 mt-4 max-w-[300px] shrink-0 md:absolute md:left-[max(1.5rem,4vw)] md:top-[16%] md:mt-0">
             <p className="mono-note">
               A web studio from Dubai. We design and build fast, conversion-focused websites and Shopify stores, live in about a week.
             </p>
-            <div className="mt-6">
+            <div className="mt-4 md:mt-6">
               <Button href={startWebsiteHref} track="cta_click" trackLabel="hero_start_website">Start your website</Button>
             </div>
           </div>
@@ -60,20 +60,20 @@ export default function HomeHero() {
           </p>
 
           {/* the deck */}
-          <div className="hero-deck relative mt-10 h-[78vw] md:absolute md:inset-0 md:mt-0 md:h-auto">
+          <div className="hero-deck relative mt-2 min-h-0 flex-1 md:absolute md:inset-0 md:mt-0">
             {cards.map((c, i) => (
               <figure key={c.slug} className="hero-card" style={{ "--i": i - 2, "--x": deckX[i], "--s": deckScale[i] } as CSSProperties}>
                 <div className="hero-card-in" style={{ "--i": i - 2 } as CSSProperties}>
-                  <figcaption className="hero-cap hero-cap-top absolute bottom-full left-0 hidden w-full px-[5%] md:block">
+                  <figcaption className="hero-cap hero-cap-top absolute bottom-full left-[-15%] hidden w-[130%] px-[12%] md:block">
                     <span className="hero-cap-name block font-mono text-stone">{deckName[c.slug] ?? c.name}</span>
                     <span className="hero-cap-line block font-mono font-medium text-ink">
                       {deckResult[c.slug] ?? c.location}
                     </span>
                   </figcaption>
                   <div className="relative aspect-[4/5] overflow-hidden rounded-[11.5%/9.2%] bg-graphite ring-1 ring-white/10">
-                    <Image src={`/hero/${c.slug}.webp`} alt={`${c.name}, a website by Greyline Web`} fill priority={i === 2} sizes="(min-width: 768px) 260px, 42vw" className="object-cover" />
+                    <Image src={`/hero/${c.slug}.webp`} alt={`${c.name}, a website by Greyline Web`} fill priority={i === 2} sizes="(min-width: 768px) 260px, 45vw" className="object-cover" />
                   </div>
-                  <p className="hero-cap hero-cap-sell absolute left-0 top-full hidden w-full px-[5%] font-mono text-stone md:block">{c.sells}</p>
+                  <p className="hero-cap hero-cap-sell absolute left-[-15%] top-full hidden w-[130%] px-[12%] font-mono text-stone md:block">{c.sells}</p>
                 </div>
               </figure>
             ))}
@@ -81,14 +81,14 @@ export default function HomeHero() {
         </div>
 
         {/* stats */}
-        <dl className="hero-fade container-x flex flex-wrap items-start justify-center gap-x-12 gap-y-6 pb-10 pt-8 md:gap-x-16 md:pb-12">
+        <dl className="hero-fade container-x flex shrink-0 flex-nowrap items-start justify-between gap-x-3 pb-6 pt-2 md:flex-wrap md:justify-center md:gap-x-16 md:gap-y-6 md:pb-12 md:pt-8 [@media(min-width:768px)_and_(max-height:760px)]:pb-6 [@media(min-width:768px)_and_(max-height:760px)]:pt-4">
           {stats.map((s) => (
             <div key={s.unit} className="flex items-start gap-1.5">
               <dt className="sr-only">{s.label}</dt>
-              <dd className="font-display text-[clamp(1.5rem,1.1rem+1.2vw,2.1rem)] leading-none [font-variant-numeric:lining-nums]">
+              <dd className="font-display whitespace-nowrap text-[clamp(0.95rem,4.4vw,1.25rem)] leading-none [font-variant-numeric:lining-nums] md:text-[clamp(1.5rem,1.1rem+1.2vw,2.1rem)]">
                 {s.value} <span className="italic text-ash">{s.unit}</span>
               </dd>
-              <dd aria-hidden className="pt-0.5 font-mono text-[0.62rem] uppercase leading-none tracking-[0.1em] text-stone">{s.label}</dd>
+              <dd aria-hidden className="hidden pt-0.5 font-mono text-[0.62rem] uppercase leading-none tracking-[0.1em] text-stone md:block">{s.label}</dd>
             </div>
           ))}
         </dl>
