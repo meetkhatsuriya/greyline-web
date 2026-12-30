@@ -39,17 +39,17 @@ const services: { n: string; title: [string, string]; body: string; icon: BrandN
   },
   {
     n: "04",
-    title: ["Leads &", "Automation"],
-    body: "Enquiry forms, WhatsApp, CRM and automatic follow-ups, so every lead gets an answer and nothing slips.",
-    icon: "n8n",
-    href: "/services/crm-automation",
-  },
-  {
-    n: "05",
     title: ["AI Automation", "for Business"],
     body: "AI assistants and workflows that answer enquiries, qualify leads and remove repetitive admin, connected to your CRM and tools.",
     icon: "make",
     href: "/services/ai-automation-for-business",
+  },
+  {
+    n: "05",
+    title: ["Leads &", "Automation"],
+    body: "Enquiry forms, WhatsApp, CRM and automatic follow-ups, so every lead gets an answer and nothing slips.",
+    icon: "n8n",
+    href: "/services/crm-automation",
   },
 ];
 
