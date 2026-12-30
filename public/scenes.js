@@ -80,6 +80,33 @@
     });
   }
 
+
+  /* Desktop mouse parallax for the hero deck: lerped --mxp/--myp (-1..1),
+     hover-capable pointers only, never under reduced motion. */
+  var mx = 0, my = 0, tx = 0, ty = 0, hero = null, pRaf = 0;
+  function parallaxStep() {
+    pRaf = 0;
+    mx += (tx - mx) * 0.06; my += (ty - my) * 0.06;
+    if (hero) {
+      hero.style.setProperty("--mxp", mx.toFixed(3));
+      hero.style.setProperty("--myp", my.toFixed(3));
+    }
+    if (Math.abs(tx - mx) > 0.001 || Math.abs(ty - my) > 0.001) pRaf = requestAnimationFrame(parallaxStep);
+  }
+  if (!reduce && window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    window.addEventListener("pointermove", function (e) {
+      if (!hero || !document.contains(hero)) hero = document.querySelector(".hero-deck");
+      if (!hero) return;
+      var r = hero.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight) { tx = 0; ty = 0; }
+      else {
+        tx = Math.max(-1, Math.min(1, (e.clientX / window.innerWidth) * 2 - 1));
+        ty = Math.max(-1, Math.min(1, (e.clientY / window.innerHeight) * 2 - 1));
+      }
+      if (!pRaf) pRaf = requestAnimationFrame(parallaxStep);
+    }, { passive: true });
+  }
+
   function init() { collect(); update(); prepareCounters(); }
 
   window.addEventListener("scroll", request, { passive: true });

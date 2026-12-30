@@ -95,6 +95,12 @@
     background-color: var(--color-ink);
     color: var(--color-paper);
   }
+  /* Thin dark scrollbar everywhere, matching the theme (no light OS bar). */
+  html { scrollbar-width: thin; scrollbar-color: #2e2d2b var(--color-paper); }
+  body::-webkit-scrollbar { width: 10px; }
+  body::-webkit-scrollbar-track { background: var(--color-paper); }
+  body::-webkit-scrollbar-thumb { background: #2e2d2b; border-radius: 999px; border: 2px solid var(--color-paper); }
+  body::-webkit-scrollbar-thumb:hover { background: var(--color-stone); }
   .themed-select-list {
     scrollbar-width: thin;
     scrollbar-color: var(--color-line) transparent;
@@ -496,3 +502,54 @@
 
 /* Hide the sideways scrollbar on swipe rows in Safari and Chrome (Firefox uses scrollbar-width) */
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ---------- 10/10 signature layer ---------- */
+/* Soft radial light behind the hero deck; intensity follows scroll progress
+   so the landed row sits in light, not flat black. */
+.hero-glow {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(58% 46% at 50% 58%, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.03) 45%, transparent 72%);
+  opacity: calc(0.45 + var(--p, 0) * 0.55);
+}
+/* Floor shadow/reflection pool under the landed row. */
+.hero-deck::after {
+  content: ""; position: absolute; left: 12%; right: 12%; bottom: 9%; height: 12%;
+  background: radial-gradient(50% 50% at 50% 50%, rgb(255 255 255 / 0.10), transparent 70%);
+  filter: blur(18px); pointer-events: none;
+  opacity: clamp(0, calc((var(--p, 0) - 0.55) * 2.4), 1);
+}
+.hero-photo {
+  box-shadow: 0 34px 64px -20px rgb(0 0 0 / 0.82), 0 14px 28px rgb(0 0 0 / 0.55), inset 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  /* Gentle float once landed; tiny amplitude, staggered per card. */
+  .hero-photo { animation: hero-float 7s ease-in-out calc(var(--i, 0) * 0.7s) infinite alternate; }
+  @keyframes hero-float { from { transform: translateY(-2px); } to { transform: translateY(3px); } }
+  /* Desktop mouse parallax: scenes.js lerps --mxp/--myp (-1..1) on the hero. */
+  .hero-deck { translate: calc(var(--mxp, 0) * 10px) calc(var(--myp, 0) * 7px); }
+}
+/* Caption sequence: name, then result, then sells line. */
+.hero-cap-name { opacity: clamp(0, calc((var(--p, 0) - 0.42) * 4), 1); }
+.hero-cap-line { opacity: clamp(0, calc((var(--p, 0) - 0.54) * 4), 1); }
+.hero-cap-sell { opacity: clamp(0, calc((var(--p, 0) - 0.66) * 4), 1); }
+/* Services index rows: light wash + rule draws across on hover/focus. */
+.service-row { position: relative; isolation: isolate; }
+.service-row::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.045), rgb(255 255 255 / 0.015) 55%, transparent);
+  opacity: 0; transition: opacity 0.6s var(--ease-out-expo);
+}
+.service-row::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+  background: var(--color-ash); transform: scaleX(0); transform-origin: left;
+  transition: transform 0.8s var(--ease-out-expo);
+}
+.service-row:hover::before, .service-row:focus-visible::before { opacity: 1; }
+.service-row:hover::after, .service-row:focus-visible::after { transform: scaleX(1); }
+/* Graphite skeleton shimmer for loading states (never a white flash). */
+.skeleton {
+  background: linear-gradient(100deg, var(--color-bone) 40%, #1e1e1e 50%, var(--color-bone) 60%);
+  background-size: 200% 100%; animation: skeleton-slide 1.6s ease-in-out infinite;
+}
+@keyframes skeleton-slide { from { background-position: 120% 0; } to { background-position: -80% 0; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }

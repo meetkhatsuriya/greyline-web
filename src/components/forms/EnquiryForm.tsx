@@ -62,7 +62,7 @@ export default function EnquiryForm({ intent: initialIntent = "contact", compact
   void dark;
   const tone = { field: "border-line text-ink placeholder:text-stone focus:border-ink", label: "text-mute", help: "text-stone", chip: "border-line", chipOn: "bg-ink text-paper border-ink" };
 
-  const fieldCls = `w-full border-0 border-b bg-transparent px-0 py-3 text-base outline-none transition-colors ${tone.field} aria-[invalid=true]:border-red-500`;
+  const fieldCls = `w-full border-0 border-b bg-transparent px-0 py-3 text-base outline-none transition-colors ${tone.field} aria-[invalid=true]:border-ink aria-[invalid=true]:shadow-[0_1px_0_0_var(--color-ink)]`;
   const toggleService = (s: string) => setServices((cur) => (cur.includes(s) ? cur.filter((x) => x !== s) : [...cur, s]));
 
   function clientValidate(d: Record<string, unknown>): Errors {
@@ -154,7 +154,7 @@ export default function EnquiryForm({ intent: initialIntent = "contact", compact
 
   const err = (k: string) =>
     errors[k] ? (
-      <p id={`${uid}-${k}-err`} className="mt-2 text-sm text-red-500">{errors[k]}</p>
+      <p id={`${uid}-${k}-err`} className="mt-2 font-mono text-[0.78rem] text-ink"><span aria-hidden>— </span>{errors[k]}</p>
     ) : null;
   const a11y = (k: string) => ({ "aria-invalid": Boolean(errors[k]) || undefined, "aria-describedby": errors[k] ? `${uid}-${k}-err` : undefined });
 
@@ -322,7 +322,7 @@ export default function EnquiryForm({ intent: initialIntent = "contact", compact
       </div>
 
       {status === "error" && message && (
-        <p id={`${uid}-form-msg`} role="alert" className="text-sm text-red-500">
+        <p id={`${uid}-form-msg`} role="alert" className="border border-ash/40 bg-bone px-4 py-3 font-mono text-[0.82rem] text-ink">
           {message}
           {site.contact.email && (
             <>

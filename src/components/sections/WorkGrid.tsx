@@ -27,10 +27,10 @@ export default function WorkGrid() {
         ))}
       </div>
 
-      <ul className="grid gap-x-6 gap-y-8 md:grid-cols-2">
+      <ul className="grid gap-x-6 gap-y-8 md:grid-cols-2 md:gap-y-14">
         <AnimatePresence initial={false} mode="popLayout">
-          {list.map((p) => (
-            <motion.li key={p.slug} layout={!reduce} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }}>
+          {list.map((p, i) => (
+            <motion.li key={p.slug} layout={!reduce} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }} className={i % 2 === 1 ? "md:mt-16" : ""}>
               <a
                 href={p.url}
                 target="_blank"

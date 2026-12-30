@@ -14,7 +14,7 @@ export default function WebsitePackages() {
           delay={i * 0.06}
           className={`relative flex flex-col rounded-[20px] border p-8 md:p-10 ${
             p.featured
-              ? "border-white/25 bg-[linear-gradient(180deg,#1b1b1b_0%,#111_100%)] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.9)]"
+              ? "border-ink/40 bg-[linear-gradient(180deg,#1b1b1b_0%,#111_100%)] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.9)] before:absolute before:inset-x-8 before:top-0 before:h-px before:bg-ink"
               : "border-white/10 bg-[#0d0d0d]"
           }`}
         >

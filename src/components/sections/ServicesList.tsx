@@ -14,11 +14,14 @@ export default function ServicesList({ dark: _dark = false }: { dark?: boolean }
         <Reveal as="li" key={s.slug} delay={i * 0.05} className={`border-b ${line}`}>
           <Link
             href={`/services/${s.slug}`}
-            className="group grid grid-cols-12 items-baseline gap-x-4 gap-y-3 py-7 md:py-9"
+            className="service-row group grid grid-cols-12 items-baseline gap-x-4 gap-y-3 px-2 py-7 md:px-4 md:py-9"
           >
             <span className={`eyebrow col-span-2 md:col-span-1 ${dark ? "text-stone" : "text-mute"}`}>{s.number}</span>
             <span className="font-display col-span-10 text-[clamp(1.55rem,0.95rem+2vw,2.9rem)] leading-[1.05] transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover:translate-x-3 md:col-span-6">
               {s.title}
+              {s.slug === "ai-automation-for-business" && (
+                <span className="ml-3 inline-block translate-y-[-0.55em] rounded-full border border-ash/50 px-2.5 py-1 align-middle font-mono text-[0.58rem] uppercase tracking-[0.14em] text-ash">New</span>
+              )}
             </span>
             <span className={`col-span-10 col-start-3 max-w-md text-[0.95rem] leading-relaxed md:col-span-4 md:col-start-8 ${dark ? "text-ash" : "text-mute"}`}>
               {s.short}

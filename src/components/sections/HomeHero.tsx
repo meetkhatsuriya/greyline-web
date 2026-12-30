@@ -37,6 +37,7 @@ export default function HomeHero() {
   return (
     <section data-scene="pin" data-scene-fallback="1" className="relative h-[185svh] bg-paper text-ink md:h-[230vh]">
       <div className="grain sticky top-0 flex h-svh flex-col overflow-hidden">
+        <div aria-hidden className="hero-glow" />
         <div className="container-x shrink-0 pt-20 md:pt-[clamp(7rem,15svh,9.5rem)] [@media(min-width:768px)_and_(max-height:760px)]:pt-[5.5rem]">
           <h1 className="hero-title font-display text-[clamp(2.2rem,10.5vw,3rem)] leading-[1.02] tracking-[-0.015em] md:whitespace-nowrap md:text-[clamp(2.4rem,5.2vw,6rem)] md:leading-[1]">
             Design. Build. Launch.
@@ -74,7 +75,7 @@ export default function HomeHero() {
                       {deckResult[c.slug] ?? c.location}
                     </span>
                   </figcaption>
-                  <div className="relative aspect-[4/5] overflow-hidden rounded-[11.5%/9.2%] bg-graphite ring-1 ring-white/10">
+                  <div className="hero-photo relative aspect-[4/5] overflow-hidden rounded-[11.5%/9.2%] bg-graphite ring-1 ring-white/10">
                     <Image src={`/hero/${c.slug}.webp`} alt={`${c.name}, a website by Greyline Web`} fill priority={i === 2} sizes="(min-width: 768px) 260px, 60vw" className="object-cover" />
                   </div>
                   {/* Phones land in one row like desktop; captions are hidden there in CSS, names show from tablet up. */}

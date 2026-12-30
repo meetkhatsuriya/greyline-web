@@ -133,17 +133,20 @@ export default function Home() {
         <ol className="container-x mt-20 md:mt-28">
           {services.map((s, i) => (
             <Reveal as="li" key={s.n} delay={i * 0.05}>
-              <Link href={s.href} className="group grid items-center gap-5 border-b border-line py-9 md:grid-cols-12 md:gap-6 md:border-b-0 md:py-14">
+              <Link href={s.href} className="service-row group grid items-center gap-5 border-b border-line px-2 py-9 transition-colors md:grid-cols-12 md:gap-6 md:border-b-0 md:px-4 md:py-14">
                 <div className="flex items-center justify-between md:contents">
                   <span className="font-mono text-xs text-stone md:col-span-1 md:self-start md:pt-3">{s.n}</span>
                   <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-line bg-graphite transition-colors duration-500 group-hover:border-stone/60 md:hidden">
                     <BrandGlyph name={s.icon} size={34} className="fill-ash transition-[fill] duration-500 group-hover:fill-ink" />
                   </span>
                 </div>
-                <h3 className="font-display text-[clamp(1.9rem,1.5rem+1.2vw,2.6rem)] leading-[1.12] md:col-span-4">
+                <h3 className="font-display text-[clamp(1.9rem,1.5rem+1.2vw,2.6rem)] leading-[1.12] transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover:translate-x-2 md:col-span-4">
                   {s.title[0]}
                   <br />
                   {s.title[1]}
+                  {s.n === "04" && (
+                    <span className="ml-3 inline-block translate-y-[-0.55em] rounded-full border border-ash/50 px-2.5 py-1 align-middle font-mono text-[0.58rem] uppercase tracking-[0.14em] text-ash">New</span>
+                  )}
                 </h3>
                 <p className="mono-note max-w-[340px] md:col-span-4">{s.body}</p>
                 <span className="hidden justify-center md:col-span-3 md:flex">

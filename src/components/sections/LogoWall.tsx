@@ -43,7 +43,7 @@ function Rail({ items, reverse = false, speed }: { items: PortfolioItem[]; rever
                 // No per-logo hover effect: logos move under a stationary cursor,
                 // so hover scale/colour would flicker from logo to logo and
                 // repaint the moving rail. Keyboard focus still highlights.
-                className="block opacity-50 grayscale transition-opacity duration-500 focus-visible:opacity-100 focus-visible:grayscale-0 motion-reduce:transition-none"
+                className="block opacity-60 grayscale transition-opacity duration-500 focus-visible:opacity-100 focus-visible:grayscale-0 motion-reduce:transition-none"
               >
                 <Image src={`/clients/${p.slug}.webp`} alt={clone ? "" : p.name} width={w} height={h} style={{ width: w, height: h }} />
               </a>

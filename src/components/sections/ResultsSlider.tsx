@@ -67,7 +67,7 @@ export default function ResultsSlider({ items }: { items: Result[] }) {
               )}
             </div>
             <div className="md:col-span-8">
-              <p className="font-sans text-[0.95rem] font-semibold uppercase tracking-[0.08em]">{r.client}</p>
+              <p className="eyebrow text-stone">{r.client}</p>
               <p className="font-display mt-5 max-w-[760px] text-[clamp(2rem,1.3rem+2.8vw,4rem)] leading-[1.12] [font-variant-numeric:lining-nums]">{r.metric}</p>
               {r.quote && (
                 <blockquote className="mono-note mt-8 max-w-[520px]">
@@ -88,7 +88,7 @@ export default function ResultsSlider({ items }: { items: Result[] }) {
       {/* progress: one bar per result, filling in turn */}
       <div className="mt-12 flex gap-2" aria-hidden>
         {items.map((r, i) => (
-          <span key={r.client} className="relative h-[2px] flex-1 overflow-hidden bg-white/15">
+          <span key={r.client} className="relative h-px flex-1 overflow-hidden bg-white/15">
             <span
               className="results-bar absolute inset-0 origin-left bg-white"
               style={{ animationName: `result-bar-${n}`, animationDelay: `${i * per}s` } as CSSProperties}

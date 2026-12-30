@@ -19,7 +19,7 @@ export default function PricingTiers() {
             <article
               key={p.slug}
               id={p.slug}
-              className={`flex flex-col border-b border-line py-12 lg:border-b-0 lg:px-10 lg:py-14 ${i > 0 ? "lg:border-l" : "lg:pl-0"} ${p.featured ? "relative" : ""}`}
+              className={`flex h-full flex-col border-b border-line py-12 lg:border-b-0 lg:px-10 lg:py-14 ${i > 0 ? "lg:border-l" : "lg:pl-0"} ${p.featured ? "relative bg-bone/60 before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-ink lg:before:inset-x-10" : ""}`}
             >
               <div className="flex items-center justify-between gap-4">
                 <p className="eyebrow text-stone">0{i + 1}</p>
