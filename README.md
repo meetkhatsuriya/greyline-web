@@ -82,6 +82,37 @@ All copy lives in `src/content/`:
 - `greyline-social-icon(.svg|.png|-light.svg)` — profile picture
 - `src/app/icon.svg`, `apple-icon.png`, `favicon.ico` — favicons
 
+## Selling Notion templates (Greyline Templates)
+
+Shop pages live at `/templates` and `/templates/[slug]`. The whole
+catalogue is one file: `src/content/templates.ts`.
+
+**To start selling a template:**
+
+1. Create the product in Lemon Squeezy, Gumroad, Payhip or Stripe
+   (Payment Links). Recommended: Lemon Squeezy or Gumroad, they handle
+   global tax/VAT, receipts and instant delivery.
+2. In the provider, set delivery to your Notion **duplicate link** plus
+   the setup guide. Never put the duplicate link in this repo: it would
+   be public. The checkout link is the only URL the site needs.
+3. In `src/content/templates.ts`, set the real `price` (and
+   `compareAt` if you want a strikethrough), paste the checkout link
+   into `checkoutUrl`, and change `status` to `"live"`.
+   Alternatively set the matching `NEXT_PUBLIC_TEMPLATE_CHECKOUT_*`
+   env var in Cloudflare (see the map at the top of templates.ts);
+   env wins and needs a redeploy to take effect.
+4. Confirm the licence and refund wording in `templateFaqs`
+   (templates.ts) and set a support email
+   (`NEXT_PUBLIC_CONTACT_EMAIL`) before the first sale.
+5. Push to `main`. Cloudflare deploys, the buy button switches from
+   "Join the waitlist" to a real checkout, and Product/Offer schema
+   appears automatically. Until then every template is honestly
+   labelled "Coming soon" with launch-placeholder pricing.
+
+**To add a template:** copy an entry in `templates.ts`, give it a
+unique `slug`, pick a `motif` for the drawn cover, and push. The shop
+grid, filters, sitemap and product page are generated from the data.
+
 ## Before launch
 
 - [ ] Set contact email, WhatsApp and booking link

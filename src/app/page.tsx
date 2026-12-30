@@ -16,6 +16,8 @@ import { Price } from "@/components/ui/Price";
 import { brandIcons } from "@/content/brandIcons";
 import { portfolio } from "@/content/portfolio";
 import { websitePackages } from "@/content/pricing";
+import TemplateCard from "@/components/sections/TemplateCard";
+import { templates } from "@/content/templates";
 import { site, startWebsiteHref, whatsappHref } from "@/lib/site";
 
 const services: { n: string; title: [string, string]; body: string; meta: string; icon: BrandName; href: string }[] = [
@@ -354,6 +356,34 @@ export default function Home() {
           </Reveal>
           </div>
         )}
+      </section>
+
+
+      {/* Notion Templates */}
+      <section className="bg-paper pb-28 md:pb-40" aria-label="Notion templates">
+        <div className="container-x">
+          <Eyebrow>Greyline Templates</Eyebrow>
+          <div className="mt-8 flex flex-wrap items-end justify-between gap-8">
+            <Reveal as="h2" className="font-display max-w-[820px] text-[clamp(2.4rem,1.5rem+3vw,4.4rem)] leading-[1.1]">
+              Our systems,
+              <br />
+              <span className="italic text-ash">in your Notion.</span>
+            </Reveal>
+            <Reveal className="flex flex-col items-start gap-4">
+              <p className="mono-note max-w-[380px]">
+                Notion templates for leads, content, onboarding, finance and AI workflows. Duplicate, customise, run the business from them.
+              </p>
+              <Button href="/templates" variant="outline">Browse templates</Button>
+            </Reveal>
+          </div>
+          <ul className="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            {templates.filter((t) => t.featured).slice(0, 3).map((t, i) => (
+              <Reveal as="li" key={t.slug} delay={i * 0.06}>
+                <TemplateCard template={t} />
+              </Reveal>
+            ))}
+          </ul>
+        </div>
       </section>
 
       {/* Results */}

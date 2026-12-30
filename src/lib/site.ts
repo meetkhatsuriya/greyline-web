@@ -38,6 +38,7 @@ export const site = {
 export const nav = [
   { label: "Work", href: "/work" },
   { label: "Services", href: "/services" },
+  { label: "Templates", href: "/templates" },
   { label: "Pricing", href: "/pricing" },
   { label: "About Greyline", href: "/about" },
 ] as const;

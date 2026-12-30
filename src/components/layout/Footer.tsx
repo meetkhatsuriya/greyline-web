@@ -22,6 +22,7 @@ export default function Footer() {
       title: "Studio",
       links: [
         { label: "Work", href: "/work" },
+        { label: "Notion Templates", href: "/templates" },
         { label: "Pricing", href: "/pricing" },
         { label: "About Greyline", href: "/about" },
         { label: "Free growth audit", href: "/growth-audit" },

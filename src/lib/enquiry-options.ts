@@ -4,7 +4,7 @@ export const intents = ["contact", "audit", "discovery-call", "project"] as cons
 export type Intent = (typeof intents)[number];
 
 /** Derived from the service catalogue so order and titles can never drift. */
-export const serviceOptions = [...services.map((s) => s.title), "Not sure yet"] as const;
+export const serviceOptions = [...services.map((s) => s.title), "Notion Templates", "Not sure yet"] as const;
 
 /** Contact-form deep link with intent and service pre-selected. */
 export function enquiryHref(intent: Intent, serviceTitle?: string) {

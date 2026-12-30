@@ -27,9 +27,10 @@ export default function CustomCursor() {
       tx = e.clientX; ty = e.clientY;
       setVisible(true);
       const t = e.target as HTMLElement;
-      const view = t.closest("[data-cursor='view']");
+      const view = t.closest("[data-cursor='view'], [data-cursor='buy']");
+      const buy = t.closest("[data-cursor='buy']");
       const interactive = t.closest("a, button, input, select, textarea, label, [role='combobox']");
-      setLabel(view ? "View" : "");
+      setLabel(buy ? "Buy" : view ? "View" : "");
       setGrown(Boolean(view || interactive));
     };
     const leave = () => setVisible(false);
