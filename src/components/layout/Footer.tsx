@@ -2,6 +2,7 @@ import Link from "next/link";
 import Logo from "@/components/brand/Logo";
 import DubaiTime from "./DubaiTime";
 import { services } from "@/content/services";
+import { portfolio, portfolioCountries } from "@/content/portfolio";
 import { bookingHref, bookingIsExternal, site, startWebsiteHref, whatsappHref } from "@/lib/site";
 
 const ext = (href: string) => (/^https?:/.test(href) ? { target: "_blank", rel: "noopener noreferrer" } : {});
@@ -56,6 +57,9 @@ export default function Footer() {
           <div className="space-y-4">
             <p className="max-w-xs text-sm leading-relaxed text-mute">
               Websites, Shopify stores and growth systems, designed and built in Dubai for brands worldwide.
+            </p>
+            <p className="max-w-xs text-sm leading-relaxed text-stone">
+              {portfolio.length} live websites across {portfolioCountries.length} countries. Scope, price and launch date are agreed in writing before work starts.
             </p>
             <div className="space-y-1 font-mono text-[0.72rem] uppercase tracking-[0.12em] text-stone">
               <p>Remote-first · Dubai</p>

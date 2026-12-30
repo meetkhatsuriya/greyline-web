@@ -1,5 +1,5 @@
 /**
- * Greyline Templates — Notion template catalogue.
+ * Greyline Templates: Notion template catalogue.
  *
  * OWNER: this is the ONLY file you need to edit to start selling.
  * For each template:
@@ -7,7 +7,7 @@
  *   2. Paste your checkout link into `checkoutUrl`
  *      (Lemon Squeezy, Gumroad, Payhip or Stripe Payment Link all work),
  *      OR set the matching NEXT_PUBLIC_TEMPLATE_CHECKOUT_* env var
- *      (env wins over the value here — see checkoutEnv below).
+ *      (env wins over the value here. See checkoutEnv below).
  *   3. Change `status` to "live" only after the Notion build, visual QA,
  *      duplicate link and checkout are all ready. Until then keep
  *      "in-qa" (built in Notion, final polish) or "build-queue"

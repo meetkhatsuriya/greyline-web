@@ -160,7 +160,7 @@ export default function EnquiryForm({ intent: initialIntent = "contact", compact
 
   const err = (k: string) =>
     errors[k] ? (
-      <p id={`${uid}-${k}-err`} className="fade-rise-fast mt-2 font-mono text-[0.78rem] text-ink"><span aria-hidden>— </span>{errors[k]}</p>
+      <p id={`${uid}-${k}-err`} className="fade-rise-fast mt-2 font-mono text-[0.78rem] text-ink">{errors[k]}</p>
     ) : null;
   const a11y = (k: string) => ({ "aria-invalid": Boolean(errors[k]) || undefined, "aria-describedby": errors[k] ? `${uid}-${k}-err` : undefined });
 

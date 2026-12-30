@@ -258,7 +258,7 @@ export default async function ServicePage({ params }: Params) {
                     <p className="eyebrow mb-5 text-stone">Every retainer includes</p>
                     <ul className="space-y-3 text-[0.95rem] text-ash">
                       {retainerIncluded.map((x) => (
-                        <li key={x} className="flex gap-3"><span aria-hidden className="text-stone">—</span>{x}</li>
+                        <li key={x} className="flex gap-3"><span aria-hidden className="text-stone">·</span>{x}</li>
                       ))}
                     </ul>
                   </div>
@@ -266,7 +266,7 @@ export default async function ServicePage({ params }: Params) {
                     <p className="eyebrow mb-5 text-stone">Not included</p>
                     <ul className="space-y-3 text-[0.95rem] text-ash">
                       {retainerExcluded.map((x) => (
-                        <li key={x} className="flex gap-3"><span aria-hidden className="text-stone">—</span>{x}</li>
+                        <li key={x} className="flex gap-3"><span aria-hidden className="text-stone">·</span>{x}</li>
                       ))}
                     </ul>
                   </div>

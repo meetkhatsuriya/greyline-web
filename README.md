@@ -1,4 +1,4 @@
-# Greyline Web — website
+# Greyline Web: website
 
 Marketing site and lead-capture system for **Greyline Web**, a digital growth agency.
 Next.js 15 (App Router) · TypeScript · Tailwind CSS v4 · Framer Motion · Lenis.
@@ -24,7 +24,7 @@ In development, if no lead-delivery channel is configured, form submissions are 
 | `npm run check` | Typecheck + lint + build |
 | `npm run test:smoke` | Smoke tests against a running server (`BASE_URL=http://localhost:3000`) |
 
-## Deploy (Vercel — recommended)
+## Deploy (Vercel, recommended)
 
 1. Push this folder to a private GitHub repository.
 2. In Vercel: **Add New → Project → Import** the repo. Framework is detected automatically.
@@ -39,9 +39,9 @@ Any Node 18.18+ host works (`npm run build && npm start`).
 `/api/enquiry` (server-side only):
 
 1. Same-origin check, 20 KB size limit, rate limit (5 per 10 min per IP)
-2. Spam traps — hidden honeypot field + minimum fill time
+2. Spam traps: hidden honeypot field + minimum fill time
 3. Validation with Zod (shared rules, field-level errors returned to the form)
-4. Lead classification — score and tier A/B/C from email domain, budget, services and intent
+4. Lead classification: score and tier A/B/C from email domain, budget, services and intent
 5. Delivery to every configured channel: Resend email and/or signed webhook
 6. First-touch attribution (UTM, gclid/fbclid, referrer, landing page) attached to every lead
 
@@ -51,7 +51,7 @@ Any Node 18.18+ host works (`npm run build && npm start`).
 
 ## Analytics events
 
-Pushed to `dataLayer` (GTM) or sent as GA4 events (gtag) — only when an ID is configured:
+Pushed to `dataLayer` (GTM) or sent as GA4 events (gtag), only when an ID is configured:
 
 | Event | Fired when |
 | --- | --- |
@@ -67,20 +67,20 @@ Mark `generate_lead` and `audit_request` as conversions in GA4. Add a consent ba
 
 All copy lives in `src/content/`:
 
-- `services.ts` — the six departments and their detail pages
-- `portfolio.ts` — the 23 client websites (Work page and homepage). Screenshots live in `/public/portfolio/`. Set `featured: true` to show one on the homepage, `show: false` to hide one.
-- `pricing.ts` — website packages (`websitePackages`), growth retainers, inclusions, exclusions, FAQs. Set `fromAed` on a website package to show a price instead of "Quoted in 24h".
-- `company.ts` — methodology, principles, technology list, **testimonials** (section stays hidden until you add genuine ones), audit areas
+- `services.ts`: the six departments and their detail pages
+- `portfolio.ts`: the 23 client websites (Work page and homepage). Screenshots live in `/public/portfolio/`. Set `featured: true` to show one on the homepage, `show: false` to hide one.
+- `pricing.ts`: website packages (`websitePackages`), growth retainers, inclusions, exclusions, FAQs. Set `fromAed` on a website package to show a price instead of "Quoted in 24h".
+- `company.ts`: methodology, principles, technology list, **testimonials** (section stays hidden until you add genuine ones), audit areas
 
 ## Brand assets
 
-`public/brand/` — vectorised from the supplied logo:
+`public/brand/`: vectorised from the supplied logo:
 
-- `greyline-wordmark-{black,white}.svg|png` — primary / horizontal logo
-- `greyline-mark-{black,white}.svg|png` — G monogram
-- `greyline-vertical-{black,white}.svg` — stacked lockup
-- `greyline-social-icon(.svg|.png|-light.svg)` — profile picture
-- `src/app/icon.svg`, `apple-icon.png`, `favicon.ico` — favicons
+- `greyline-wordmark-{black,white}.svg|png`: primary / horizontal logo
+- `greyline-mark-{black,white}.svg|png`: G monogram
+- `greyline-vertical-{black,white}.svg`: stacked lockup
+- `greyline-social-icon(.svg|.png|-light.svg)`: profile picture
+- `src/app/icon.svg`, `apple-icon.png`, `favicon.ico`: favicons
 
 ## Selling Notion templates (Greyline Templates)
 

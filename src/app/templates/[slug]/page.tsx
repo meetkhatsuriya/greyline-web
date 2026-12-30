@@ -154,7 +154,7 @@ export default async function TemplatePage({ params }: Params) {
               <ul className="mt-5 space-y-3">
                 {t.whoFor.map((w) => (
                   <li key={w} className="mono-note flex gap-3">
-                    <span aria-hidden className="text-ash">—</span>
+                    <span aria-hidden className="text-ash">·</span>
                     <span>{w}</span>
                   </li>
                 ))}

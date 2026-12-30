@@ -19,7 +19,7 @@ export default function AboutPage() {
       <span className="text-ink">Greyline Web is a website design and development studio based in Dubai.</span> We design and build business websites, Shopify stores and landing pages for brands that want to look premium online and sell more, without waiting months to launch.
     </>,
     <>
-      So far we&rsquo;ve designed and built {portfolio.length} live websites for brands in {portfolioCountries.length} countries: watchmakers and jewellers, fashion and streetwear labels, food and wellness brands, interiors studios and service businesses. Most of them are Shopify stores.
+      So far we&rsquo;ve designed and built {portfolio.length} live websites for brands in {portfolioCountries.length} countries: watchmakers and jewellers, fashion and streetwear labels, food and wellness brands, interiors studios and service businesses. Most of them are Shopify stores. That work was earned project by project. You can open the live sites from our Work page and judge the standard for yourself.
     </>,
     <>
       <span className="text-ink">How we work is simple.</span> A short call, a written scope and a fixed price. You approve the homepage design first, we build the rest, and a typical business website goes live in about a week. You own your domain, your accounts and your content from day one.

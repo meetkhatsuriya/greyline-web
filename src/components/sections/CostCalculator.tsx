@@ -131,7 +131,7 @@ export default function CostCalculator() {
         )}
         <ul className="mt-6 space-y-2 border-t border-line pt-6 text-sm leading-relaxed text-ash">
           {result.scope.map((s) => (
-            <li key={s} className="flex gap-3"><span aria-hidden className="text-stone">—</span>{s}</li>
+            <li key={s} className="flex gap-3"><span aria-hidden className="text-stone">·</span>{s}</li>
           ))}
         </ul>
         <div className="mt-8">

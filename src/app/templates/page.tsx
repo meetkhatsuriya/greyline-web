@@ -88,7 +88,7 @@ export default function TemplatesPage() {
               <Button href={`/templates/${finance.slug}`} variant="outline">See the dashboard</Button>
             </Reveal>
             <p className="mono-note mt-5 max-w-md">
-              Built in Notion (V3, monochrome) and now in visual QA and final polish. Preview shows example demo data. Join the waitlist for the launch link.
+              Built in Notion (V3, monochrome) and now in visual QA and final polish. Preview shows example demo data, clearly labelled. We will open checkout only when the build is ready to use every day.
             </p>
           </div>
           <Reveal delay={0.08} className="lg:col-span-7">
