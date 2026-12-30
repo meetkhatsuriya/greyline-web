@@ -129,8 +129,8 @@ export default function Home() {
               <Link href={s.href} className="group grid items-center gap-5 border-b border-line py-9 md:grid-cols-12 md:gap-6 md:border-b-0 md:py-14">
                 <div className="flex items-center justify-between md:contents">
                   <span className="font-mono text-xs text-stone md:col-span-1 md:self-start md:pt-3">{s.n}</span>
-                  <span className="md:hidden">
-                    <BrandGlyph name={s.icon} size={44} />
+                  <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-line bg-graphite transition-colors duration-500 group-hover:border-stone/60 md:hidden">
+                    <BrandGlyph name={s.icon} size={34} className="fill-ash transition-[fill] duration-500 group-hover:fill-ink" />
                   </span>
                 </div>
                 <h3 className="font-display text-[clamp(1.9rem,1.5rem+1.2vw,2.6rem)] leading-[1.12] md:col-span-4">
@@ -139,8 +139,10 @@ export default function Home() {
                   {s.title[1]}
                 </h3>
                 <p className="mono-note max-w-[340px] md:col-span-4">{s.body}</p>
-                <span className="hidden justify-center transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-105 md:col-span-3 md:flex">
-                  <BrandGlyph name={s.icon} size={96} />
+                <span className="hidden justify-center md:col-span-3 md:flex">
+                  <span className="flex h-32 w-32 items-center justify-center rounded-full border border-line bg-graphite transition duration-500 group-hover:-translate-y-1 group-hover:scale-105 group-hover:border-stone/60">
+                    <BrandGlyph name={s.icon} size={68} className="fill-ash transition-[fill] duration-500 group-hover:fill-ink" />
+                  </span>
                 </span>
               </Link>
             </Reveal>
