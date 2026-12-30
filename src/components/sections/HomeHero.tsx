@@ -24,10 +24,13 @@ const deckX = [-2.1, -1.1, 0, 1.11, 2.14];
  */
 export default function HomeHero() {
   const cards = deck.map((slug) => portfolio.find((p) => p.slug === slug)!).filter(Boolean);
+  /* One wording at every breakpoint: no breakpoint-only sublabels, so desktop,
+     laptop and phone all read "27 Websites / 7 Countries / 7 Days". The fuller
+     phrases are screen-reader only. */
   const stats = [
-    { value: String(portfolio.length), unit: "Websites", label: "Live" },
-    { value: String(portfolioCountries.length), unit: "Countries", label: "Clients" },
-    { value: "7", unit: "Days", label: "Typical launch" },
+    { value: String(portfolio.length), unit: "Websites", srLabel: "Websites live" },
+    { value: String(portfolioCountries.length), unit: "Countries", srLabel: "Client countries" },
+    { value: "7", unit: "Days", srLabel: "Typical launch time" },
   ];
 
   return (
@@ -84,15 +87,16 @@ export default function HomeHero() {
           </div>
         </div>
 
-        {/* stats */}
-        <dl className="hero-fade hero-stats container-x flex shrink-0 flex-nowrap items-start justify-between gap-x-3 pb-6 pt-2 md:flex-wrap md:justify-center md:gap-x-16 md:gap-y-6 md:pb-12 md:pt-8 [@media(min-width:768px)_and_(max-height:760px)]:pb-6 [@media(min-width:768px)_and_(max-height:760px)]:pt-4">
+        {/* stats: same three, same wording and order at every size, and they
+            stay on screen for the whole scene on desktop and phone alike
+            (no hero-fade), so rest and final states match. */}
+        <dl className="hero-stats container-x flex shrink-0 flex-nowrap items-start justify-between gap-x-3 pb-6 pt-2 md:flex-wrap md:justify-center md:gap-x-16 md:gap-y-6 md:pb-12 md:pt-8 [@media(min-width:768px)_and_(max-height:760px)]:pb-6 [@media(min-width:768px)_and_(max-height:760px)]:pt-4">
           {stats.map((s) => (
             <div key={s.unit} className="flex items-start gap-1.5">
-              <dt className="sr-only">{s.label}</dt>
+              <dt className="sr-only">{s.srLabel}</dt>
               <dd className="font-display whitespace-nowrap text-[clamp(0.95rem,4.4vw,1.25rem)] leading-none [font-variant-numeric:lining-nums] md:text-[clamp(1.5rem,1.1rem+1.2vw,2.1rem)]">
                 {s.value} <span className="italic text-ash">{s.unit}</span>
               </dd>
-              <dd aria-hidden className="hidden pt-0.5 font-mono text-[0.62rem] uppercase leading-none tracking-[0.1em] text-stone md:block">{s.label}</dd>
             </div>
           ))}
         </dl>
