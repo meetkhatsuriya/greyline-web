@@ -121,10 +121,10 @@ export default async function TemplatePage({ params }: Params) {
                   {buyable
                     ? "Secure checkout with our payment provider. Your Notion duplicate link and setup guide arrive by email instantly."
                     : isFinance
-                      ? "Built in Notion (monochrome graph dashboard) and now in visual QA. Join the waitlist and we will send the launch link first. No checkout is open yet and the launch price is still to confirm."
+                      ? "Built in Notion and now in visual QA. Join the waitlist and we will send the launch link first. No checkout is open yet and the launch price is still to confirm."
                       : isLeadCrm
-                        ? "Built in Notion (monochrome graph dashboard and Reports) and now in visual QA. Join the waitlist and we will send the launch link first. No checkout is open yet and the launch price is still to confirm."
-                        : "Built in Notion as a monochrome graph dashboard and now in visual QA. Join the waitlist and we will send the launch link first. No checkout is open yet and the launch price is still to confirm."}
+                        ? "Built in Notion and now in visual QA. Join the waitlist and we will send the launch link first. No checkout is open yet and the launch price is still to confirm."
+                        : "Built in Notion and now in visual QA. Join the waitlist and we will send the launch link first. No checkout is open yet and the launch price is still to confirm."}
                 </p>
               </Reveal>
             </div>
@@ -144,11 +144,7 @@ export default async function TemplatePage({ params }: Params) {
                 <TemplateCover motif={t.motif} name={t.name} large />
               )}
               <p className="mt-4 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-stone">
-                {isFinance
-                  ? "Distinct preview mockup for this template, not a screenshot · Labelled demo data · Duplicate link at launch"
-                  : isLeadCrm
-                    ? "Monochrome CRM graph dashboard preview mockup, not a screenshot · Labelled demo data · Duplicate link at launch"
-                    : "Distinct preview mockup for this template, not a screenshot · Labelled demo data · Duplicate link at launch"}
+Preview mockup, not a screenshot · Labelled demo data · Duplicate link at launch
               </p>
             </Reveal>
           </div>
