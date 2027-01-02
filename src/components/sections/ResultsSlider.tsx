@@ -58,7 +58,7 @@ export default function ResultsSlider({ items }: { items: Result[] }) {
           >
             <div className="relative aspect-[3/4] w-[min(62%,20rem)] overflow-hidden rounded-[18px] bg-graphite ring-1 ring-white/10 md:col-span-4 md:w-full">
               {r.photo ? (
-                <Image src={r.photo} alt={r.client} fill loading="eager" quality={90} sizes="(min-width: 768px) 34vw, 62vw" className="object-cover" />
+                <Image src={r.photo} alt={r.client} fill loading={i===0?"eager":"lazy"} quality={80} sizes="(min-width: 768px) 34vw, 62vw" className="object-cover" />
               ) : (
                 <div className="absolute inset-0 flex flex-col justify-between bg-[radial-gradient(120%_80%_at_20%_10%,#2a2a2a_0%,#111_55%,#0a0a0a_100%)] p-7">
                   <span className="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-stone">{r.client}</span>

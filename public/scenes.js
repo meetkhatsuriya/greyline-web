@@ -16,10 +16,24 @@
   var els = [];
   var clamp = function (v) { return Math.max(0, Math.min(1, v)); };
 
-  function collect() { els = Array.prototype.slice.call(document.querySelectorAll("[data-scene]")); }
+  function collect() {
+    els = Array.prototype.slice.call(document.querySelectorAll("[data-scene]"));
+    measure();
+  }
+  /* Cache scene geometry so scrolling never forces layout reads.
+     Re-measured on resize and client-side navigation only. */
+  function measure() {
+    var sy = window.scrollY || 0;
+    els.forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      el.__top = r.top + sy;
+      el.__height = r.height;
+      el.__track = undefined;
+    });
+  }
 
   function update() {
-    var vh = window.innerHeight, vw = window.innerWidth;
+    var vh = window.innerHeight, vw = window.innerWidth, sy = window.scrollY || 0;
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
       var min = +(el.getAttribute("data-scene-min") || 0);
@@ -27,20 +41,20 @@
         el.style.setProperty("--p", el.getAttribute("data-scene-fallback") || (el.getAttribute("data-scene") === "pin" ? "0" : "1"));
         continue;
       }
-      var r = el.getBoundingClientRect();
+      var top = el.__top - sy, bottom = top + el.__height;
       // Off screen: nothing to animate (but make sure it rests at its end state).
-      if (r.bottom < -vh * 0.5 || r.top > vh * 1.5) {
-        var rest = r.bottom < 0 ? "1" : "0";
+      if (bottom < -vh * 0.5 || top > vh * 1.5) {
+        var rest = bottom < 0 ? "1" : "0";
         if (el.__p !== rest) { el.__p = rest; el.style.setProperty("--p", rest); }
         continue;
       }
       var p;
       if (el.getAttribute("data-scene") === "pin") {
-        p = -r.top / Math.max(1, r.height - vh);
+        p = -top / Math.max(1, el.__height - vh);
       } else {
         var s = +(el.getAttribute("data-scene-start") || 0.9);
         var e = +(el.getAttribute("data-scene-end") || 0.4);
-        p = (vh * s - r.top) / (vh * (s - e));
+        p = (vh * s - top) / (vh * (s - e));
       }
       var v = clamp(p).toFixed(3);
       if (el.__p !== v) { el.__p = v; el.style.setProperty("--p", v); }
@@ -102,9 +116,7 @@
     window.addEventListener("pointermove", function (e) {
       if (!hero || !document.contains(hero)) { hero = document.querySelector(".hero-deck"); heroRect = null; }
       if (!hero) return;
-      if (!heroRect) heroRect = hero.getBoundingClientRect();
-      var r = heroRect;
-      if (r.bottom < 0 || r.top > window.innerHeight) { tx = 0; ty = 0; }
+      if ((window.scrollY || 0) > window.innerHeight * 2) { tx = 0; ty = 0; }
       else {
         tx = Math.max(-1, Math.min(1, (e.clientX / window.innerWidth) * 2 - 1));
         ty = Math.max(-1, Math.min(1, (e.clientY / window.innerHeight) * 2 - 1));
@@ -124,7 +136,7 @@
     : null;
   function preparePauses() {
     if (!pauseIo) return;
-    document.querySelectorAll(".hero-deck, .results-slider").forEach(function (el) {
+    document.querySelectorAll(".hero-deck, .results-slider, .logo-wall, .marquee-focus-pause, .ticker").forEach(function (el) {
       if (!el.__pauseObserved) { el.__pauseObserved = true; pauseIo.observe(el); }
     });
   }
@@ -141,8 +153,8 @@
   }
 
   window.addEventListener("scroll", request, { passive: true });
-  window.addEventListener("resize", function () { els.forEach(function (el) { el.__track = undefined; }); heroRect = null; request(); });
-  window.addEventListener("scroll", function () { heroRect = null; }, { passive: true });
+  window.addEventListener("resize", function () { measure(); heroRect = null; request(); });
+  window.addEventListener("load", function () { measure(); request(); });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 
@@ -154,8 +166,8 @@
       var added = list[i].addedNodes;
       for (var j = 0; j < added.length; j++) {
         var n = added[j];
-        if (n.nodeType === 1 && (n.matches("[data-scene],[data-countup],.hero-deck,.results-slider") ||
-            (n.querySelector && n.querySelector("[data-scene],[data-countup],.hero-deck,.results-slider")))) {
+        if (n.nodeType === 1 && (n.matches("[data-scene],[data-countup],.hero-deck,.results-slider,.logo-wall,.marquee-focus-pause,.ticker") ||
+            (n.querySelector && n.querySelector("[data-scene],[data-countup],.hero-deck,.results-slider,.logo-wall,.marquee-focus-pause,.ticker")))) {
           moQueued = true;
           requestAnimationFrame(function () {
             moQueued = false;

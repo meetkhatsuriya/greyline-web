@@ -22,7 +22,7 @@ export default function SmoothScroll() {
 
     const start = () => {
       if (mq.matches || lenis) return;
-      lenis = new Lenis({ lerp: 0.09, smoothWheel: true, stopInertiaOnNavigate: true, autoToggle: true });
+      lenis = new Lenis({ lerp: 0.16, smoothWheel: true, stopInertiaOnNavigate: true, autoToggle: true });
       lenisRef.current = lenis;
       const loop = (t: number) => {
         lenis?.raf(t);

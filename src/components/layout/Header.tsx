@@ -46,7 +46,7 @@ export default function Header() {
         transition={{ duration: reduce ? 0 : 0.56, ease: [0.16, 1, 0.3, 1] }}
         className={`fixed inset-x-0 top-0 z-50 text-ink transition-[background-color,border-color] duration-[360ms] ${
           scrolled && !open
-            ? "border-b border-line bg-paper/75 backdrop-blur-md"
+            ? "border-b border-line bg-paper/92"
             : "border-b border-transparent bg-transparent"
         }`}
       >
