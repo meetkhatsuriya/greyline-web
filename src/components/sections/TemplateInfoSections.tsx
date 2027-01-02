@@ -2,7 +2,7 @@ import Link from "next/link";
 import Reveal from "@/components/motion/Reveal";
 import SectionLabel from "@/components/ui/SectionLabel";
 import type { Template } from "@/content/templates";
-import { templateDetails } from "@/content/templateDetails";
+import { templateDetails, type TemplateStat } from "@/content/templateDetails";
 
 function List({ items }: { items: string[] }) {
   return (
@@ -37,11 +37,12 @@ export default function TemplateInfoSections({ template, startIndex }: { templat
   const d = templateDetails[template.slug];
   if (!d) return null;
   const n = (offset: number) => String(startIndex + offset).padStart(2, "0");
-  const stats: [string, string][] = [
+  const stats: [string, TemplateStat][] = [
     ["Databases", d.stats.databases],
     ["Pages", d.stats.pages],
     ["Views", d.stats.views],
-    ["Chart views", d.stats.charts],
+    ["Charts", d.stats.charts],
+    ...(d.stats.systems ? [["Systems", d.stats.systems] as [string, TemplateStat]] : []),
   ];
 
   return (
@@ -57,11 +58,14 @@ export default function TemplateInfoSections({ template, startIndex }: { templat
                 {d.outcome}
               </Reveal>
               <Reveal as="p" className="mono-note mt-8 max-w-2xl">{d.problem}</Reveal>
-              <dl className="mt-12 grid grid-cols-2 gap-px border border-line bg-line lg:grid-cols-4">
-                {stats.map(([label, value]) => (
+              <dl className={`mt-12 grid grid-cols-2 gap-px border border-line bg-line ${stats.length > 4 ? "sm:grid-cols-3 lg:grid-cols-5" : "lg:grid-cols-4"}`}>
+                {stats.map(([label, stat]) => (
                   <div key={label} className="bg-bone/50 p-6">
-                    <dt className="eyebrow text-stone">{label}</dt>
-                    <dd className="font-display mt-3 text-[clamp(1.7rem,1.3rem+1vw,2.4rem)] leading-none [font-variant-numeric:tabular-nums]">{value}</dd>
+                    <dd className="font-display text-[clamp(2rem,1.5rem+1.2vw,2.7rem)] leading-none [font-variant-numeric:tabular-nums]">{stat.value}</dd>
+                    <dt className="eyebrow mt-3 text-stone">{label}</dt>
+                    {stat.detail ? (
+                      <dd className="mt-1.5 text-xs leading-relaxed text-stone">{stat.detail}</dd>
+                    ) : null}
                   </div>
                 ))}
               </dl>
@@ -171,7 +175,7 @@ export default function TemplateInfoSections({ template, startIndex }: { templat
               ))}
             </dl>
             <p className="mt-4 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-stone">
-              Labelled demo QA figures · Not client results
+              Labelled demo QA figures in USD · Converted at 3.6725 AED per USD where the build demo used AED · Not client results
             </p>
           </div>
           <div className="min-w-0 lg:col-span-6">

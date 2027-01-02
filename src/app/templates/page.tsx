@@ -10,8 +10,9 @@ import Reveal from "@/components/motion/Reveal";
 import Button from "@/components/ui/Button";
 import SectionLabel from "@/components/ui/SectionLabel";
 import JsonLd from "@/components/seo/JsonLd";
-import { priceLabel, statusLabel, templateFaqs, templates } from "@/content/templates";
-import { chooseGuide, everyTemplateIncludes, templateDetails, templateRequirements } from "@/content/templateDetails";
+import { statusLabel, templateFaqs, templates } from "@/content/templates";
+import { TemplateCurrencySwitcher, TemplateMoney } from "@/components/ui/Price";
+import { chooseGuide, everyTemplateIncludes, templateDetails, templateRequirements, type TemplateStat } from "@/content/templateDetails";
 import { TemplateTrustStrip } from "@/components/sections/TemplateInfoSections";
 import { pageMeta } from "@/lib/metadata";
 import { site } from "@/lib/site";
@@ -29,6 +30,16 @@ const steps = [
   { n: "03", title: "Get the launch link", body: "When a template goes live, waitlist members get the checkout link first. Launch price, licence, refund and support details will be confirmed before sale." },
   { n: "04", title: "Duplicate and set up", body: "After checkout, your private duplicate link and setup guide arrive by email. Duplicate into Notion and follow the guide." },
 ];
+
+function StatCell({ stat, extraDetail }: { stat: TemplateStat; extraDetail?: string }) {
+  const detail = [stat.detail, extraDetail].filter(Boolean).join(" · ");
+  return (
+    <td className="px-5 py-5">
+      <span className="font-display text-2xl leading-none text-ink [font-variant-numeric:tabular-nums]">{stat.value}</span>
+      {detail ? <span className="mt-1.5 block text-xs leading-relaxed text-stone">{detail}</span> : null}
+    </td>
+  );
+}
 
 export default function TemplatesPage() {
   const bundle = templates.find((t) => t.slug === "greyline-templates-bundle")!;
@@ -70,6 +81,14 @@ export default function TemplatesPage() {
       />
 
       <TemplateTrustStrip />
+      <div className="border-b border-line bg-paper">
+        <div className="container-x flex flex-wrap items-center justify-between gap-3 py-4">
+          <p className="font-mono text-[0.65rem] uppercase tracking-[0.14em] text-stone">
+            Demo figures shown in USD · Prices set in USD
+          </p>
+          <TemplateCurrencySwitcher />
+        </div>
+      </div>
 
       {/* Flagship: Personal Finance Management System */}
       <section className="grain overflow-hidden border-b border-line bg-bone" aria-label="Flagship template: Personal Finance Management System">
@@ -84,8 +103,8 @@ export default function TemplatesPage() {
             <Reveal as="p" className="mono-note mt-8 max-w-[520px]">
               {finance.tagline} Expense donut with live total, monthly cards, income versus
               expenses beside a savings trend line, budget versus actual, and income and expense
-              tables side by side. Analytics adds 13 grey charts. AED reporting with USD, INR and
-              GBP kept original.
+              tables side by side. Analytics adds 13 grey charts. USD reporting, with AED, EUR, GBP and INR
+              kept in their original currency.
             </Reveal>
             <Reveal className="mt-8">
               <TemplatePrice template={finance} />
@@ -95,7 +114,7 @@ export default function TemplatesPage() {
               <Button href={`/templates/${finance.slug}`} variant="outline">See the dashboard</Button>
             </Reveal>
             <p className="mono-note mt-5 max-w-md">
-              Built in Notion (monochrome graph dashboard, 22 dashboard views and 5 charts) and now in visual QA. Preview is a drawn mockup with labelled demo data, not a screenshot. Checkout stays closed and the launch price is still to confirm.
+              Built in Notion (monochrome graph dashboard, 22 dashboard views and 18 chart views) and now in visual QA. Preview is a drawn mockup with labelled demo data, not a screenshot. Checkout stays closed and the launch price is still to confirm.
             </p>
           </div>
           <Reveal delay={0.08} className="min-w-0 lg:col-span-7">
@@ -204,9 +223,9 @@ export default function TemplatesPage() {
           <Reveal className="mt-12 overflow-x-auto border border-line bg-paper">
             <table className="w-full min-w-[1080px] table-fixed text-left text-sm">
               <colgroup>
-                <col className="w-[17%]" /><col className="w-[19%]" /><col className="w-[8%]" />
-                <col className="w-[7%]" /><col className="w-[8%]" /><col className="w-[21%]" />
-                <col className="w-[10%]" /><col className="w-[11%]" />
+                <col className="w-[16%]" /><col className="w-[18%]" /><col className="w-[10%]" />
+                <col className="w-[9%]" /><col className="w-[10%]" /><col className="w-[19%]" />
+                <col className="w-[8%]" /><col className="w-[10%]" />
               </colgroup>
               <caption className="sr-only">Comparison of all ten Greyline Notion templates</caption>
               <thead>
@@ -233,12 +252,12 @@ export default function TemplatesPage() {
                         </span>
                       </th>
                       <td className="px-5 py-5 leading-relaxed text-ash">{d.bestFor}</td>
-                      <td className="px-5 py-5 font-mono text-ink">{d.stats.databases}</td>
-                      <td className="px-5 py-5 font-mono text-ink">{d.stats.views}</td>
-                      <td className="px-5 py-5 font-mono text-ink">{d.stats.charts}</td>
+                      <StatCell stat={d.stats.databases} extraDetail={d.stats.systems ? `${d.stats.systems.value} systems included` : undefined} />
+                      <StatCell stat={d.stats.views} />
+                      <StatCell stat={d.stats.charts} />
                       <td className="px-5 py-5 leading-relaxed text-ash">{d.outcome}</td>
                       <td className="whitespace-nowrap px-5 py-5 text-ash">
-                        <span className="font-mono text-ink">{priceLabel(item)}</span>
+                        <TemplateMoney usd={item.price} className="font-mono text-ink" />
                         <span className="mt-1 block text-xs text-stone">{item.price === 0 ? "Free at launch" : "Price to confirm"}</span>
                       </td>
                       <td className="px-5 py-5 leading-relaxed text-ash">{statusLabel(item)}</td>

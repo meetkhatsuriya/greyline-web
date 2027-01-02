@@ -12,6 +12,7 @@ import TemplateCard, { TemplateBuyButton, TemplatePrice } from "@/components/sec
 import Faq from "@/components/sections/Faq";
 import Reveal from "@/components/motion/Reveal";
 import Button from "@/components/ui/Button";
+import { TemplateCurrencySwitcher } from "@/components/ui/Price";
 import SectionLabel from "@/components/ui/SectionLabel";
 import JsonLd from "@/components/seo/JsonLd";
 import { checkoutFor, isBuyable, statusLabel, templateFaqs, templates } from "@/content/templates";
@@ -121,6 +122,7 @@ export default async function TemplatePage({ params }: Params) {
               </Reveal>
               <Reveal delay={0.16} className="mt-10 border-t border-line pt-8 lg:hidden">
                 <TemplatePrice template={t} />
+                <TemplateCurrencySwitcher className="mt-4" />
                 <div className="mt-6 flex flex-wrap gap-3">
                   <TemplateBuyButton template={t} />
                   <Button href={customHref} variant="outline">Set it up for me</Button>
@@ -138,6 +140,7 @@ export default async function TemplatePage({ params }: Params) {
             </div>
             <Reveal delay={0.16} className="hidden min-w-0 rounded-[1.2rem] border border-white/10 bg-[linear-gradient(160deg,rgba(255,255,255,0.07),rgba(255,255,255,0.02))] p-7 shadow-[0_30px_70px_-40px_rgba(0,0,0,0.9)] lg:col-span-5 lg:block">
               <TemplatePrice template={t} />
+              <TemplateCurrencySwitcher className="mt-4" />
               <div className="mt-6 flex flex-wrap gap-3">
                 <TemplateBuyButton template={t} />
                 <Button href={customHref} variant="outline">Set it up for me</Button>
@@ -167,7 +170,7 @@ export default async function TemplatePage({ params }: Params) {
                 <TemplateCover motif={t.motif} name={t.name} large />
               )}
               <p className="mt-4 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-stone">
-Preview mockup, not a screenshot · Labelled demo data · Duplicate link at launch
+Preview mockup, not a screenshot · Labelled demo data in USD · Duplicate link at launch
               </p>
             </Reveal>
           </div>

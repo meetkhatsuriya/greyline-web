@@ -9,7 +9,7 @@ import SectionLabel from "@/components/ui/SectionLabel";
  */
 
 const modules = [
-  ["Graph Dashboard", "Expense donut with live total, net total callout, monthly cards gallery and quick actions across 22 dashboard views with 5 charts."],
+  ["Graph Dashboard", "Expense donut with live total, net total callout, monthly cards gallery and quick actions across 22 dashboard views with 18 chart views."],
   ["Transactions", "One central ledger for income, expenses, transfers, refunds, debt repayments and investment contributions."],
   ["Accounts", "Cash, bank, savings, credit cards, wallets and investment accounts, each with its own currency and balance."],
   ["Categories", "Structured income and expense categories you can rename or extend, with monthly totals per category."],
@@ -19,7 +19,7 @@ const modules = [
   ["Recurring Payments", "Subscriptions and repeat bills with next payment dates and monthly and annual totals."],
   ["Monthly Review & Analytics", "Monthly dashboard cards plus an Analytics page with 13 grey charts for income, spending, savings and budget performance."],
   ["Investments", "Optional module for assets, quantity, purchase price, manual valuation and profit or loss."],
-  ["Currency Settings", "AED reporting by default, with USD, INR and GBP supported and room to add your own currencies."],
+  ["Currency Settings", "USD reporting by default, with AED, EUR, GBP and INR supported and room to add your own currencies."],
   ["Help & Onboarding", "Start-here guide, first-transaction walkthrough, chart explanations and a separated demo workspace."],
 ];
 
@@ -68,18 +68,18 @@ export default function PersonalFinanceSections() {
           <div className="min-w-0 lg:col-span-6">
             <SectionLabel index="02">Multi-currency</SectionLabel>
             <Reveal as="h2" className="font-display mt-8 text-[clamp(2.2rem,1.5rem+2.6vw,3.8rem)] leading-[1.1]">
-              Spend in dollars.
+              Spend in any currency.
               <br />
-              <span className="italic text-ash">Report in dirhams.</span>
+              <span className="italic text-ash">Report in dollars.</span>
             </Reveal>
             <Reveal as="p" className="mono-note mt-8 max-w-xl">
               Every transaction keeps its original amount, original currency and the exchange rate used
-              that day. Dashboards and reports total in your reporting currency, AED by default, and
+              that day. Dashboards and reports total in your reporting currency, USD by default, and
               history never silently changes when rates move.
             </Reveal>
             <Reveal className="mt-10 max-w-full overflow-x-auto border border-line">
               <table className="w-full min-w-[520px] text-left text-sm">
-                <caption className="sr-only">Example multi-currency transactions converted to AED reporting</caption>
+                <caption className="sr-only">Example multi-currency transactions converted to USD reporting</caption>
                 <thead>
                   <tr className="border-b border-line bg-bone font-mono text-[0.65rem] uppercase tracking-[0.12em] text-stone">
                     <th scope="col" className="px-5 py-4 font-medium">You paid</th>
@@ -89,19 +89,19 @@ export default function PersonalFinanceSections() {
                 </thead>
                 <tbody className="text-ash">
                   <tr className="border-b border-line">
-                    <td className="px-5 py-4">USD 100 · Software</td>
-                    <td className="px-5 py-4 font-mono">3.67</td>
-                    <td className="px-5 py-4 font-mono text-ink">AED 367.00</td>
+                    <td className="px-5 py-4">AED 367.25 · Software</td>
+                    <td className="px-5 py-4 font-mono">1 AED = $0.2723</td>
+                    <td className="px-5 py-4 font-mono text-ink">$100.00</td>
                   </tr>
                   <tr className="border-b border-line">
                     <td className="px-5 py-4">INR 10,000 · Family support</td>
-                    <td className="px-5 py-4 font-mono">0.044</td>
-                    <td className="px-5 py-4 font-mono text-ink">AED 440.00</td>
+                    <td className="px-5 py-4 font-mono">1 INR = $0.0120</td>
+                    <td className="px-5 py-4 font-mono text-ink">$120.00</td>
                   </tr>
                   <tr>
                     <td className="px-5 py-4">GBP 50 · Course</td>
-                    <td className="px-5 py-4 font-mono">4.65</td>
-                    <td className="px-5 py-4 font-mono text-ink">AED 232.50</td>
+                    <td className="px-5 py-4 font-mono">1 GBP = $1.36</td>
+                    <td className="px-5 py-4 font-mono text-ink">$68.00</td>
                   </tr>
                 </tbody>
               </table>

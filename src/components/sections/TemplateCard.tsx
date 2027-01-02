@@ -1,6 +1,7 @@
 import Link from "next/link";
 import TemplateCover from "@/components/sections/TemplateCover";
-import { checkoutFor, isBuyable, priceLabel, statusLabel, waitlistHref, type Template } from "@/content/templates";
+import { checkoutFor, isBuyable, statusLabel, waitlistHref, type Template } from "@/content/templates";
+import { TemplateApproxNote, TemplateMoney } from "@/components/ui/Price";
 
 /** Buy button: real checkout only when live + link exists, else waitlist. */
 export function TemplateBuyButton({ template, className = "" }: { template: Template; className?: string }) {
@@ -17,7 +18,7 @@ export function TemplateBuyButton({ template, className = "" }: { template: Temp
         data-track-label={`template_buy_${template.slug}`}
         className={`${base} bg-ink text-paper [--sweep:var(--color-carbon)] ${className}`}
       >
-        {template.price === 0 ? "Get it free" : `Buy now · ${priceLabel(template)}`}
+        {template.price === 0 ? "Get it free" : <>Buy now · <TemplateMoney usd={template.price} /></>}
         <span aria-hidden>&#8599;</span>
       </a>
     );
@@ -38,14 +39,17 @@ export function TemplateBuyButton({ template, className = "" }: { template: Temp
 export function TemplatePrice({ template }: { template: Template }) {
   return (
     <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-      <span className="font-display text-3xl leading-none [font-variant-numeric:lining-nums]">{priceLabel(template)}</span>
+      <TemplateMoney usd={template.price} className="font-display text-3xl leading-none [font-variant-numeric:lining-nums]" />
       {template.compareAt && template.price > 0 && (
-        <span className="font-mono text-sm text-stone line-through">${template.compareAt}</span>
+        <TemplateMoney usd={template.compareAt} className="font-mono text-sm text-stone line-through" />
       )}
       {!isBuyable(template) && (
         <span className="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-stone">
           {template.price === 0 ? "Free at launch" : "Launch price · to confirm"}
         </span>
+      )}
+      {template.price > 0 && (
+        <TemplateApproxNote className="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-stone" />
       )}
     </p>
   );

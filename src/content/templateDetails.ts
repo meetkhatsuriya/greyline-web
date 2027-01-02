@@ -5,6 +5,8 @@
  * demo data used to test formulas. They are not client results.
  */
 
+export type TemplateStat = { value: string; detail?: string };
+
 export type TemplateDetail = {
   need: string;
   outcome: string;
@@ -12,7 +14,13 @@ export type TemplateDetail = {
   notFor: string[];
   problem: string;
   workflow: { daily: string; weekly: string; monthly: string };
-  stats: { databases: string; pages: string; views: string; charts: string };
+  stats: {
+    databases: TemplateStat;
+    pages: TemplateStat;
+    views: TemplateStat;
+    charts: TemplateStat;
+    systems?: TemplateStat;
+  };
   databases: [string, string][];
   formulas: string[];
   dashboard: string[];
@@ -34,7 +42,7 @@ export const templateDetails: Record<string, TemplateDetail> = {
   "personal-finance-management-system": {
     need: "Money",
     outcome: "See income, spending, budgets, goals, debts and net position from one connected ledger, instead of checking five apps and a spreadsheet.",
-    bestFor: "Individuals, freelancers and entrepreneurs who record money in AED and sometimes spend in USD, INR or GBP.",
+    bestFor: "Individuals, freelancers and entrepreneurs who report in USD and sometimes spend in AED, EUR, GBP or INR.",
     notFor: ["Anyone who needs automatic bank feeds or live investment prices", "Businesses that need formal accounting, tax filing or payroll", "Anyone who will not record transactions, because Notion cannot fetch them for you"],
     problem: "Money is spread across accounts, cards and currencies. Transfers look like income, refunds look like earnings, and month end becomes guesswork. This system keeps one ledger and separates income, expenses, transfers, refunds, debt repayments and investment contributions so the dashboard totals stay honest.",
     workflow: {
@@ -42,7 +50,12 @@ export const templateDetails: Record<string, TemplateDetail> = {
       weekly: "Check budget versus actual, upcoming recurring payments and any category moving faster than planned.",
       monthly: "Open Monthly Review and Analytics: income versus expenses, savings trend, category donut, goals, debts and the month card summary.",
     },
-    stats: { databases: "10", pages: "15", views: "22 dashboard", charts: "5 + 13 analytics" },
+    stats: {
+      databases: { value: "10" },
+      pages: { value: "15" },
+      views: { value: "22", detail: "Dashboard views" },
+      charts: { value: "18", detail: "5 dashboard · 13 analytics" },
+    },
     databases: [
       ["Transactions", "One ledger for income, expenses, transfers, refunds, debt repayments and investment contributions"],
       ["Accounts", "Cash, bank, savings, cards and wallets with balances by account"],
@@ -58,15 +71,15 @@ export const templateDetails: Record<string, TemplateDetail> = {
     formulas: ["Reporting amount from original amount and stored exchange rate", "Net expenses after refunds, with transfers excluded", "Net savings and savings rate by month", "Budget remaining and percentage used", "Goal progress, debt remaining and recurring monthly and annual cost"],
     dashboard: ["Expense donut with live total and net expenses callout", "Monthly dashboard cards", "Income versus expenses beside savings trend", "Budget actual chart and budget versus actual table", "Income and expense tables side by side", "Goals, recurring payments, accounts, debts and investments", "Analytics page with 13 grey charts"],
     demo: "Demo data is labelled DEMO and shows a complete month so you can see every chart working before you add real records. Clear the demo rows database by database after setup, following the Demo Guide.",
-    demoFigures: [["Demo income", "AED 19,407"], ["Demo net expenses", "AED 6,432.24"], ["Demo net savings", "AED 12,974.76"], ["Demo savings rate", "66.9%"], ["Currency example", "USD 100 = AED 367.25"]],
-    setupCustomise: "Rename categories, add your accounts and opening balances, set budgets and goals, and confirm your reporting currency. AED is the default reporting currency.",
+    demoFigures: [["Demo income", "$5,284"], ["Demo net expenses", "$1,751"], ["Demo net savings", "$3,533"], ["Demo savings rate", "66.9%"], ["Currency example", "AED 367.25 = $100"]],
+    setupCustomise: "Rename categories, add your accounts and opening balances, set budgets and goals, and confirm your reporting currency. USD is the default reporting currency, with AED, EUR, GBP and INR supported.",
     track: ["Income, expenses and refunds by category", "Account balances and money moved between accounts", "Budget use before the month ends", "Savings goals, debt balance and recurring commitments"],
     decisions: ["Which category to cut or protect next month", "How much can move to savings without squeezing bills", "Which subscription or recurring payment to cancel", "Whether a goal date is realistic at the current savings rate"],
     limits: ["No bank sync and no automatic transaction import", "No live exchange rates inside Notion formulas. Rates are stored per transaction", "Investment values are manual valuations, not live market prices", "Recurring payments are tracked, not paid automatically"],
     faqs: [
       commonFaq("Personal Finance Management System"),
       { q: "Why one transaction ledger?", a: "Because transfers, refunds, debt repayments and investments break when income and expenses live in separate lists. One ledger with a clear type on every row keeps totals from double counting." },
-      { q: "Can I use a reporting currency other than AED?", a: "AED is the built default. Changing the reporting currency is a setup decision to make before entering real data, because historical reporting amounts are calculated from stored rates." },
+      { q: "Can I use a reporting currency other than USD?", a: "USD is the built default, and AED, EUR, GBP and INR are supported. Changing the reporting currency is a setup decision to make before entering real data, because historical reporting amounts are calculated from stored rates." },
       { q: "How do I start with a clean system?", a: "Practise with the labelled demo data first, then follow the Demo Guide to clear demo rows, add your accounts and opening balances, and record your first real month." },
       { q: "Does it replace accounting software?", a: "No. It is a personal money management system in Notion. It does not file tax, run payroll or produce audited accounts." },
     ],
@@ -82,7 +95,7 @@ export const templateDetails: Record<string, TemplateDetail> = {
       weekly: "Review pipeline by stage and source, check ageing leads, and clear activities with no owner or date.",
       monthly: "Use Reports for won revenue, calls, new leads and source performance, then decide where to spend time and budget.",
     },
-    stats: { databases: "8", pages: "11", views: "40", charts: "13" },
+    stats: { databases: { value: "8" }, pages: { value: "11" }, views: { value: "40" }, charts: { value: "13" } },
     databases: [
       ["Leads and Contacts", "Stage, source, owner, value, score, next action and follow-up date"],
       ["Companies", "Linked organisations with related leads and deals"],
@@ -96,7 +109,7 @@ export const templateDetails: Record<string, TemplateDetail> = {
     formulas: ["Open, weighted and won pipeline value", "Lead score and hot lead flag", "Days since contact, days overdue and follow-up status", "Deal age and weighted deal value", "Average response time from logged activities"],
     dashboard: ["Navigation hub with grouped Quick Add: Capture, Follow up, Sell", "6 KPI cards", "Monthly pipeline value beside monthly leads", "Leads by source donut and leads by stage chart", "Follow-ups due, hot leads, pipeline board and calls calendar", "Reports with won revenue and calls charts"],
     demo: "Sixteen labelled demo leads run from New to Won and Lost, so every stage, chart and queue can be checked before real leads are added. Clear DEMO rows after setup.",
-    demoFigures: [["Demo leads", "16"], ["Open pipeline", "AED 267,000"], ["Weighted pipeline", "AED 128,050"], ["Won value", "AED 77,000"], ["Average response", "3.69 hours"]],
+    demoFigures: [["Demo leads", "16"], ["Open pipeline", "$72,703"], ["Weighted pipeline", "$34,867"], ["Won value", "$20,967"], ["Average response", "3.69 hours"]],
     setupCustomise: "Rename stages and sources for your sales process, add owners, set your follow-up rhythm, and edit the starter scripts in your own words.",
     track: ["Every lead stage, owner and next action", "Overdue, due today and hot follow-ups", "Pipeline value by stage and source", "Calls booked, activities completed and response time"],
     decisions: ["Which leads need attention today", "Which source deserves more effort or spend", "Whether the pipeline can support next month target", "Where leads stall between stages"],
@@ -120,7 +133,7 @@ export const templateDetails: Record<string, TemplateDetail> = {
       weekly: "Review workload and utilisation, project risks, meetings and outstanding invoice ageing.",
       monthly: "Compare billed with collected revenue, retainer value, monthly invoice cards and client gallery before planning capacity.",
     },
-    stats: { databases: "9", pages: "13", views: "39", charts: "18" },
+    stats: { databases: { value: "9" }, pages: { value: "13" }, views: { value: "39" }, charts: { value: "18" } },
     databases: [
       ["Clients", "Client status, retainer value and linked projects and invoices"],
       ["Projects", "Status, progress, owner and delivery dates"],
@@ -135,7 +148,7 @@ export const templateDetails: Record<string, TemplateDetail> = {
     formulas: ["Billed, collected and outstanding revenue", "Active retainer total", "Invoice ageing buckets", "Project progress from linked tasks", "Team utilisation from allocated hours and capacity"],
     dashboard: ["6 KPI cards", "Monthly collected beside monthly billed revenue", "Project status donut", "Workload and invoice ageing charts", "Monthly invoice cards", "Project board, task calendar and client gallery"],
     demo: "Labelled demo clients, projects, tasks and invoices across November to January show the full operating picture. Starter SOPs and services are labelled DEMO so you rename what you keep.",
-    demoFigures: [["Active clients", "5"], ["Active projects", "6"], ["Billed revenue", "AED 184,500"], ["Collected revenue", "AED 96,000"], ["Outstanding", "AED 88,500"]],
+    demoFigures: [["Active clients", "5"], ["Active projects", "6"], ["Billed revenue", "$50,238"], ["Collected revenue", "$26,140"], ["Outstanding", "$24,098"]],
     setupCustomise: "Add your clients, services and team, set capacity hours, rename project stages if needed, and replace demo SOPs with your own procedures.",
     track: ["Client and project status", "Open and overdue tasks by owner", "Team workload before overload happens", "Invoices billed, collected, outstanding and ageing"],
     decisions: ["Who can take the next project", "Which invoice to chase first", "Whether retainers cover delivery cost and capacity", "Which project needs intervention this week"],
@@ -159,7 +172,7 @@ export const templateDetails: Record<string, TemplateDetail> = {
       weekly: "Review clients by stage, average progress, intake status and access requests waiting.",
       monthly: "Compare onboardings started and completed, then improve the checklist step that causes the most delay.",
     },
-    stats: { databases: "9", pages: "13", views: "36", charts: "17" },
+    stats: { databases: { value: "9" }, pages: { value: "13" }, views: { value: "36" }, charts: { value: "17" } },
     databases: [
       ["Clients", "Stage, start date, progress, readiness and days in stage"],
       ["Onboarding Checklists", "Eight step checklist per client with owner and due dates"],
@@ -198,7 +211,7 @@ export const templateDetails: Record<string, TemplateDetail> = {
       weekly: "Review phase progress, page completion, milestone dates and launch blockers with the project team.",
       monthly: "Check invoiced, paid and outstanding amounts beside tasks due, then reset launch dates honestly if readiness is behind.",
     },
-    stats: { databases: "10", pages: "13", views: "55", charts: "13" },
+    stats: { databases: { value: "10" }, pages: { value: "13" }, views: { value: "55" }, charts: { value: "13" } },
     databases: [
       ["Projects", "Phase, overall progress, launch readiness and days to launch"],
       ["Pages and Sitemap", "Every page with status from planned to live"],
@@ -214,7 +227,7 @@ export const templateDetails: Record<string, TemplateDetail> = {
     formulas: ["Page completion from approved and live pages", "Task, content, approval and launch readiness progress", "Overall project progress", "Days to launch and approval ageing", "Invoiced, paid, outstanding and budget remaining"],
     dashboard: ["6 KPI cards", "Tasks by due month beside invoiced by due month", "Pages by status donut", "Milestone period cards", "Overdue tasks beside missing content", "Phase board and task calendar"],
     demo: "Three labelled demo projects show active, early and launched states, with pages, tasks, content, approvals and invoices linked so readiness formulas can be checked.",
-    demoFigures: [["Active projects", "2"], ["Overdue tasks", "3"], ["Missing content", "4"], ["Approvals waiting", "2"], ["Outstanding invoices", "AED 12,000"]],
+    demoFigures: [["Active projects", "2"], ["Overdue tasks", "3"], ["Missing content", "4"], ["Approvals waiting", "2"], ["Outstanding invoices", "$3,268"]],
     setupCustomise: "Add your sitemap, content owners, approval steps and launch checklist items. Rename phases to match how your team actually builds.",
     track: ["Page status and completion", "Missing content and assets", "Approvals waiting and how long they have waited", "Launch blockers, milestones and project money"],
     decisions: ["Whether the launch date is still realistic", "Which content or approval to chase first", "Which page is blocking design or development", "When to invoice the next milestone"],
@@ -238,7 +251,7 @@ export const templateDetails: Record<string, TemplateDetail> = {
       weekly: "Plan the publishing week by channel and pillar, clear overdue drafts, and turn ready ideas into production.",
       monthly: "Review reach, engagements and engagement rate by channel, then plan more of what worked.",
     },
-    stats: { databases: "9", pages: "11", views: "45", charts: "11" },
+    stats: { databases: { value: "9" }, pages: { value: "11" }, views: { value: "45" }, charts: { value: "11" } },
     databases: [
       ["Content Items", "Status, channel, pillar, publish date and owner"],
       ["Channels", "Channel targets and publishing balance"],
@@ -277,7 +290,7 @@ export const templateDetails: Record<string, TemplateDetail> = {
       weekly: "Review workstream completion, campaign readiness, supplier items and budget used.",
       monthly: "Check launch period cards, budgeted versus actual spend and readiness before committing to a launch date.",
     },
-    stats: { databases: "11", pages: "13", views: "46", charts: "16" },
+    stats: { databases: { value: "11" }, pages: { value: "13" }, views: { value: "46" }, charts: { value: "16" } },
     databases: [
       ["Launch Projects", "Launch date, readiness and overall progress"],
       ["Launch Periods", "Period cards for launch phases"],
@@ -294,7 +307,7 @@ export const templateDetails: Record<string, TemplateDetail> = {
     formulas: ["Launch readiness across tasks, checklist, products, setup and tests", "Product, task, checklist, setup and test completion", "Budget remaining and percentage used", "Stock value from product records", "Cost per lead and cost per order from entered campaign inputs"],
     dashboard: ["6 KPI cards", "Monthly budgeted beside monthly actual", "Products by collection donut beside workstream completion", "Launch period cards", "Overdue tasks beside products needing work", "Task board, calendar, product gallery and campaign calendar"],
     demo: "A labelled demo store launch shows products, setup, campaigns, order tests and finances linked into one readiness score.",
-    demoFigures: [["Demo readiness", "39%"], ["Product completion", "40%"], ["Order test pass", "63%"], ["Budget remaining", "AED 10,750"], ["Stock value", "AED 129,860"]],
+    demoFigures: [["Demo readiness", "39%"], ["Product completion", "40%"], ["Order test pass", "63%"], ["Budget remaining", "$2,927"], ["Stock value", "$35,360"]],
     setupCustomise: "Add your collections, suppliers, store setup pages, policies, test journeys and launch budget. Set the real launch date only after readiness is visible.",
     track: ["Product readiness by collection", "Store setup and policy completion", "Order test pass and fail status", "Launch budget, campaign inputs and blockers"],
     decisions: ["Whether the launch date is safe", "Which product or setup item blocks launch", "Where budget is drifting", "Which test journey must pass before ads spend"],
@@ -318,7 +331,7 @@ export const templateDetails: Record<string, TemplateDetail> = {
       weekly: "Review readiness by workflow, test pass rate and which workflow should move to implementation next.",
       monthly: "Enter runs, minutes saved, hourly rate and tool cost, then review hours saved and net value from your own inputs.",
     },
-    stats: { databases: "10", pages: "13", views: "38", charts: "15" },
+    stats: { databases: { value: "10" }, pages: { value: "13" }, views: { value: "38" }, charts: { value: "15" } },
     databases: [
       ["Workflows", "Use case, category, status, readiness and human hand-off"],
       ["Use Cases", "Problems each workflow is meant to solve"],
@@ -334,7 +347,7 @@ export const templateDetails: Record<string, TemplateDetail> = {
     formulas: ["Workflow readiness from tasks and tests", "Blockers from overdue tasks and failed tests", "Hours saved from runs and minutes entered", "Net value from value saved minus tool cost", "Average readiness across workflows"],
     dashboard: ["6 KPI cards", "Monthly hours saved beside monthly net value", "Workflows by category donut beside hours by category", "Period result cards", "Overdue tasks beside failed tests", "Workflow gallery, implementation board and calendar"],
     demo: "Eight labelled example workflows cover enquiry assistant, lead qualification, missed lead recovery, booking hand-off, review request, admin summary, invoice reminder and content repurposing. None is claimed live.",
-    demoFigures: [["Example workflows", "8"], ["Ready to implement", "2"], ["Tests passed", "10 of 16"], ["Average readiness", "41.75%"], ["Example net value", "AED 8,160"]],
+    demoFigures: [["Example workflows", "8"], ["Ready to implement", "2"], ["Tests passed", "10 of 16"], ["Average readiness", "41.75%"], ["Example net value", "$2,222"]],
     setupCustomise: "Keep the workflows that fit your business, edit prompts and SOP steps, set human hand-off rules, and connect your own tools outside Notion.",
     track: ["Workflow status and readiness", "Test pass, fail and not tested", "Implementation blockers", "Hours saved and net value from your entered inputs"],
     decisions: ["Which workflow to implement first", "Which workflow is not safe to automate yet", "Where human hand-off must stay", "Whether tool cost is justified by measured time saved"],
@@ -343,7 +356,7 @@ export const templateDetails: Record<string, TemplateDetail> = {
       commonFaq("AI Automation Workflow Library"),
       { q: "Are the example workflows already live?", a: "No. They are labelled example blueprints. Two are marked ready to implement in demo data, and none is claimed as a live integration." },
       { q: "Which tools does it work with?", a: "The library documents workflows and tools. You connect your own stack, such as Make, n8n, Zapier, your CRM and messaging tools, outside Notion." },
-      { q: "How is net value calculated?", a: "From runs, minutes saved, hourly rate and tool cost that you enter. Demo net value of AED 8,160 is an example input result, not proof of savings." },
+      { q: "How is net value calculated?", a: "From runs, minutes saved, hourly rate and tool cost that you enter. Demo net value of $2,222 is an example input result, not proof of savings." },
       { q: "When must a human take over?", a: "Complaints, payments, refunds, sensitive data, low confidence answers and any request for a human should hand off. The template states this in the workflow records." },
     ],
   },
@@ -358,11 +371,11 @@ export const templateDetails: Record<string, TemplateDetail> = {
       weekly: "Review open leads, task board, content status and goal progress.",
       monthly: "Check month cards for income, expenses, net money, budget remaining and new leads.",
     },
-    stats: { databases: "8", pages: "12", views: "41", charts: "16" },
+    stats: { databases: { value: "8" }, pages: { value: "12" }, views: { value: "41" }, charts: { value: "16" } },
     databases: [
       ["Starter Tasks", "Open, overdue, due today and completed tasks"],
       ["Mini Leads", "Lead stage, source, value and follow-up date"],
-      ["Money Snapshot", "Manual income and expense entries in AED"],
+      ["Money Snapshot", "Manual income and expense entries in USD"],
       ["Monthly Periods", "Month cards for money, budget and leads"],
       ["Content Planner", "Ideas, drafts, ready and published content"],
       ["Goals", "Goal progress and active goals"],
@@ -372,11 +385,11 @@ export const templateDetails: Record<string, TemplateDetail> = {
     formulas: ["Open pipeline and won value from mini leads", "Net money from income minus expenses", "Budget remaining by month", "Goal progress percentage", "Overdue tasks and follow-ups"],
     dashboard: ["6 KPI cards", "Monthly income and expenses beside monthly new leads", "Expenses by category donut", "Leads by stage, tasks by status and content by channel charts", "Month cards and due tables side by side", "Task board, calendar and goals gallery"],
     demo: "Labelled demo tasks, leads, money, content and goals across November to January show the starter hub working before you add real records.",
-    demoFigures: [["Open tasks", "7"], ["Open pipeline", "AED 26,800"], ["Won value", "AED 13,500"], ["Net money snapshot", "AED 14,080"], ["Active goals", "4"]],
+    demoFigures: [["Open tasks", "7"], ["Open pipeline", "$7,297"], ["Won value", "$3,676"], ["Net money snapshot", "$3,834"], ["Active goals", "4"]],
     setupCustomise: "Rename lead stages, money categories and content channels. Keep it light, then upgrade to Lead CRM, Personal Finance or Content Calendar when the mini version feels small.",
     track: ["Tasks due and overdue", "Mini lead pipeline and follow-ups", "Money in, money out and net snapshot", "Content status and goal progress"],
     decisions: ["What needs attention today", "Whether follow-ups are slipping", "Whether the month is cash positive", "Which full Greyline system to upgrade to next"],
-    limits: ["Money is manual entry in AED", "No bank sync, live exchange rates, WhatsApp sync, email sync or automatic follow-up", "It is a starter system, not a replacement for the full templates"],
+    limits: ["Money is manual entry in USD", "No bank sync, live exchange rates, WhatsApp sync, email sync or automatic follow-up", "It is a starter system, not a replacement for the full templates"],
     faqs: [
       { q: "Is the Starter Kit really free?", a: "It is planned as the free starter template. Checkout and duplicate delivery are not open yet, so ask for the free link and it will be sent when launch delivery is ready." },
       { q: "What is included?", a: "Eight databases, 12 pages, 41 views and 16 chart views covering tasks, mini leads, money snapshot, monthly periods, content, goals, notes and settings." },
@@ -396,7 +409,13 @@ export const templateDetails: Record<string, TemplateDetail> = {
       weekly: "Review setup progress by system, setup tasks by status and which system should go live next.",
       monthly: "Check version log, recently updated systems and whether each live system is being reviewed on its own rhythm.",
     },
-    stats: { databases: "5 hub + 9 systems", pages: "11 hub", views: "34 hub", charts: "11 hub" },
+    stats: {
+      databases: { value: "5", detail: "Hub databases" },
+      pages: { value: "11", detail: "Hub pages" },
+      views: { value: "34", detail: "Hub views" },
+      charts: { value: "11", detail: "Hub charts" },
+      systems: { value: "9", detail: "Included systems" },
+    },
     databases: [
       ["Bundle Index", "Nine systems with category, setup order, status, progress and hub link"],
       ["Setup Tasks", "Setup checklist linked to system and week"],

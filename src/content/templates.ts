@@ -95,7 +95,7 @@ export const templates: Template[] = [
     name: "Personal Finance Management System",
     tagline: "Your whole financial life in one Notion graph dashboard: expense donut, monthly cards, budgets, goals, debts and multi-currency reports.",
     description:
-      "A premium personal finance system built entirely in Notion and now in visual QA: a graph dashboard with an expense donut and live total, monthly dashboard cards, income versus expenses and savings trend charts side by side, budget versus actual views, and income and expense tables next to each other. One connected transaction ledger feeds accounts, budgets, savings goals, debts, recurring payments, investments and an Analytics page with 13 grey charts. AED reporting by default, with USD, INR and GBP kept in their original currency and converted at the rate stored on each transaction.",
+      "A premium personal finance system built entirely in Notion and now in visual QA: a graph dashboard with an expense donut and live total, monthly dashboard cards, income versus expenses and savings trend charts side by side, budget versus actual views, and income and expense tables next to each other. One connected transaction ledger feeds accounts, budgets, savings goals, debts, recurring payments, investments and an Analytics page with 13 grey charts. USD reporting by default, with AED, EUR, GBP and INR kept in their original currency and converted at the rate stored on each transaction.",
     category: "Finance",
     price: 79,
     compareAt: 129,
@@ -109,10 +109,10 @@ export const templates: Template[] = [
       "Students, young professionals and working individuals who want one clear money dashboard",
       "Freelancers and entrepreneurs with income and spending across accounts and currencies",
       "Beginners who have never used a finance tracker and want guided setup",
-      "Anyone managing AED with USD, INR or GBP spending on the side",
+      "Anyone reporting in USD with AED, EUR, GBP or INR spending on the side",
     ],
     inside: [
-      "Graph dashboard: expense donut with live total, net total callout and 22 dashboard views with 5 charts",
+      "Graph dashboard: expense donut with live total, net total callout and 22 dashboard views with 18 chart views",
       "Monthly dashboard cards gallery, so each month opens as its own summary card",
       "Income versus expenses stacked columns beside a savings trend line chart",
       "Budget actual bar chart with a budget versus actual table under it",
@@ -168,7 +168,7 @@ export const templates: Template[] = [
     name: "Agency Operations Dashboard",
     tagline: "Clients, projects, capacity and cash on one graph dashboard.",
     description:
-      "Built in Notion and now in visual QA: a five column navigation hub, grouped Quick Add, 6 KPI cards, monthly collected and billed revenue charts side by side, project status donut, workload and invoice ageing charts, monthly invoice cards, project board, task calendar and client gallery. Nine connected databases cover clients, projects, tasks, team capacity, invoices, services, meetings, SOPs and reports. Demo QA shows AED 184,500 billed, AED 96,000 collected and AED 88,500 outstanding in labelled demo data.",
+      "Built in Notion and now in visual QA: a five column navigation hub, grouped Quick Add, 6 KPI cards, monthly collected and billed revenue charts side by side, project status donut, workload and invoice ageing charts, monthly invoice cards, project board, task calendar and client gallery. Nine connected databases cover clients, projects, tasks, team capacity, invoices, services, meetings, SOPs and reports. Demo QA shows $50,238 billed, $26,140 collected and $24,098 outstanding in labelled demo data.",
     category: "Agency",
     price: 79,
     compareAt: 119,
@@ -342,11 +342,11 @@ export function waitlistHref(t: Template): string {
 export const personalFinanceFaqs = [
   {
     q: "Is this only an expense tracker?",
-    a: "No. Expenses are one part of a connected system: accounts, income, budgets, savings goals, debts, recurring payments and optional investments all read from the same transaction ledger. On top sits a graph dashboard with an expense donut and live total, monthly cards, income versus expenses and savings trend charts, budget versus actual views, and an Analytics page with 13 grey charts. Demo QA figures read AED 19,407 income, AED 6,432.24 net expenses and AED 12,974.76 net savings.",
+    a: "No. Expenses are one part of a connected system: accounts, income, budgets, savings goals, debts, recurring payments and optional investments all read from the same transaction ledger. On top sits a graph dashboard with an expense donut and live total, monthly cards, income versus expenses and savings trend charts, budget versus actual views, and an Analytics page with 13 grey charts. Demo QA figures read $5,284 income, $1,751 net expenses and $3,533 net savings.",
   },
   {
     q: "How does multi-currency work?",
-    a: "Each transaction keeps its original amount and currency plus the exchange rate used that day, so USD 100 at a stored rate of 3.67 reports as AED 367. Dashboards total in your reporting currency, AED by default, and historical entries never change when rates move. Rates are editable; Notion cannot fetch live exchange rates by itself, so the template stores your rate honestly instead of faking a live feed.",
+    a: "Each transaction keeps its original amount and currency plus the exchange rate used that day, so AED 367.25 at a stored rate of 3.6725 reports as $100. Dashboards total in your reporting currency, USD by default, and historical entries never change when rates move. Rates are editable; Notion cannot fetch live exchange rates by itself, so the template stores your rate honestly instead of faking a live feed.",
   },
   {
     q: "Do transfers and refunds break the numbers?",
@@ -370,7 +370,7 @@ export const leadCrmFaqs = [
   },
   {
     q: "What is built inside it?",
-    a: "A five column navigation hub with grouped Quick Add, a pipeline revenue explanation callout, monthly pipeline value and monthly leads charts side by side, a source donut, stage chart, follow-ups, hot leads, pipeline board, calls calendar and recent activity. Reports adds monthly won revenue and monthly calls charts with overdue, hot and recent action lists. That is 28 views across the dashboard and Reports with 16 grey charts, tested with labelled demo leads showing AED 267,000 open pipeline, AED 128,050 weighted pipeline and AED 77,000 won in demo data.",
+    a: "A five column navigation hub with grouped Quick Add, a pipeline revenue explanation callout, monthly pipeline value and monthly leads charts side by side, a source donut, stage chart, follow-ups, hot leads, pipeline board, calls calendar and recent activity. Reports adds monthly won revenue and monthly calls charts with overdue, hot and recent action lists. That is 28 views across the dashboard and Reports with 16 grey charts, tested with labelled demo leads showing $72,703 open pipeline, $34,867 weighted pipeline and $20,967 won in demo data.",
   },
   {
     q: "Are the pipeline figures on this page real client results?",

@@ -562,21 +562,21 @@ export function FinancePreview({ compact = false }: { compact?: boolean }) {
     <Shell eyebrow="Personal finance" title="Your money, at a glance"
       nav={["Dashboard", "Transactions", "Budgets", "Goals", "Reports"]}
       actions={["Add income", "Add expense", "Transfer"]} period="Dec 2026"
-      modules="10 databases · Transactions, Accounts, Categories, Budgets, Goals, Debts, Recurring, Investments, Monthly Reports, Currency Rates">
+      modules="10 databases · Transactions, Accounts, Categories, Budgets, Goals, Debts, Recurring, Investments, Monthly Reports, Currency Rates · 22 dashboard views · 18 charts">
       <Kpis items={[
-        ["Income · Dec", "AED 19,407", "Salary, freelance and interest", [17.2,18.1,18.9,19.4]],
-        ["Expenses · Dec", "AED 6,432", "Net of AED 120 refund", [7.4,7.1,6.8,6.4]],
-        ["Saved · Dec", "AED 12,975", "Kept from every dirham earned", [9.8,11,12.1,12.975]],
+        ["Income · Dec", "$5,284", "Salary, freelance and interest", [4.7,4.9,5.1,5.3]],
+        ["Expenses · Dec", "$1,751", "Net of $33 refund", [2.0,1.9,1.9,1.8]],
+        ["Saved · Dec", "$3,533", "Kept from every dollar earned", [2.7,3.0,3.3,3.53]],
         ["Savings rate", "66.9%", "Of income kept this month", 66.9],
       ]} />
       <div className="grid gap-3.5 lg:grid-cols-2">
-        <Panel title="Where the money went" sub="Demo month · AED">
-          <DonutLegend centre="AED 6,432" centreNote="Total spent" items={[
-            ["Housing", 4200, "4,200"], ["Groceries", 980, "980"], ["Dining out", 560, "560"],
-            ["Transport", 342, "342"], ["Everything else", 350, "350"],
+        <Panel title="Where the money went" sub="Demo month · USD">
+          <DonutLegend centre="$1,751" centreNote="Total spent" items={[
+            ["Housing", 1144, "$1,144"], ["Groceries", 267, "$267"], ["Dining out", 152, "$152"],
+            ["Transport", 93, "$93"], ["Everything else", 95, "$95"],
           ]} />
           <div className="mt-4 grid grid-cols-3 gap-2 border-t border-[#f0f0f0] pt-3.5 text-center">
-            {[["Top category", "Housing 65%"], ["Refund", "AED 120 back"], ["Net spent", "AED 6,432"]].map(([k, v]) => (
+            {[["Top category", "Housing 65%"], ["Refund", "$33 back"], ["Net spent", "$1,751"]].map(([k, v]) => (
               <div key={k} className="rounded-lg bg-[#fafafa] px-2 py-2.5">
                 <p className={label}>{k}</p>
                 <p className="mt-1 text-[0.82rem] font-semibold">{v}</p>
@@ -586,14 +586,14 @@ export function FinancePreview({ compact = false }: { compact?: boolean }) {
           <div className="mt-4 border-t border-[#f0f0f0] pt-3.5">
             <p className="mb-2.5 text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-[#8a8a8a]">Income sources · Dec</p>
             <div className="space-y-2.5">
-              <Progress label="Salary" value={93} note="AED 18,000" />
-              <Progress label="Freelance and interest" value={7} note="AED 1,407" />
+              <Progress label="Salary" value={93} note="$4,901" />
+              <Progress label="Freelance and interest" value={7} note="$383" />
             </div>
           </div>
         </Panel>
-        <Panel title="Cashflow" sub="Demo months · AED thousands">
-          <AreaChart labels={["Sep", "Oct", "Nov", "Dec"]} a={[17.2, 18.1, 18.9, 19.4]} b={[7.4, 7.1, 6.8, 6.4]}
-            aName="Income" bName="Expenses" note="Saved 12,975" />
+        <Panel title="Cashflow" sub="Demo months · USD thousands">
+          <AreaChart labels={["Sep", "Oct", "Nov", "Dec"]} a={[4.7, 4.9, 5.1, 5.3]} b={[2.0, 1.9, 1.9, 1.8]}
+            aName="Income" bName="Expenses" note="Saved $3,533" />
           <p className={`mt-3 text-[0.78rem] leading-relaxed ${muted}`}>
             The gap between the lines is your savings. It widened every demo month.
           </p>
@@ -604,39 +604,39 @@ export function FinancePreview({ compact = false }: { compact?: boolean }) {
           <div className="grid gap-3.5 lg:grid-cols-2">
             <Panel title="Budget vs actual" sub="Spent of monthly limit">
               <div className="space-y-3.5">
-                <Progress label="Housing" value={93} note="4,200 of 4,500" />
-                <Progress label="Groceries" value={82} note="980 of 1,200" />
-                <Progress label="Dining out" value={70} note="560 of 800" />
-                <Progress label="Transport" value={68} note="342 of 500" />
+                <Progress label="Housing" value={93} note="$1,144 of $1,225" />
+                <Progress label="Groceries" value={82} note="$267 of $327" />
+                <Progress label="Dining out" value={70} note="$152 of $218" />
+                <Progress label="Transport" value={68} note="$93 of $136" />
               </div>
             </Panel>
-            <Panel title="Savings trend" sub="Saved per demo month · AED">
-              <Line labels={["Sep", "Oct", "Nov", "Dec"]} values={[9800, 11000, 12100, 12975]}
-                format={(v) => `AED ${v.toLocaleString()}`} />
+            <Panel title="Savings trend" sub="Saved per demo month · USD">
+              <Line labels={["Sep", "Oct", "Nov", "Dec"]} values={[2669, 2995, 3295, 3533]}
+                format={(v) => `$${v.toLocaleString()}`} />
             </Panel>
           </div>
           <div className="grid gap-3.5 lg:grid-cols-2">
             <Panel title="Goals and recurring" sub="Progress you can see">
               <div className="space-y-3.5">
-                <Progress label="Emergency fund" value={67} note="AED 20,000 of 30,000" />
-                <Progress label="Debt remaining" value={26} note="AED 1,300 left" />
+                <Progress label="Emergency fund" value={67} note="$5,446 of $8,169" />
+                <Progress label="Debt remaining" value={26} note="$354 left" />
               </div>
               <div className="mt-4 border-t border-[#f0f0f0] pt-3">
                 <Rows items={[["Recurring payments", "Scheduled"], ["Next monthly review", "1 Jan"], ["Accounts tracked", "Everyday · Savings · USD"]]} />
               </div>
             </Panel>
             <Panel title="Multi-currency, converted for you" sub="Stored rate per entry">
-              <Table head={["Entry", "Original", "In AED"]} rows={[
-                ["Online course", "USD 100", "AED 367.25"],
-                ["Freelance payment", "INR 20,000", "AED 820"],
-                ["Salary", "AED 18,000", "AED 18,000"],
-                ["Transfer to savings", "AED 2,000", "Not an expense"],
+              <Table head={["Entry", "Original", "In USD"]} rows={[
+                ["Online course", "AED 367.25", "$100"],
+                ["Freelance payment", "INR 20,000", "$223"],
+                ["Salary", "USD 4,901", "$4,901"],
+                ["Transfer to savings", "USD 545", "Not an expense"],
               ]} />
             </Panel>
           </div>
           <Insight points={[
             "Housing is 65% of spending, so groceries at 82% of budget is the line to watch.",
-            "Savings widened every demo month, from AED 9,800 to AED 12,975.",
+            "Savings widened every demo month, from $2,668 to $3,533.",
             "Transfers, debt principal and investments never inflate expenses.",
             "USD and INR entries keep their stored rate, so history never changes silently.",
           ]} />
@@ -654,9 +654,9 @@ export function LeadCrmPreview({ compact = false }: { compact?: boolean }) {
       actions={["Add lead", "Log follow-up", "Add deal"]} period="Jan 2027"
       modules="8 databases · Leads, Companies, Activities, Deals, Sources, Tasks, Scripts, Settings · 40 views · 13 charts">
       <Kpis items={[
-        ["Open pipeline", "AED 267,000", "16 demo leads tracked", [148,196,267,231]],
-        ["Weighted pipeline", "AED 128,050", "48% of open value, stage adjusted", 48],
-        ["Won", "AED 77,000", "2 won of 3 closed", 67],
+        ["Open pipeline", "$72,703", "16 demo leads tracked", [40,53,73,63]],
+        ["Weighted pipeline", "$34,867", "48% of open value, stage adjusted", 48],
+        ["Won", "$20,967", "2 won of 3 closed", 67],
         ["Hot leads open", "5", "4 overdue · 3 due today", 31],
       ]} />
       <div className="grid gap-3.5 lg:grid-cols-2">
@@ -679,8 +679,8 @@ export function LeadCrmPreview({ compact = false }: { compact?: boolean }) {
       {!compact && (
         <>
           <div className="grid gap-3.5 lg:grid-cols-2">
-            <Panel title="Monthly pipeline value" sub="Demo months · AED thousands">
-              <Bars labels={["Oct", "Nov", "Dec", "Jan"]} values={[148, 196, 267, 231]}
+            <Panel title="Monthly pipeline value" sub="Demo months · USD thousands">
+              <Bars labels={["Oct", "Nov", "Dec", "Jan"]} values={[40, 53, 73, 63]}
                 format={(v) => `${v}k`} />
             </Panel>
             <Panel title="New leads per month" sub="Demo months">
@@ -698,7 +698,7 @@ export function LeadCrmPreview({ compact = false }: { compact?: boolean }) {
           </Panel>
           <Insight points={[
             "Referrals bring the most leads: 4 of 16 in the demo pipeline.",
-            "AED 128,050 weighted value sits behind 7 follow-ups due now.",
+            "$34,867 weighted value sits behind 7 follow-ups due now.",
             "Response time averages 3.69 hours, inside the 4 hour target.",
             "Clearing 4 overdue follow-ups protects value already earned.",
           ]} />
@@ -718,13 +718,13 @@ export function AgencyPreview() {
       <Kpis items={[
         ["Active clients", "5", "8 clients tracked in total", 63],
         ["Active projects", "6", "4 in progress · 2 in review", 60],
-        ["Monthly retainers", "AED 65,000", "Recurring revenue base", [52,58,65,65]],
-        ["Outstanding", "AED 88,500", "48% of AED 184,500 billed", 48],
+        ["Monthly retainers", "$17,699", "Recurring revenue base", [52,58,65,65]],
+        ["Outstanding", "$24,098", "48% of $50,238 billed", 48],
       ]} />
       <div className="grid gap-3.5 lg:grid-cols-2">
-        <Panel title="Billed vs collected" sub="AED thousands · Demo data">
-          <AreaChart labels={["Nov", "Dec", "Jan"]} a={[45, 86.5, 53]} b={[45, 37, 14]}
-            aName="Billed" bName="Collected" note="Gap 88.5k" />
+        <Panel title="Billed vs collected" sub="USD thousands · Demo data">
+          <AreaChart labels={["Nov", "Dec", "Jan"]} a={[12.3, 23.6, 14.4]} b={[12.3, 10.1, 3.8]}
+            aName="Billed" bName="Collected" note="Gap $24,098" />
           <p className={`mt-3 text-[0.78rem] leading-relaxed ${muted}`}>
             December billing jumped, collections lagged. That gap is the cash to chase.
           </p>
@@ -750,11 +750,11 @@ export function AgencyPreview() {
             ["Omar · Designer", 11], ["Tom · Operations", 6], ["Sara · Account lead", 4],
           ]} format={(v) => `${v}%`} />
         </Panel>
-        <Panel title="Invoice ageing" sub="Outstanding by age · AED">
-          <Hbars items={[["Current", 56500], ["1 to 30 days", 32000]]}
-            format={(v) => `AED ${v.toLocaleString()}`} />
+        <Panel title="Invoice ageing" sub="Outstanding by age · USD">
+          <Hbars items={[["Current", 15385], ["1 to 30 days", 8713]]}
+            format={(v) => `$${v.toLocaleString()}`} />
           <div className="mt-4 border-t border-[#f0f0f0] pt-3">
-            <Rows items={[["Collected so far", "AED 96,000"], ["Invoices tracked", "14"], ["Overdue invoices", "2"]]} />
+            <Rows items={[["Collected so far", "$26,140"], ["Invoices tracked", "14"], ["Overdue invoices", "2"]]} />
           </div>
         </Panel>
       </div>
@@ -767,9 +767,9 @@ export function AgencyPreview() {
         ]} />
       </Panel>
       <Insight points={[
-        "AED 32,000 is ageing past current terms.",
-        "Retainers bring AED 65,000 a month as a recurring base.",
-        "December billing jumped to AED 86,500 while collections lagged.",
+        "$8,713 is ageing past current terms.",
+        "Retainers bring $17,699 a month as a recurring base.",
+        "December billing jumped to $23,553 while collections lagged.",
         "One collections push closes most of the billed to collected gap.",
       ]} />
     </Shell>
@@ -850,12 +850,12 @@ export function WebsitePlannerPreview() {
     <Shell eyebrow="Website project planner" title="Build, content, launch"
       nav={["Timeline", "Pages", "Content", "Approvals", "Launch"]}
       actions={["Add project", "Add page", "Request content"]} period="Launch plan"
-      modules="10 databases · Projects, Sitemap Pages, Tasks, Content, Approvals, Development and Launch Checklists, Milestones, Budget, Settings · 55 views">
+      modules="10 databases · Projects, Sitemap Pages, Tasks, Content, Approvals, Development and Launch Checklists, Milestones, Budget, Settings · 55 views · 13 charts">
       <Kpis items={[
         ["Active projects", "2", "3 projects tracked", 67],
         ["Overdue tasks", "3", "Of 14 tasks", 21],
         ["Missing content", "4 items", "Of 8 content assets", 50],
-        ["Outstanding", "AED 12,000", "Invoiced AED 36,000", 33],
+        ["Outstanding", "$3,268", "Invoiced $9,803", 33],
       ]} />
       <div className="grid gap-3.5 lg:grid-cols-2">
         <Panel title="Build timeline" sub="Phases and completion · Demo data">
@@ -881,8 +881,8 @@ export function WebsitePlannerPreview() {
       </div>
       <div className="grid gap-3.5 lg:grid-cols-2">
         <Panel title="Tasks and invoicing by month" sub="Demo data">
-          <GroupedBars labels={["Dec", "Jan"]} a={[8, 6]} b={[18, 18]}
-            aName="Tasks due" bName="Invoiced · AED thousands" />
+          <GroupedBars labels={["Dec", "Jan"]} a={[8, 6]} b={[4.9, 4.9]}
+            aName="Tasks due" bName="Invoiced · USD thousands" />
         </Panel>
         <Panel title="Readiness checks" sub="Done of total">
           <div className="space-y-3.5">
@@ -895,9 +895,9 @@ export function WebsitePlannerPreview() {
       </div>
       <Panel title="Money and attention" sub="Demo projects">
         <Table head={["Item", "Amount or count", "Detail", "Status"]} rows={[
-          ["Project budgets", "AED 51,000", "Across 3 projects", "Tracked"],
-          ["Paid so far", "AED 24,000", "Of AED 36,000 invoiced", "Part paid"],
-          ["Budget remaining", "AED 15,000", "Aurora 3,000 · Palm 12,000", "Available"],
+          ["Project budgets", "$13,887", "Across 3 projects", "Tracked"],
+          ["Paid so far", "$6,534", "Of $9,803 invoiced", "Part paid"],
+          ["Budget remaining", "$4,084", "Aurora $817 · Palm $3,267", "Available"],
           ["Needs attention", "2 projects", "Launch blocker · Overdue tasks", "Action"],
         ]} />
       </Panel>
@@ -905,7 +905,7 @@ export function WebsitePlannerPreview() {
         "Aurora is 40% complete with 21 days to launch.",
         "Content is the constraint: 4 of 8 assets still missing.",
         "2 approvals are waiting, the oldest for 4 days.",
-        "AED 12,000 remains outstanding of AED 36,000 invoiced.",
+        "$3,268 remains outstanding of $9,803 invoiced.",
       ]} />
     </Shell>
   );
@@ -921,7 +921,7 @@ export function ContentPreview() {
     <Shell eyebrow="Content calendar" title="Plan, publish, learn"
       nav={["Calendar", "Ideas", "AI prompts", "Approvals", "Results"]}
       actions={["Add content", "Add idea", "Use a prompt"]} period="Jan 2027"
-      modules="9 databases · Content, Channels, Campaigns, Ideas, AI Prompts, Approvals, Assets, Performance, Settings · 45 views">
+      modules="9 databases · Content, Channels, Campaigns, Ideas, AI Prompts, Approvals, Assets, Performance, Settings · 45 views · 11 charts">
       <Kpis items={[
         ["Reach recorded", "20,000", "3 measured demo posts", [4000,6000,10000]],
         ["Engagements", "1,966", "Across measured posts", 9.8],
@@ -997,14 +997,14 @@ export function EcommercePreview() {
       modules="11 databases · Launch Projects, Periods, Suppliers, Inventory, Products, Store Setup, Campaigns, Order Tests, Finances, Tasks, Checklist · 46 views · 16 charts">
       <Kpis items={[
         ["Launch readiness", "39%", "23 of 59 checks done", 39],
-        ["Budget remaining", "AED 10,750", "Of AED 25,000 budget", 57],
-        ["Stock value", "AED 129,860", "10 demo products", 40],
+        ["Budget remaining", "$2,927", "Of $6,807 budget", 57],
+        ["Stock value", "$35,360", "10 demo products", 40],
         ["Days to launch", "44", "Demo launch 15 Feb", 39],
       ]} />
       <div className="grid gap-3.5 lg:grid-cols-2">
-        <Panel title="Budget vs actual by month" sub="AED thousands · Demo data">
-          <AreaChart labels={["Dec", "Jan", "Feb"]} a={[4.7, 12.9, 7.4]} b={[4.4, 7.85, 2]}
-            aName="Budgeted" bName="Actual spend" note="Left 10,750" />
+        <Panel title="Budget vs actual by month" sub="USD thousands · Demo data">
+          <AreaChart labels={["Dec", "Jan", "Feb"]} a={[1.3, 3.5, 2.0]} b={[1.2, 2.1, 0.5]}
+            aName="Budgeted" bName="Actual spend" note="Left $2,927" />
           <p className={`mt-3 text-[0.78rem] leading-relaxed ${muted}`}>
             January is the heavy spend month, still inside its budget line.
           </p>
@@ -1039,16 +1039,16 @@ export function EcommercePreview() {
       </div>
       <Panel title="Launch money" sub="Demo budget lines">
         <Table head={["Line", "Budgeted", "Actual", "Status"]} rows={[
-          ["Total launch budget", "AED 25,000", "AED 14,250", "57% used"],
-          ["Remaining", "AED 10,750", "For Feb launch work", "Available"],
-          ["Campaign spend", "Example inputs", "AED 2,000 · 285 leads", "Example"],
+          ["Total launch budget", "$6,807", "$3,880", "57% used"],
+          ["Remaining", "$2,927", "For Feb launch work", "Available"],
+          ["Campaign spend", "Example inputs", "$545 · 285 leads", "Example"],
           ["Test orders", "8 tests", "5 pass · 1 fail · 2 waiting", "Testing"],
         ]} />
       </Panel>
       <Insight points={[
         "Order tests pass at 63%, store setup is 55% done.",
         "The launch checklist is only 21% done, so risk sits in operations.",
-        "AED 10,750 of the AED 25,000 budget remains.",
+        "$2,927 of the $6,807 budget remains.",
         "Readiness is visible 44 days before demo launch.",
       ]} />
     </Shell>
@@ -1066,7 +1066,7 @@ export function AiWorkflowPreview() {
         ["Workflows", "8", "2 ready to implement", 25],
         ["Average readiness", "41.75%", "Across 8 workflows", 41.75],
         ["Hours saved", "136.83", "Example monthly inputs", [20.66,55.34,60.83]],
-        ["Net value", "AED 8,160", "After AED 1,230 tool costs", [1310,3230,3620]],
+        ["Net value", "$2,222", "After $335 tool costs", [357,879,986]],
       ]} />
       <Panel title="How every workflow runs" sub="A person stays in control">
         <div className="flex flex-wrap items-stretch gap-2">
@@ -1087,9 +1087,9 @@ export function AiWorkflowPreview() {
           <Bars labels={["Dec", "Jan", "Feb"]} values={[20.66, 55.34, 60.83]}
             format={(v) => `${v}h`} />
         </Panel>
-        <Panel title="Net value by month" sub="Example inputs · AED">
-          <Line labels={["Dec", "Jan", "Feb"]} values={[1310, 3230, 3620]}
-            format={(v) => `AED ${v.toLocaleString()}`} />
+        <Panel title="Net value by month" sub="Example inputs · USD">
+          <Line labels={["Dec", "Jan", "Feb"]} values={[357, 879, 986]}
+            format={(v) => `$${v.toLocaleString()}`} />
         </Panel>
       </div>
       <div className="grid gap-3.5 lg:grid-cols-2">
@@ -1114,7 +1114,7 @@ export function AiWorkflowPreview() {
       <Insight points={[
         "2 of 8 workflows are ready, average readiness is 41.75%.",
         "Tests prove it first: 10 pass, 2 fail, 4 not tested.",
-        "Example inputs show 136.83 hours and AED 8,160 net value.",
+        "Example inputs show 136.83 hours and $2,222 net value.",
         "Every workflow ends with a human hand-off, not blind automation.",
       ]} />
     </Shell>
@@ -1130,22 +1130,22 @@ export function StarterPreview() {
       modules="8 databases · Tasks, Mini Leads, Money Snapshot, Monthly Periods, Content, Goals, Resources, Settings · 41 views · 16 charts">
       <Kpis items={[
         ["Open tasks", "7", "2 due today · 1 overdue", 29],
-        ["Net money", "AED 14,080", "Income minus expenses", [5220,5880,2980]],
-        ["Open pipeline", "AED 26,800", "Won AED 13,500", 33],
+        ["Net money", "$3,834", "Income minus expenses", [1421,1602,811]],
+        ["Open pipeline", "$7,297", "Won $3,676", 33],
         ["Active goals", "4", "1 goal completed", 20],
       ]} />
       <div className="grid gap-3.5 lg:grid-cols-2">
-        <Panel title="Money in vs money out" sub="AED thousands · Demo data">
-          <GroupedBars labels={["Nov", "Dec", "Jan"]} a={[8.5, 10.2, 3.5]} b={[3.28, 4.32, 0.52]}
+        <Panel title="Money in vs money out" sub="USD thousands · Demo data">
+          <GroupedBars labels={["Nov", "Dec", "Jan"]} a={[2.3, 2.8, 1.0]} b={[0.9, 1.2, 0.1]}
             aName="Income" bName="Expenses" />
           <p className={`mt-3 text-[0.78rem] leading-relaxed ${muted}`}>
-            Net kept: Nov AED 5,220 · Dec AED 5,880 · Jan AED 2,980 so far.
+            Net kept: Nov $1,421 · Dec $1,602 · Jan $811 so far.
           </p>
         </Panel>
-        <Panel title="Expenses by category" sub="Demo data · AED">
-          <DonutLegend centre="AED 8,120" centreNote="Total spent" items={[
-            ["Rent", 4400, "4,400"], ["Food", 1950, "1,950"], ["Marketing", 950, "950"],
-            ["Transport", 420, "420"], ["Software", 400, "400"],
+        <Panel title="Expenses by category" sub="Demo data · USD">
+          <DonutLegend centre="$2,211" centreNote="Total spent" items={[
+            ["Rent", 1198, "$1,198"], ["Food", 531, "$531"], ["Marketing", 259, "$259"],
+            ["Transport", 114, "$114"], ["Software", 109, "$109"],
           ]} />
         </Panel>
       </div>
@@ -1178,7 +1178,7 @@ export function StarterPreview() {
       </Panel>
       <Insight points={[
         "Tasks, money, leads, content and goals in one free hub.",
-        "Net money is AED 14,080 across the demo months.",
+        "Net money is $3,834 across the demo months.",
         "Referrals are the top lead source: 3 of 10 leads.",
         "Upgrade path points to full Finance, CRM and Content systems.",
       ]} />
@@ -1203,7 +1203,7 @@ export function BundlePreview() {
     <Shell eyebrow="The Greyline Bundle" title="Nine systems, one workspace"
       nav={["Catalogue", "Setup order", "Progress", "Versions"]}
       actions={["Start setup", "Open a system"]} period="Setup plan"
-      modules="9 systems · 5 bundle databases · Setup Checklist, System Index, Version Log, Resources, Settings · 34 views · 11 charts">
+      modules="9 included systems · 5 hub databases · Setup Checklist, System Index, Version Log, Resources, Settings · 34 hub views · 11 hub charts">
       <Kpis items={[
         ["Systems included", "9", "Business, personal, growth", 100],
         ["Setup tasks done", "4 of 20", "16 open in demo plan", 20],
@@ -1311,23 +1311,23 @@ export function CleanCover({ motif, name }: { motif: string; name: string }) {
   switch (motif) {
     case "finance":
       return (
-        <CoverShell title={name} kpis={[["Saved · Dec", "AED 12,975"], ["Savings rate", "66.9%"]]} spark={[9.8,11,12.1,12.975]} sparkLabel="Savings trend">
-          <p className={`${label} mb-2.5`}>Expenses by category · AED 6,432</p>
-          <MiniBars values={[4200, 980, 560, 692]} labels={["Housing", "Groceries", "Dining", "Other"]} />
+        <CoverShell title={name} kpis={[["Saved · Dec", "$3,533"], ["Savings rate", "66.9%"]]} spark={[2.7,3.0,3.3,3.53]} sparkLabel="Savings trend">
+          <p className={`${label} mb-2.5`}>Expenses by category · $1,751</p>
+          <MiniBars values={[1144, 267, 152, 188]} labels={["Housing", "Groceries", "Dining", "Other"]} />
         </CoverShell>
       );
     case "pipeline":
       return (
-        <CoverShell title={name} kpis={[["Open pipeline", "AED 267,000"], ["Won", "AED 77,000"]]} spark={[4,6,9,7]} sparkLabel="New leads">
+        <CoverShell title={name} kpis={[["Open pipeline", "$72,703"], ["Won", "$20,967"]]} spark={[4,6,9,7]} sparkLabel="New leads">
           <p className={`${label} mb-2.5`}>Leads by stage · 16 leads</p>
           <MiniBars values={[3, 3, 3, 2, 2, 2]} labels={["New", "Contact", "Qualify", "Call", "Proposal", "Won"]} />
         </CoverShell>
       );
     case "dashboard":
       return (
-        <CoverShell title={name} kpis={[["Retainers", "AED 65,000/mo"], ["Outstanding", "AED 88,500"]]} spark={[45,37,14]} sparkLabel="Collected">
-          <p className={`${label} mb-2.5`}>Billed vs collected · AED thousands</p>
-          <GroupedBars compact labels={["Nov", "Dec", "Jan"]} a={[45, 86.5, 53]} b={[45, 37, 14]} aName="Billed" bName="Collected" />
+        <CoverShell title={name} kpis={[["Retainers", "$17,699/mo"], ["Outstanding", "$24,098"]]} spark={[12.3,10.1,3.8]} sparkLabel="Collected">
+          <p className={`${label} mb-2.5`}>Billed vs collected · USD thousands</p>
+          <GroupedBars compact labels={["Nov", "Dec", "Jan"]} a={[12.3, 23.6, 14.4]} b={[12.3, 10.1, 3.8]} aName="Billed" bName="Collected" />
         </CoverShell>
       );
     case "onboarding":
@@ -1343,7 +1343,7 @@ export function CleanCover({ motif, name }: { motif: string; name: string }) {
       );
     case "planner":
       return (
-        <CoverShell title={name} kpis={[["Active projects", "2"], ["Outstanding", "AED 12,000"]]} spark={[8,6]} sparkLabel="Tasks due">
+        <CoverShell title={name} kpis={[["Active projects", "2"], ["Outstanding", "$3,268"]]} spark={[8,6]} sparkLabel="Tasks due">
           <p className={`${label} mb-2.5`}>Project progress</p>
           <div className="space-y-2.5">
             <Progress label="Northwind" value={100} note="Launched" />
@@ -1368,7 +1368,7 @@ export function CleanCover({ motif, name }: { motif: string; name: string }) {
       );
     case "store":
       return (
-        <CoverShell title={name} kpis={[["Readiness", "39%"], ["Budget left", "AED 10,750"]]} spark={[4.4,7.85,2]} sparkLabel="Actual spend">
+        <CoverShell title={name} kpis={[["Readiness", "39%"], ["Budget left", "$2,927"]]} spark={[1.2,2.1,0.5]} sparkLabel="Actual spend">
           <p className={`${label} mb-2.5`}>Launch readiness by workstream</p>
           <div className="space-y-2.5">
             <Progress label="Test orders" value={63} note="5 of 8" />
@@ -1379,16 +1379,16 @@ export function CleanCover({ motif, name }: { motif: string; name: string }) {
       );
     case "workflow":
       return (
-        <CoverShell title={name} kpis={[["Hours saved", "136.83"], ["Net value", "AED 8,160"]]} spark={[20.66,55.34,60.83]} sparkLabel="Hours saved">
+        <CoverShell title={name} kpis={[["Hours saved", "136.83"], ["Net value", "$2,222"]]} spark={[20.66,55.34,60.83]} sparkLabel="Hours saved">
           <p className={`${label} mb-2.5`}>Net value by month · Example inputs</p>
-          <Line compact labels={["Dec", "Jan", "Feb"]} values={[1310, 3230, 3620]} format={(v) => `AED ${v.toLocaleString()}`} />
+          <Line compact labels={["Dec", "Jan", "Feb"]} values={[357, 879, 986]} format={(v) => `$${v.toLocaleString()}`} />
         </CoverShell>
       );
     case "checklist":
       return (
-        <CoverShell title={name} kpis={[["Net money", "AED 14,080"], ["Pipeline", "AED 26,800"]]} spark={[5220,5880,2980]} sparkLabel="Net kept">
-          <p className={`${label} mb-2.5`}>Money in vs out · AED thousands</p>
-          <GroupedBars compact labels={["Nov", "Dec", "Jan"]} a={[8.5, 10.2, 3.5]} b={[3.28, 4.32, 0.52]} aName="Income" bName="Expenses" />
+        <CoverShell title={name} kpis={[["Net money", "$3,834"], ["Pipeline", "$7,297"]]} spark={[1421,1602,811]} sparkLabel="Net kept">
+          <p className={`${label} mb-2.5`}>Money in vs out · USD thousands</p>
+          <GroupedBars compact labels={["Nov", "Dec", "Jan"]} a={[2.3, 2.8, 1.0]} b={[0.9, 1.2, 0.1]} aName="Income" bName="Expenses" />
         </CoverShell>
       );
     case "bundle":
