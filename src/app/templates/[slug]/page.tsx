@@ -128,7 +128,7 @@ export default async function TemplatePage({ params }: Params) {
                 </p>
               </Reveal>
             </div>
-            <Reveal delay={0.16} className="hidden min-w-0 border border-white/10 bg-white/[0.04] p-7 lg:col-span-5 lg:block">
+            <Reveal delay={0.16} className="hidden min-w-0 rounded-[1.2rem] border border-white/10 bg-[linear-gradient(160deg,rgba(255,255,255,0.07),rgba(255,255,255,0.02))] p-7 shadow-[0_30px_70px_-40px_rgba(0,0,0,0.9)] lg:col-span-5 lg:block">
               <TemplatePrice template={t} />
               <div className="mt-6 flex flex-wrap gap-3">
                 <TemplateBuyButton template={t} />
@@ -143,7 +143,7 @@ export default async function TemplatePage({ params }: Params) {
                 <div><dt className="eyebrow text-stone">Delivery</dt><dd className="mt-2 text-sm font-medium">Duplicate link</dd></div>
               </dl>
             </Reveal>
-            <Reveal delay={0.1} className="group min-w-0 lg:col-span-12">
+            <Reveal delay={0.1} className="group min-w-0 lg:col-span-12 [&>div:last-of-type]:shadow-[0_40px_90px_-45px_rgba(0,0,0,0.85)]">
               <p className="eyebrow mb-4 flex items-center gap-3 text-stone">
                 Template preview
                 <span aria-hidden className="h-px flex-1 bg-line" />

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 
 /*
  * Detailed template preview system.
@@ -14,9 +14,32 @@ import type { ReactNode } from "react";
 
 const ink = "text-[#141414]";
 const muted = "text-[#6f6f6a]";
-const card = "rounded-2xl border border-[#e8e8e2] bg-white shadow-[0_1px_2px_rgba(20,20,20,0.04),0_12px_32px_-24px_rgba(20,20,20,0.25)]";
+const card = "rounded-[1.1rem] border border-[#e7e7e0] bg-white shadow-[0_1px_2px_rgba(20,20,20,0.05),0_2px_6px_rgba(20,20,20,0.04),0_20px_40px_-28px_rgba(20,20,20,0.28)]";
 const label = "font-mono text-[0.6rem] uppercase tracking-[0.13em] text-[#8a8a84]";
 const shades = ["#141414", "#55554f", "#8a8a84", "#b8b8b0", "#d8d8d2", "#ecece7"];
+
+/* Catmull-Rom to cubic bezier, for smooth premium chart lines. */
+function smoothPath(pts: readonly (readonly [number, number])[]) {
+  if (pts.length < 3) return `M ${pts.map(([x, y]) => `${x},${y}`).join(" L ")}`;
+  let d = `M ${pts[0][0]},${pts[0][1]}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+    const lo = Math.min(p1[1], p2[1]) - 5, hi = Math.max(p1[1], p2[1]) + 5;
+    const clamp = (y: number) => Math.min(hi, Math.max(lo, y));
+    const c1x = p1[0] + (p2[0] - p0[0]) / 8, c1y = clamp(p1[1] + (p2[1] - p0[1]) / 8);
+    const c2x = p2[0] - (p3[0] - p1[0]) / 8, c2y = clamp(p2[1] - (p3[1] - p1[1]) / 8);
+    d += ` C ${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${p2[0]},${p2[1]}`;
+  }
+  return d;
+}
+
+/* Round an axis maximum up to a clean tick value: 21.7 -> 25, 86.5 -> 100. */
+function niceMax(v: number) {
+  const pow = Math.pow(10, Math.floor(Math.log10(v)));
+  const n = v / pow;
+  const step = n <= 1 ? 1 : n <= 1.25 ? 1.25 : n <= 1.6 ? 1.6 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 3.2 ? 3.2 : n <= 4 ? 4 : n <= 5 ? 5 : n <= 6.5 ? 6.5 : n <= 8 ? 8 : 10;
+  return step * pow;
+}
 
 function Shell({
   eyebrow, title, nav, actions, modules, period = "Demo period", children,
@@ -24,11 +47,11 @@ function Shell({
   eyebrow: string; title: string; nav: string[]; actions: string[]; modules?: string; period?: string; children: ReactNode;
 }) {
   return (
-    <div className={`rounded-2xl border border-[#e2e2db] bg-[#fafaf8] p-4 shadow-[0_18px_50px_-30px_rgba(20,20,20,0.35)] ${ink} sm:p-6`}>
+    <div className={`rounded-[1.4rem] border border-[#e0e0d8] bg-[linear-gradient(180deg,#fdfdfc_0%,#f7f7f3_100%)] p-4 shadow-[0_1px_2px_rgba(20,20,20,0.06),0_30px_70px_-35px_rgba(20,20,20,0.45)] [font-variant-numeric:tabular-nums] ${ink} sm:p-7`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className={label}>{eyebrow}</p>
-          <p className="font-display mt-1 text-[1.5rem] leading-tight sm:text-[1.7rem]">{title}</p>
+          <p className="font-display mt-1.5 text-[1.6rem] leading-[1.08] tracking-[-0.01em] sm:text-[1.95rem]">{title}</p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-1.5">
           <span className="rounded-full border border-[#e0e0da] bg-white px-2.5 py-1.5 text-[0.72rem] font-medium text-[#55554f]" aria-hidden>
@@ -39,7 +62,7 @@ function Shell({
           </span>
         </div>
       </div>
-      <div className="mt-4 flex flex-wrap items-center gap-1.5" aria-hidden>
+      <div className="mt-5 flex flex-wrap items-center gap-1.5 border-y border-[#ebebe5] py-3" aria-hidden>
         {nav.map((item, i) => (
           <span key={item} className={`rounded-full px-2.5 py-1.5 text-[0.74rem] leading-none ${i === 0 ? "bg-[#141414] text-white" : "border border-[#e0e0da] bg-white text-[#55554f]"}`}>
             {item}
@@ -52,7 +75,7 @@ function Shell({
           </span>
         ))}
       </div>
-      <div className="mt-4 space-y-3.5">{children}</div>
+      <div className="mt-5 space-y-4">{children}</div>
       {modules && (
         <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-[#e8e8e2] pt-3.5">
           <span className={label}>Inside the template</span>
@@ -65,15 +88,27 @@ function Shell({
 
 type Kpi = [string, string, string, (number[] | number)?];
 
-function Spark({ values }: { values: number[] }) {
+function Spark({ values, wide = false }: { values: number[]; wide?: boolean }) {
+  const gid = useId().replace(/:/g, "");
   const max = Math.max(...values), min = Math.min(...values);
-  const pts = values.map((v, i) => `${4 + (i / (values.length - 1)) * 64},${22 - ((v - min) / Math.max(1e-9, max - min)) * 17}`).join(" ");
-  const last = pts.split(" ").pop()!.split(",");
+  const W = wide ? 160 : 72, H = wide ? 34 : 26;
+  const pts = values.map((v, i) => [
+    4 + (i / (values.length - 1)) * (W - 10),
+    H - 4 - ((v - min) / Math.max(1e-9, max - min)) * (H - 10),
+  ] as const);
+  const d = smoothPath(pts);
+  const last = pts[pts.length - 1];
   return (
-    <svg viewBox="0 0 72 26" className="hidden h-6 w-[4.5rem] shrink-0 min-[560px]:block" aria-hidden>
-      <polygon points={`4,25 ${pts} 68,25`} fill="#141414" opacity="0.07" />
-      <polyline points={pts} fill="none" stroke="#141414" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" />
-      <circle cx={last[0]} cy={last[1]} r="2.4" fill="#141414" />
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className={wide ? "h-9 w-full" : "hidden h-7 w-20 shrink-0 min-[560px]:block"} aria-hidden>
+      <defs>
+        <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#141414" stopOpacity="0.18" />
+          <stop offset="100%" stopColor="#141414" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d={`${d} L ${last[0]},${H - 1} L ${pts[0][0]},${H - 1} Z`} fill={`url(#${gid})`} />
+      <path d={d} fill="none" stroke="#141414" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      <circle cx={last[0]} cy={last[1]} r="2.6" fill="#141414" stroke="#fff" strokeWidth="1.2" />
     </svg>
   );
 }
@@ -82,8 +117,8 @@ function Ring({ value }: { value: number }) {
   const r = 11, c = 2 * Math.PI * r;
   return (
     <svg viewBox="0 0 28 28" className="h-8 w-8 shrink-0 -rotate-90" aria-hidden>
-      <circle cx="14" cy="14" r={r} fill="none" stroke="#ecece7" strokeWidth="4" />
-      <circle cx="14" cy="14" r={r} fill="none" stroke="#141414" strokeWidth="4" strokeLinecap="round"
+      <circle cx="14" cy="14" r={r} fill="none" stroke="#e4e4dc" strokeWidth="3.6" />
+      <circle cx="14" cy="14" r={r} fill="none" stroke="#141414" strokeWidth="3.6" strokeLinecap="round"
         strokeDasharray={`${(Math.min(100, value) / 100) * c} ${c}`} />
     </svg>
   );
@@ -93,13 +128,28 @@ function Kpis({ items }: { items: Kpi[] }) {
   return (
     <div className="grid grid-cols-2 gap-2.5 xl:grid-cols-4">
       {items.map(([k, v, note, viz]) => (
-        <div key={k} className={`${card} min-w-0 p-4`}>
+        <div key={k} className={`${card} flex min-w-0 flex-col p-4 sm:p-5`}>
           <div className="flex items-start justify-between gap-2">
             <p className={label}>{k}</p>
-            {Array.isArray(viz) ? <Spark values={viz} /> : typeof viz === "number" ? <Ring value={viz} /> : null}
+            {typeof viz === "number" ? <Ring value={viz} /> : null}
           </div>
-          <p className="mt-1 truncate text-[1.02rem] font-semibold leading-none tracking-tight sm:text-[1.3rem]">{v}</p>
-          <p className={`mt-1.5 text-[0.74rem] leading-snug ${muted}`}>{note}</p>
+          <p className="mt-2 truncate text-[1.12rem] font-semibold leading-none tracking-[-0.02em] sm:text-[1.5rem]">{v}</p>
+          <p className={`mt-2 text-[0.76rem] leading-snug ${muted}`}>{note}</p>
+          <div className="mt-auto pt-3.5" aria-hidden>
+            {Array.isArray(viz) ? (
+              <Spark values={viz} wide />
+            ) : typeof viz === "number" ? (
+              <div className="flex h-8 items-center">
+                <div className="h-2 w-full overflow-hidden rounded-full bg-[#f0f0eb]">
+                  <div className="h-full rounded-full bg-[linear-gradient(90deg,#55554f,#141414)]" style={{ width: `${Math.min(100, viz)}%` }} />
+                </div>
+              </div>
+            ) : (
+              <div className="flex h-8 items-center">
+                <div className="h-2 w-full rounded-full bg-[#f0f0eb]" />
+              </div>
+            )}
+          </div>
         </div>
       ))}
     </div>
@@ -108,9 +158,9 @@ function Kpis({ items }: { items: Kpi[] }) {
 
 function Panel({ title, sub, children, className = "" }: { title: string; sub?: string; children: ReactNode; className?: string }) {
   return (
-    <section className={`${card} min-w-0 p-4 ${className}`}>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-        <h3 className="text-[0.86rem] font-semibold">{title}</h3>
+    <section className={`${card} min-w-0 p-4 sm:p-5 ${className}`}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-b border-[#f0f0eb] pb-3">
+        <h3 className="text-[0.92rem] font-semibold tracking-[-0.01em]">{title}</h3>
         {sub && <p className="text-[0.7rem] text-[#8a8a84]">{sub}</p>}
       </div>
       <div className="mt-3.5">{children}</div>
@@ -120,13 +170,13 @@ function Panel({ title, sub, children, className = "" }: { title: string; sub?: 
 
 function Insight({ points, children }: { points?: string[]; children?: ReactNode }) {
   return (
-    <div className="rounded-2xl bg-[#141414] p-4 text-white shadow-[0_16px_36px_-24px_rgba(20,20,20,0.7)] sm:p-5">
+    <div className="rounded-[1.1rem] bg-[linear-gradient(135deg,#1c1c1c_0%,#101010_60%,#1a1a18_100%)] p-4 text-white shadow-[0_24px_48px_-28px_rgba(20,20,20,0.8)] ring-1 ring-white/10 sm:p-6">
       <p className="font-mono text-[0.6rem] uppercase tracking-[0.14em] text-white/55">What this tells you</p>
       {points ? (
         <ul className="mt-2.5 grid gap-x-8 gap-y-2 sm:grid-cols-2">
-          {points.map((pt) => (
-            <li key={pt} className="flex gap-2.5 text-[0.84rem] leading-relaxed text-white/90">
-              <span aria-hidden className="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-white" />
+          {points.map((pt, i) => (
+            <li key={pt} className="flex gap-3 text-[0.86rem] leading-relaxed text-white/90">
+              <span aria-hidden className="font-mono text-[0.68rem] leading-[1.9] text-white/45">{String(i + 1).padStart(2, "0")}</span>
               <span>{pt}</span>
             </li>
           ))}
@@ -160,16 +210,16 @@ function GroupedBars({ labels, a, b, aName, bName, unit = "", compact = false }:
     <div>
       <Legend items={[aName, bName]} />
       <div className="relative">
-        {[1, 0.5].map((f) => (
-          <div key={f} aria-hidden className="absolute inset-x-0 border-t border-dashed border-[#eeeeea]" style={{ bottom: `${f * 100}%` }}>
-            <span className="absolute -top-2 right-0 bg-white pl-1 text-[0.62rem] text-[#b8b8b0]">{unit}{Math.round(max * f).toLocaleString()}</span>
+        {[1, 0.75, 0.5, 0.25].map((f) => (
+          <div key={f} aria-hidden className="absolute inset-x-0 border-t border-[#f2f2ee]" style={{ bottom: `${f * 100}%` }}>
+            <span className="absolute -top-2 right-0 bg-white pl-1.5 text-[0.62rem] text-[#b8b8b0]">{unit}{Math.round(niceMax(max) * f).toLocaleString()}</span>
           </div>
         ))}
         <div className={`relative flex ${compact ? "h-16" : "h-32"} items-end gap-3 sm:gap-5`} aria-hidden>
           {labels.map((l, i) => (
             <div key={l} className="flex flex-1 items-end justify-center gap-1 self-stretch">
-              <div className="w-full max-w-5 rounded-t bg-[#141414]" style={{ height: `${Math.max(3, (a[i] / max) * 100)}%` }} />
-              <div className="w-full max-w-5 rounded-t bg-[#cfcfc8]" style={{ height: `${Math.max(3, (b[i] / max) * 100)}%` }} />
+              <div className="w-full max-w-6 rounded-t-[5px] bg-[linear-gradient(180deg,#2b2b2b,#141414)]" style={{ height: `${Math.max(3, (a[i] / niceMax(max)) * 100)}%` }} />
+              <div className="w-full max-w-6 rounded-t-[5px] bg-[linear-gradient(180deg,#dcdcd4,#c4c4ba)]" style={{ height: `${Math.max(3, (b[i] / niceMax(max)) * 100)}%` }} />
             </div>
           ))}
         </div>
@@ -190,11 +240,11 @@ function Bars({ labels, values, format = (v: number) => String(v) }: {
   const max = Math.max(...values);
   return (
     <div>
-      <div className="flex h-32 items-end gap-2.5" aria-hidden>
+      <div className="flex h-36 items-end gap-2.5 border-b border-[#e6e6e0]" aria-hidden>
         {values.map((v, i) => (
           <div key={i} className="flex flex-1 flex-col items-center justify-end gap-1.5 self-stretch">
             <span className="text-[0.66rem] font-medium text-[#55554f]">{format(v)}</span>
-            <div className={`w-full rounded-t ${i === values.length - 1 ? "bg-[#141414]" : "bg-[#c9c9c2]"}`} style={{ height: `${Math.max(4, (v / max) * 78)}%` }} />
+            <div className={`w-full max-w-12 rounded-t-[6px] ${i === values.length - 1 ? "bg-[linear-gradient(180deg,#2b2b2b,#141414)]" : "bg-[linear-gradient(180deg,#d8d8d0,#bfbfb5)]"}`} style={{ height: `${Math.max(4, (v / max) * 78)}%` }} />
           </div>
         ))}
       </div>
@@ -211,30 +261,38 @@ function Bars({ labels, values, format = (v: number) => String(v) }: {
 function Line({ labels, values, format = (v: number) => String(v), compact = false }: {
   labels: string[]; values: number[]; format?: (v: number) => string; compact?: boolean;
 }) {
-  const max = Math.max(...values) * 1.15;
-  const min = Math.min(...values) * 0.7;
+  const gid = useId().replace(/:/g, "");
+  const max = Math.max(...values) * 1.18;
+  const min = Math.min(...values) * 0.62;
   const pts = values.map((v, i) => [
-    8 + (i / (values.length - 1)) * 284,
-    92 - ((v - min) / (max - min)) * 78,
+    10 + (i / (values.length - 1)) * 280,
+    96 - ((v - min) / (max - min)) * 82,
   ] as const);
+  const d = smoothPath(pts);
   return (
     <div>
-      <svg viewBox="0 0 300 104" className={compact ? "h-20 w-full" : "w-full"} preserveAspectRatio="none" role="img" aria-label={`Trend from ${format(values[0])} to ${format(values[values.length - 1])}`}>
-        {[24, 58, 92].map((y) => (
-          <line key={y} x1="0" x2="300" y1={y} y2={y} stroke="#eeeeea" strokeDasharray="3 4" />
+      <svg viewBox="0 0 300 110" className={compact ? "h-20 w-full" : "w-full"} preserveAspectRatio="none" role="img" aria-label={`Trend from ${format(values[0])} to ${format(values[values.length - 1])}`}>
+        <defs>
+          <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#141414" stopOpacity="0.16" />
+            <stop offset="100%" stopColor="#141414" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        {[26, 61, 96].map((y) => (
+          <line key={y} x1="0" x2="300" y1={y} y2={y} stroke="#f0f0eb" />
         ))}
-        <polygon points={`8,98 ${pts.map(([x, y]) => `${x},${y}`).join(" ")} 292,98`} fill="#141414" opacity="0.06" />
-        <polyline points={pts.map(([x, y]) => `${x},${y}`).join(" ")} fill="none" stroke="#141414" strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={`${d} L 290,104 L 10,104 Z`} fill={`url(#${gid})`} />
+        <path d={d} fill="none" stroke="#141414" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         {pts.map(([x, y], i) => (
-          <circle key={i} cx={x} cy={y} r={i === pts.length - 1 ? 4 : 2.6} fill="#fff" stroke="#141414" strokeWidth="2" />
+          <circle key={i} cx={x} cy={y} r={i === pts.length - 1 ? 4.4 : 3} fill="#fff" stroke="#141414" strokeWidth="2.2" />
         ))}
-        <text x="292" y={Math.max(12, pts[pts.length - 1][1] - 10)} textAnchor="end" fontSize="11" fontWeight="600" fill="#141414">
+        <text x="290" y={Math.max(13, pts[pts.length - 1][1] - 11)} textAnchor="end" fontSize="12" fontWeight="650" fill="#141414">
           {format(values[values.length - 1])}
         </text>
       </svg>
-      <div className="mt-1 flex justify-between">
+      <div className="mt-1.5 flex justify-between border-t border-[#f0f0eb] pt-2">
         {labels.map((l) => (
-          <span key={l} className="text-[0.68rem] text-[#8a8a84]">{l}</span>
+          <span key={l} className="text-[0.7rem] text-[#8a8a84]">{l}</span>
         ))}
       </div>
     </div>
@@ -252,11 +310,11 @@ function DonutLegend({ centre, centreNote, items }: {
   return (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
       <div className="relative shrink-0">
-        <svg viewBox="0 0 124 124" className="h-32 w-32 -rotate-90" aria-hidden>
+        <svg viewBox="0 0 124 124" className="h-36 w-36 -rotate-90 sm:h-40 sm:w-40" aria-hidden>
           {items.map(([, v], i) => {
             const dash = (v / total) * c;
             const el = (
-              <circle key={i} cx="62" cy="62" r={r} fill="none" stroke={shades[i]} strokeWidth="16"
+              <circle key={i} cx="62" cy="62" r={r} fill="none" stroke={shades[i]} strokeWidth="15"
                 strokeDasharray={`${Math.max(0, dash - 2.5)} ${c - dash + 2.5}`} strokeDashoffset={-offset} />
             );
             offset += dash;
@@ -264,7 +322,7 @@ function DonutLegend({ centre, centreNote, items }: {
           })}
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-          <p className="max-w-[4.6rem] text-[0.85rem] font-semibold leading-tight">{centre}</p>
+          <p className="max-w-[5.2rem] text-[0.98rem] font-semibold leading-tight tracking-[-0.01em]">{centre}</p>
           <p className="max-w-[4.4rem] text-[0.56rem] uppercase leading-tight tracking-[0.08em] text-[#8a8a84]">{centreNote}</p>
         </div>
       </div>
@@ -295,8 +353,8 @@ function Hbars({ items, format = (v: number) => String(v) }: {
             <span className="min-w-0 truncate">{name}</span>
             <span className="shrink-0 font-medium">{format(v)}</span>
           </div>
-          <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#f0f0eb]" aria-hidden>
-            <div className="h-full rounded-full" style={{ width: `${Math.max(3, (v / max) * 100)}%`, background: shades[Math.min(i, 3)] }} />
+          <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-[#f0f0eb] shadow-[inset_0_1px_2px_rgba(20,20,20,0.06)]" aria-hidden>
+            <div className="h-full rounded-full" style={{ width: `${Math.max(3, (v / max) * 100)}%`, background: `linear-gradient(90deg, ${shades[Math.min(i + 1, 4)]}, ${shades[Math.min(i, 3)]})` }} />
           </div>
         </li>
       ))}
@@ -311,8 +369,8 @@ function Progress({ label: l, value, note }: { label: string; value: number; not
         <span className="min-w-0 truncate">{l}</span>
         <span className={`shrink-0 ${muted}`}>{note}</span>
       </div>
-      <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#f0f0eb]" aria-hidden>
-        <div className="h-full rounded-full bg-[#141414]" style={{ width: `${Math.min(100, value)}%` }} />
+      <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-[#f0f0eb] shadow-[inset_0_1px_2px_rgba(20,20,20,0.06)]" aria-hidden>
+        <div className="h-full rounded-full bg-[linear-gradient(90deg,#55554f,#141414)]" style={{ width: `${Math.min(100, value)}%` }} />
       </div>
     </div>
   );
@@ -337,9 +395,9 @@ function Table({ head, rows }: { head: string[]; rows: string[][] }) {
     <div className="overflow-x-auto">
       <table className="w-full border-collapse text-left text-[0.78rem]">
         <thead>
-          <tr className="border-b border-[#e6e6e0]">
+          <tr className="border-b border-[#e6e6e0] bg-[#fafaf8]">
             {head.map((h, i) => (
-              <th key={h} className={`pb-2 pr-3 font-mono text-[0.6rem] font-medium uppercase tracking-[0.12em] text-[#8a8a84] ${i === head.length - 1 ? "pr-0 text-right" : ""}`}>{h}</th>
+              <th key={h} className={`px-1 pb-2.5 pt-2 pr-3 font-mono text-[0.6rem] font-medium uppercase tracking-[0.12em] text-[#8a8a84] ${i === head.length - 1 ? "pr-0 text-right" : ""}`}>{h}</th>
             ))}
           </tr>
         </thead>
@@ -347,9 +405,9 @@ function Table({ head, rows }: { head: string[]; rows: string[][] }) {
           {rows.map((row) => (
             <tr key={row.join("|")}>
               {row.map((cell, i) => (
-                <td key={i} className={`py-2 pr-3 align-middle ${i === 0 ? "font-medium" : "text-[#55554f]"} ${i === row.length - 1 ? "pr-0 text-right" : ""}`}>
+                <td key={i} className={`px-1 py-2.5 pr-3 align-middle ${i === 0 ? "font-medium" : "text-[#55554f]"} ${i === row.length - 1 ? "pr-0 text-right" : ""}`}>
                   {i === row.length - 1 ? (
-                    <span className="inline-block rounded-full bg-[#f0f0eb] px-2 py-0.5 text-center text-[0.68rem] font-medium leading-snug text-[#141414]">{cell}</span>
+                    <span className="inline-block rounded-full border border-[#e6e6e0] bg-[#fafaf8] px-2.5 py-1 text-center text-[0.7rem] font-medium leading-snug text-[#141414]">{cell}</span>
                   ) : cell}
                 </td>
               ))}
@@ -379,29 +437,47 @@ function Checklist({ items }: { items: [string, boolean][] }) {
 function AreaChart({ labels, a, b, aName, bName, note }: {
   labels: string[]; a: number[]; b: number[]; aName: string; bName: string; note?: string;
 }) {
-  const max = Math.max(...a, ...b) * 1.12;
-  const X = (i: number) => 34 + (i / (a.length - 1)) * 252;
-  const Y = (v: number) => 128 - (v / max) * 112;
-  const line = (vals: number[]) => vals.map((v, i) => `${X(i)},${Y(v)}`).join(" ");
+  const gid = useId().replace(/:/g, "");
+  const max = niceMax(Math.max(...a, ...b) * 1.08);
+  const X = (i: number) => 36 + (i / (a.length - 1)) * 250;
+  const Y = (v: number) => 132 - (v / max) * 116;
+  const ptsA = a.map((v, i) => [X(i), Y(v)] as const);
+  const ptsB = b.map((v, i) => [X(i), Y(v)] as const);
+  const dA = smoothPath(ptsA), dB = smoothPath(ptsB);
+  const lastX = X(a.length - 1);
+  const midY = (Y(a[a.length - 1]) + Y(b[b.length - 1])) / 2;
   return (
     <div>
       <Legend items={[aName, bName]} />
-      <svg viewBox="0 0 300 148" className="w-full" role="img" aria-label={`${aName} compared with ${bName}`}>
+      <svg viewBox="0 0 300 154" className="w-full" role="img" aria-label={`${aName} compared with ${bName}`}>
+        <defs>
+          <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#141414" stopOpacity="0.20" />
+            <stop offset="55%" stopColor="#141414" stopOpacity="0.07" />
+            <stop offset="100%" stopColor="#141414" stopOpacity="0" />
+          </linearGradient>
+        </defs>
         {[0.25, 0.5, 0.75, 1].map((f) => (
           <g key={f}>
-            <line x1="34" x2="292" y1={128 - f * 112} y2={128 - f * 112} stroke="#eeeeea" strokeDasharray="3 4" />
-            <text x="30" y={132 - f * 112} textAnchor="end" fontSize="9" fill="#b8b8b0">{Math.round(max * f)}</text>
+            <line x1="36" x2="292" y1={132 - f * 116} y2={132 - f * 116} stroke="#f0f0eb" />
+            <text x="32" y={136 - f * 116} textAnchor="end" fontSize="9.5" fill="#b8b8b0">{Math.round(max * f)}</text>
           </g>
         ))}
-        <polygon points={`34,128 ${line(a)} 286,128`} fill="#141414" opacity="0.09" />
-        <polyline points={line(a)} fill="none" stroke="#141414" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" />
-        <polyline points={line(b)} fill="none" stroke="#a8a8a0" strokeWidth="2.2" strokeDasharray="1 0" strokeLinejoin="round" strokeLinecap="round" />
-        {a.map((v, i) => <circle key={i} cx={X(i)} cy={Y(v)} r="3" fill="#fff" stroke="#141414" strokeWidth="2" />)}
-        {b.map((v, i) => <circle key={i} cx={X(i)} cy={Y(v)} r="2.6" fill="#fff" stroke="#a8a8a0" strokeWidth="2" />)}
-        <line x1={X(a.length - 1)} x2={X(a.length - 1)} y1={Y(a[a.length - 1])} y2={Y(b[b.length - 1])} stroke="#141414" strokeWidth="1" strokeDasharray="2 3" opacity="0.45" />
-        {note && <text x={X(a.length - 1) - 6} y={(Y(a[a.length - 1]) + Y(b[b.length - 1])) / 2 + 3} textAnchor="end" fontSize="10" fontWeight="600" fill="#141414">{note}</text>}
+        <line x1="36" x2="292" y1="132" y2="132" stroke="#e0e0d8" />
+        <path d={`${dA} L ${lastX},132 L 36,132 Z`} fill={`url(#${gid})`} />
+        <path d={dB} fill="none" stroke="#a8a8a0" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={dA} fill="none" stroke="#141414" strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round" />
+        {ptsA.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="3.4" fill="#fff" stroke="#141414" strokeWidth="2.2" />)}
+        {ptsB.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="3" fill="#fff" stroke="#a8a8a0" strokeWidth="2" />)}
+        <line x1={lastX} x2={lastX} y1={Y(a[a.length - 1])} y2={Y(b[b.length - 1])} stroke="#141414" strokeWidth="1" strokeDasharray="2 3" opacity="0.4" />
+        {note && (
+          <g>
+            <rect x={lastX - 108} y={midY - 11} width="100" height="21" rx="10.5" fill="#141414" />
+            <text x={lastX - 58} y={midY + 3.5} textAnchor="middle" fontSize="10" fontWeight="600" fill="#fff">{note}</text>
+          </g>
+        )}
         {labels.map((l, i) => (
-          <text key={l} x={X(i)} y="144" textAnchor="middle" fontSize="9.5" fill="#8a8a84">{l}</text>
+          <text key={l} x={X(i)} y="149" textAnchor="middle" fontSize="10" fill="#8a8a84">{l}</text>
         ))}
       </svg>
     </div>
@@ -417,8 +493,8 @@ function Funnel({ items }: { items: [string, number, string][] }) {
         <li key={name} className="flex items-center gap-3">
           <span className="w-24 shrink-0 truncate text-right text-[0.78rem] text-[#55554f] sm:w-28">{name}</span>
           <div className="flex flex-1 justify-center" aria-hidden>
-            <div className="flex h-8 items-center justify-center rounded-lg text-[0.76rem] font-semibold text-white transition-all"
-              style={{ width: `${Math.max(18, (v / max) * 100)}%`, background: shades[Math.min(i, 4)], color: i > 2 ? "#141414" : "#fff" }}>
+            <div className="flex h-9 items-center justify-center rounded-[0.65rem] text-[0.78rem] font-semibold shadow-[0_8px_18px_-12px_rgba(20,20,20,0.55)]"
+              style={{ width: `${Math.max(18, (v / max) * 100)}%`, background: `linear-gradient(90deg, ${shades[Math.min(i + 1, 5)]}, ${shades[Math.min(i, 4)]})`, color: i > 2 ? "#141414" : "#fff" }}>
               {shown}
             </div>
           </div>
@@ -431,14 +507,23 @@ function Funnel({ items }: { items: [string, number, string][] }) {
 
 /* Semicircle readiness gauge. */
 function Gauge({ value, label: l, note }: { value: number; label: string; note: string }) {
+  const gid = useId().replace(/:/g, "");
   const r = 52, arc = Math.PI * r;
   return (
     <div className="flex flex-col items-center">
-      <svg viewBox="0 0 140 84" className="w-44" role="img" aria-label={`${l}: ${value} percent`}>
+      <svg viewBox="0 0 140 88" className="w-48" role="img" aria-label={`${l}: ${value} percent`}>
+        <defs>
+          <linearGradient id={gid} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#8a8a84" />
+            <stop offset="100%" stopColor="#141414" />
+          </linearGradient>
+        </defs>
         <path d="M 18 78 A 52 52 0 0 1 122 78" fill="none" stroke="#ecece7" strokeWidth="13" strokeLinecap="round" />
-        <path d="M 18 78 A 52 52 0 0 1 122 78" fill="none" stroke="#141414" strokeWidth="13" strokeLinecap="round"
+        <path d="M 18 78 A 52 52 0 0 1 122 78" fill="none" stroke={`url(#${gid})`} strokeWidth="13" strokeLinecap="round"
           strokeDasharray={`${(value / 100) * arc} ${arc}`} />
-        <text x="70" y="66" textAnchor="middle" fontSize="26" fontWeight="650" fill="#141414">{value}%</text>
+        <text x="70" y="66" textAnchor="middle" fontSize="27" fontWeight="650" fill="#141414">{value}%</text>
+        <text x="18" y="88" textAnchor="middle" fontSize="8.5" fill="#b8b8b0">0</text>
+        <text x="122" y="88" textAnchor="middle" fontSize="8.5" fill="#b8b8b0">100</text>
       </svg>
       <p className="mt-1 text-[0.84rem] font-semibold">{l}</p>
       <p className={`mt-0.5 text-center text-[0.74rem] ${muted}`}>{note}</p>
@@ -459,7 +544,7 @@ function Gantt({ items }: { items: [string, number, number, string][] }) {
             <span className="w-24 shrink-0 truncate text-right text-[0.78rem] text-[#55554f] sm:w-32">{name}</span>
             <div className="relative h-7 flex-1 rounded-lg bg-[#f4f4f0]" aria-hidden>
               {[25, 50, 75].map((x) => <span key={x} className="absolute inset-y-0 w-px bg-white" style={{ left: `${x}%` }} />)}
-              <div className="absolute inset-y-1 flex items-center rounded-md bg-[#141414] px-2 text-[0.66rem] font-medium text-white"
+              <div className="absolute inset-y-1 flex items-center rounded-md bg-[linear-gradient(90deg,#3a3a36,#141414)] px-2 text-[0.66rem] font-medium text-white shadow-[0_8px_16px_-10px_rgba(20,20,20,0.6)]"
                 style={{ left: `${start}%`, width: `${width}%` }}>
                 <span className="truncate">{shown}</span>
               </div>
@@ -497,6 +582,13 @@ export function FinancePreview({ compact = false }: { compact?: boolean }) {
                 <p className="mt-1 text-[0.82rem] font-semibold">{v}</p>
               </div>
             ))}
+          </div>
+          <div className="mt-4 border-t border-[#f0f0eb] pt-3.5">
+            <p className="mb-2.5 text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-[#8a8a84]">Income sources · Dec</p>
+            <div className="space-y-2.5">
+              <Progress label="Salary" value={93} note="AED 18,000" />
+              <Progress label="Freelance and interest" value={7} note="AED 1,407" />
+            </div>
           </div>
         </Panel>
         <Panel title="Cashflow" sub="Demo months · AED thousands">
@@ -565,7 +657,7 @@ export function LeadCrmPreview({ compact = false }: { compact?: boolean }) {
         ["Open pipeline", "AED 267,000", "16 demo leads tracked", [148,196,267,231]],
         ["Weighted pipeline", "AED 128,050", "48% of open value, stage adjusted", 48],
         ["Won", "AED 77,000", "2 won of 3 closed", 67],
-        ["Hot leads open", "5", "4 overdue · 3 due today"],
+        ["Hot leads open", "5", "4 overdue · 3 due today", 31],
       ]} />
       <div className="grid gap-3.5 lg:grid-cols-2">
         <Panel title="Pipeline funnel" sub="Demo pipeline · 16 leads">
@@ -624,8 +716,8 @@ export function AgencyPreview() {
       actions={["Add client", "Add project", "Add task"]} period="Jan 2027"
       modules="9 databases · Clients, Projects, Tasks, Team Capacity, Invoices, Services, Meetings, SOPs, Reports · 39 views · 18 charts">
       <Kpis items={[
-        ["Active clients", "5", "8 clients tracked in total"],
-        ["Active projects", "6", "4 in progress · 2 in review"],
+        ["Active clients", "5", "8 clients tracked in total", 63],
+        ["Active projects", "6", "4 in progress · 2 in review", 60],
         ["Monthly retainers", "AED 65,000", "Recurring revenue base", [52,58,65,65]],
         ["Outstanding", "AED 88,500", "48% of AED 184,500 billed", 48],
       ]} />
@@ -642,6 +734,13 @@ export function AgencyPreview() {
             ["In progress", 4, "4"], ["In review", 2, "2"], ["Planning", 2, "2"],
             ["On hold", 1, "1"], ["Completed", 1, "1"],
           ]} />
+          <div className="mt-4 border-t border-[#f0f0eb] pt-1">
+            <Rows items={[
+              ["Active delivery", "6 projects"],
+              ["Waiting on clients", "2 projects"],
+              ["SOP library", "8 guides"],
+            ]} />
+          </div>
         </Panel>
       </div>
       <div className="grid gap-3.5 lg:grid-cols-2">
@@ -685,10 +784,10 @@ export function OnboardingPreview() {
       actions={["Add client", "Request assets", "Book kickoff"]} period="Jan 2027"
       modules="9 databases · Clients, Checklists, Intake and Assets, Meetings, Access Requests, Milestones, Communication, Templates, Settings · 36 views · 17 charts">
       <Kpis items={[
-        ["Clients tracked", "8", "6 onboarding right now"],
+        ["Clients tracked", "8", "6 onboarding right now", 75],
         ["Checklist done", "34 of 64", "Across all clients", 53],
-        ["Missing from clients", "14 items", "6 intake · 4 access"],
-        ["Overdue items", "8", "1 due today"],
+        ["Missing from clients", "14 items", "6 intake · 4 access", 22],
+        ["Overdue items", "8", "1 due today", 13],
       ]} />
       <div className="grid gap-3.5 lg:grid-cols-2">
         <Panel title="Onboarding journey" sub="8 demo clients · 6 active">
@@ -753,10 +852,10 @@ export function WebsitePlannerPreview() {
       actions={["Add project", "Add page", "Request content"]} period="Launch plan"
       modules="10 databases · Projects, Sitemap Pages, Tasks, Content, Approvals, Development and Launch Checklists, Milestones, Budget, Settings · 55 views">
       <Kpis items={[
-        ["Active projects", "2", "3 projects tracked"],
-        ["Overdue tasks", "3", "Of 14 tasks"],
-        ["Missing content", "4 items", "Of 8 content assets"],
-        ["Outstanding", "AED 12,000", "Invoiced AED 36,000"],
+        ["Active projects", "2", "3 projects tracked", 67],
+        ["Overdue tasks", "3", "Of 14 tasks", 21],
+        ["Missing content", "4 items", "Of 8 content assets", 50],
+        ["Outstanding", "AED 12,000", "Invoiced AED 36,000", 33],
       ]} />
       <div className="grid gap-3.5 lg:grid-cols-2">
         <Panel title="Build timeline" sub="Phases and completion · Demo data">
@@ -825,9 +924,9 @@ export function ContentPreview() {
       modules="9 databases · Content, Channels, Campaigns, Ideas, AI Prompts, Approvals, Assets, Performance, Settings · 45 views">
       <Kpis items={[
         ["Reach recorded", "20,000", "3 measured demo posts", [4000,6000,10000]],
-        ["Engagements", "1,966", "Across measured posts"],
+        ["Engagements", "1,966", "Across measured posts", 9.8],
         ["Engagement rate", "9.7%", "Average of 3 posts", [7.9,9.7,11.4]],
-        ["Waiting approval", "1", "2 drafts overdue"],
+        ["Waiting approval", "1", "2 drafts overdue", 10],
       ]} />
       <Panel title="Publishing week" sub="10 content items in the demo pipeline">
         <div className="grid grid-cols-7 gap-1.5">
@@ -899,8 +998,8 @@ export function EcommercePreview() {
       <Kpis items={[
         ["Launch readiness", "39%", "23 of 59 checks done", 39],
         ["Budget remaining", "AED 10,750", "Of AED 25,000 budget", 57],
-        ["Stock value", "AED 129,860", "10 demo products"],
-        ["Days to launch", "44", "Demo launch 15 Feb"],
+        ["Stock value", "AED 129,860", "10 demo products", 40],
+        ["Days to launch", "44", "Demo launch 15 Feb", 39],
       ]} />
       <div className="grid gap-3.5 lg:grid-cols-2">
         <Panel title="Budget vs actual by month" sub="AED thousands · Demo data">
@@ -964,7 +1063,7 @@ export function AiWorkflowPreview() {
       actions={["Add workflow", "Add test", "Log time saved"]} period="Example inputs"
       modules="10 databases · Workflows, Use Cases, Tools, Prompts, SOP Steps, Test Cases, Time Saved, Implementation, Owners, Settings · 38 views · 15 charts">
       <Kpis items={[
-        ["Workflows", "8", "2 ready to implement"],
+        ["Workflows", "8", "2 ready to implement", 25],
         ["Average readiness", "41.75%", "Across 8 workflows", 41.75],
         ["Hours saved", "136.83", "Example monthly inputs", [20.66,55.34,60.83]],
         ["Net value", "AED 8,160", "After AED 1,230 tool costs", [1310,3230,3620]],
@@ -1030,10 +1129,10 @@ export function StarterPreview() {
       actions={["Add task", "Add lead", "Record money"]} period="This week"
       modules="8 databases · Tasks, Mini Leads, Money Snapshot, Monthly Periods, Content, Goals, Resources, Settings · 41 views · 16 charts">
       <Kpis items={[
-        ["Open tasks", "7", "2 due today · 1 overdue"],
+        ["Open tasks", "7", "2 due today · 1 overdue", 29],
         ["Net money", "AED 14,080", "Income minus expenses", [5220,5880,2980]],
-        ["Open pipeline", "AED 26,800", "Won AED 13,500"],
-        ["Active goals", "4", "1 goal completed"],
+        ["Open pipeline", "AED 26,800", "Won AED 13,500", 33],
+        ["Active goals", "4", "1 goal completed", 20],
       ]} />
       <div className="grid gap-3.5 lg:grid-cols-2">
         <Panel title="Money in vs money out" sub="AED thousands · Demo data">
@@ -1106,8 +1205,8 @@ export function BundlePreview() {
       actions={["Start setup", "Open a system"]} period="Setup plan"
       modules="9 systems · 5 bundle databases · Setup Checklist, System Index, Version Log, Resources, Settings · 34 views · 11 charts">
       <Kpis items={[
-        ["Systems included", "9", "Business, personal, growth"],
-        ["Setup tasks done", "4 of 20", "16 open in demo plan"],
+        ["Systems included", "9", "Business, personal, growth", 100],
+        ["Setup tasks done", "4 of 20", "16 open in demo plan", 20],
         ["Week 1 setup", "100%", "Foundations complete", 100],
         ["Average setup", "23.3%", "Across 9 demo systems", 23.3],
       ]} />
@@ -1117,6 +1216,12 @@ export function BundlePreview() {
             ["Business", 4, "4"], ["Personal", 1, "1"], ["Marketing", 1, "1"],
             ["Commerce", 1, "1"], ["Automation", 1, "1"], ["Starter", 1, "1"],
           ]} />
+          <div className="mt-4 border-t border-[#f0f0eb] pt-1">
+            <Rows items={[
+              ["Setup order", "20 guided tasks"],
+              ["Duplicate links", "At checkout only"],
+            ]} />
+          </div>
         </Panel>
         <Panel title="Setup progress by system" sub="Demo setup plan">
           <div className="space-y-3.5">
@@ -1158,23 +1263,23 @@ export function BundlePreview() {
  */
 function CoverShell({ title, kpis, spark, sparkLabel, children }: { title: string; kpis: [string, string][]; spark?: number[]; sparkLabel?: string; children: ReactNode }) {
   return (
-    <div className={`flex h-full flex-col bg-[#fafaf8] p-4 ${ink} sm:p-5`}>
+    <div className={`flex h-full flex-col bg-[linear-gradient(180deg,#fdfdfc_0%,#f6f6f2_100%)] p-4 [font-variant-numeric:tabular-nums] ${ink} sm:p-5`}>
       <div className="flex items-start justify-between gap-3">
         <p className={label}>Notion template</p>
         <span className="rounded-full border border-[#d8d8d2] bg-white px-2 py-0.5 font-mono text-[0.54rem] uppercase tracking-[0.12em] text-[#6f6f6a]">Preview · Demo</span>
       </div>
-      <p className="font-display mt-1.5 max-w-[20ch] text-[1.28rem] leading-[1.12]">{title}</p>
-      <div className="mt-2.5 grid grid-cols-2 gap-2">
+      <p className="font-display mt-1.5 max-w-[22ch] text-[1.22rem] leading-[1.1] tracking-[-0.01em]">{title}</p>
+      <div className="mt-3 grid grid-cols-2 gap-2">
         {kpis.map(([k, v]) => (
-          <div key={k} className="min-w-0 rounded-lg border border-[#e6e6e0] bg-white px-3 py-2">
+          <div key={k} className="min-w-0 rounded-[0.8rem] border border-[#e7e7e0] bg-white px-3 py-2.5 shadow-[0_10px_24px_-20px_rgba(20,20,20,0.4)]">
             <p className={label}>{k}</p>
-            <p className="mt-1 truncate text-[0.95rem] font-semibold leading-none">{v}</p>
+            <p className="mt-1 truncate text-[1rem] font-semibold leading-none tracking-[-0.01em]">{v}</p>
           </div>
         ))}
       </div>
-      <div className="mt-auto rounded-xl border border-[#e6e6e0] bg-white p-3 pt-2.5 shadow-[0_10px_28px_-22px_rgba(20,20,20,0.4)]">{children}</div>
+      <div className="mt-2.5 flex-1 rounded-[0.9rem] border border-[#e7e7e0] bg-white p-3 pt-2.5 shadow-[0_16px_34px_-26px_rgba(20,20,20,0.45)]">{children}</div>
       {spark && (
-        <div className="mt-2 flex items-center justify-between gap-3 rounded-xl border border-[#e6e6e0] bg-white px-3 py-2">
+        <div className="mt-2.5 flex items-center justify-between gap-3 rounded-[0.9rem] border border-[#e7e7e0] bg-white px-3 py-1.5">
           <span className={label}>{sparkLabel}</span>
           <Spark values={spark} />
         </div>
@@ -1187,9 +1292,9 @@ function MiniBars({ values, labels }: { values: number[]; labels: string[] }) {
   const max = Math.max(...values);
   return (
     <div aria-hidden>
-      <div className="flex h-16 items-end gap-2">
+      <div className="flex h-[4.2rem] items-end gap-2 border-b border-[#e6e6e0]">
         {values.map((v, i) => (
-          <div key={i} className={`flex-1 rounded-t ${i === values.length - 1 ? "bg-[#141414]" : "bg-[#c9c9c2]"}`}
+          <div key={i} className={`flex-1 rounded-t-[5px] ${i === values.length - 1 ? "bg-[linear-gradient(180deg,#2b2b2b,#141414)]" : "bg-[linear-gradient(180deg,#d8d8d0,#bfbfb5)]"}`}
             style={{ height: `${Math.max(8, (v / max) * 100)}%` }} />
         ))}
       </div>
