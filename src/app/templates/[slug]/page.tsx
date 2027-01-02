@@ -96,8 +96,8 @@ export default async function TemplatePage({ params }: Params) {
               ← All templates
             </Link>
           </Reveal>
-          <div className="mt-8 grid items-start gap-12 pb-20 md:pb-28 lg:grid-cols-12">
-            <div className="lg:col-span-6">
+          <div className="mt-8 grid grid-cols-1 items-start gap-12 pb-20 md:pb-28 lg:grid-cols-12">
+            <div className="min-w-0 lg:col-span-6">
               <p className="eyebrow text-stone">
                 {t.category} · Notion template{t.flagship ? " · Flagship" : ` · Build ${String(t.buildOrder).padStart(2, "0")} of ${templates.length}`} · {statusLabel(t)}
               </p>
@@ -120,14 +120,14 @@ export default async function TemplatePage({ params }: Params) {
                   {buyable
                     ? "Secure checkout with our payment provider. Your Notion duplicate link and setup guide arrive by email instantly."
                     : isFinance
-                      ? "Built in Notion (V3, monochrome) and now in visual QA and final polish. Join the waitlist and we will send the launch link first, with launch pricing held for waitlist members. No checkout is open yet."
+                      ? "Built in Notion (monochrome graph dashboard) and now in visual QA. Join the waitlist and we will send the launch link first. No checkout is open yet and the launch price is still to confirm."
                       : isLeadCrm
-                        ? "Built in Notion (monochrome) and now in visual QA and final polish. Join the waitlist and we will send the launch link first. No checkout is open yet and the launch price is still to confirm."
+                        ? "Built in Notion (monochrome graph dashboard and Reports) and now in visual QA. Join the waitlist and we will send the launch link first. No checkout is open yet and the launch price is still to confirm."
                         : `In the build queue at position ${String(t.buildOrder).padStart(2, "0")} of ${templates.length}. This page is a preview of the planned system, not a finished product. Join the waitlist and we will send the launch link when its Notion build passes QA.`}
                 </p>
               </Reveal>
             </div>
-            <Reveal delay={0.1} className="group lg:col-span-6">
+            <Reveal delay={0.1} className="group min-w-0 lg:col-span-6">
               {isFinance ? (
                 <FinanceDashboardPreview />
               ) : isLeadCrm ? (
@@ -137,9 +137,9 @@ export default async function TemplatePage({ params }: Params) {
               )}
               <p className="mt-4 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-stone">
                 {isFinance
-                  ? "Monochrome dashboard preview matching Notion V3 · Example demo data · Duplicate link at launch"
+                  ? "Monochrome graph dashboard preview mockup, not a screenshot · Labelled demo data · Duplicate link at launch"
                   : isLeadCrm
-                    ? "Monochrome CRM dashboard preview · Labelled demo QA data · Duplicate link at launch"
+                    ? "Monochrome CRM graph dashboard preview mockup, not a screenshot · Labelled demo data · Duplicate link at launch"
                     : "Planned system preview mockup · Built in queue order · Duplicate link at launch"}
               </p>
             </Reveal>
@@ -199,13 +199,13 @@ export default async function TemplatePage({ params }: Params) {
               ? [
                   ["Duplicate at launch", "When checkout opens, click your private duplicate link and choose your Notion workspace. Practise first with the labelled demo leads."],
                   ["Set up pipeline & owners", "Rename stages and sources for your business, assign owners, and set the follow-up rhythm with the setup guide open beside you."],
-                  ["Work the queue", "Start each day with hot and overdue follow-ups, then use the weekly pipeline review to see open, weighted and won value."],
+                  ["Work the queue", "Start each day with hot and overdue follow-ups, then use Reports to see monthly won revenue, calls and open, weighted and won value."],
                 ]
               : isFinance
               ? [
                   ["Duplicate", "Click your private duplicate link after checkout and choose your Notion workspace. Practise first in the separated demo workspace."],
                   ["Set up accounts & currency", "Add your accounts, opening balances, categories, budgets and reporting currency with the onboarding guide open beside you."],
-                  ["Record & review", "Add transactions in seconds with quick actions, then use the monthly report to see income, spending, savings rate and budget performance."],
+                  ["Record & review", "Use Add Income, Add Expense and Add Transfer quick actions, then open Monthly Review and Analytics to see the donut, month cards, savings trend and budget versus actual."],
                 ]
               : [
                   ["Duplicate", "Click your private duplicate link after checkout and choose your Notion workspace."],

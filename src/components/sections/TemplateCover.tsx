@@ -50,35 +50,51 @@ const panel = "border border-line bg-bone/70";
 function Motif({ motif }: { motif: TemplateMotif }) {
   switch (motif) {
     case "pipeline":
-      /* Lead CRM dashboard hub: Greyline monochrome, labelled demo QA figures. */
+      /* Lead CRM graph dashboard: monochrome, labelled demo QA figures. */
       return (
-        <div className="flex h-full flex-col gap-2.5 bg-[#0f0f0f] p-3 text-[#fefefe] sm:p-4">
+        <div className="flex h-full flex-col gap-2 overflow-hidden bg-[#0f0f0f] p-2.5 text-[#fefefe] sm:p-4">
           <div className="flex items-center justify-between gap-3">
-            <span className="font-display text-base leading-none sm:text-lg">Every lead, owned.</span>
+            <span className="font-display text-[0.95rem] leading-none sm:text-lg">Every lead, graphed.</span>
             <span className="shrink-0 rounded-full border border-[#8a8a8a] bg-[#1a1a1a] px-2 py-0.5 font-mono text-[0.5rem] uppercase tracking-[0.1em] text-[#c2c2c2]">
-              Demo QA
+              Preview · Demo
             </span>
+          </div>
+          <div className="grid grid-cols-5 gap-1">
+            {["Dash", "Pipe", "Follow", "Reports", "Review"].map((item, i) => (
+              <span key={item} className={`truncate px-1 py-1 text-center font-mono text-[0.45rem] uppercase tracking-[0.06em] ${i === 0 ? "bg-[#fefefe] text-[#0f0f0f]" : "border border-[#262626] text-[#c2c2c2]"}`}>
+                {item}
+              </span>
+            ))}
           </div>
           <div className="grid grid-cols-3 gap-2">
             {[["Open", "267,000"], ["Weighted", "128,050"], ["Won", "77,000"]].map(([label, value]) => (
-              <div key={label} className="min-w-0 border border-[#262626] bg-bone p-2.5">
+              <div key={label} className="min-w-0 border border-[#262626] bg-bone p-2 sm:p-2.5">
                 <span className="block truncate font-mono text-[0.5rem] uppercase tracking-[0.1em] text-[#8a8a8a]">{label} · AED</span>
-                <span className="font-display mt-1 block truncate text-sm leading-none sm:text-lg">{value}</span>
+                <span className="font-display mt-1 block truncate text-[0.8rem] leading-none sm:text-lg">{value}</span>
               </div>
             ))}
           </div>
-          <div className="grid flex-1 grid-cols-4 gap-2">
-            {["New", "Contacted", "Quoted", "Won"].map((col, i) => (
-              <div key={col} className="flex min-w-0 flex-col gap-1.5 border border-[#262626] bg-bone p-2">
-                <span className="truncate font-mono text-[0.48rem] uppercase tracking-[0.08em] text-[#8a8a8a]">{col}</span>
-                {Array.from({ length: 3 - (i % 2) }).map((_, j) => (
-                  <span key={j} className={`block h-4 w-full sm:h-5 ${j === 0 && i < 2 ? "bg-[#fefefe]" : "bg-[#3a3a3a]"}`} />
-                ))}
-              </div>
-            ))}
+          <div className="grid min-h-0 flex-1 grid-cols-5 gap-2 overflow-hidden">
+            <div className="col-span-2 flex items-end gap-1 border border-[#262626] bg-bone p-2.5">
+              {[42, 58, 50, 76, 100].map((h, i) => (
+                <span key={i} className={`flex-1 ${i === 4 ? "bg-[#fefefe]" : "bg-[#8a8a8a]"}`} style={{ height: `${h}%` }} />
+              ))}
+            </div>
+            <div className="col-span-2 border border-[#262626] bg-bone p-2.5">
+              <svg viewBox="0 0 100 60" className="h-full w-full" preserveAspectRatio="none" aria-hidden>
+                <polyline points="2,48 26,36 50,42 74,22 98,10" fill="none" stroke="#fefefe" strokeWidth="2.5" />
+              </svg>
+            </div>
+            <div className="flex items-center justify-center border border-[#262626] bg-bone p-2">
+              <svg viewBox="0 0 80 80" className="h-9 w-9 shrink-0 -rotate-90 sm:h-14 sm:w-14" aria-hidden>
+                <circle cx="40" cy="40" r="32" fill="none" stroke="#262626" strokeWidth="13" />
+                <circle cx="40" cy="40" r="32" fill="none" stroke="#fefefe" strokeWidth="13" strokeDasharray="78 201" />
+                <circle cx="40" cy="40" r="32" fill="none" stroke="#8a8a8a" strokeWidth="13" strokeDasharray="58 201" strokeDashoffset="-78" />
+              </svg>
+            </div>
           </div>
-          <span className="font-mono text-[0.5rem] uppercase tracking-[0.1em] text-[#8a8a8a]">
-            5 hot leads · 4 overdue follow-ups
+          <span className="hidden shrink-0 font-mono text-[0.5rem] uppercase tracking-[0.1em] text-[#8a8a8a] sm:block">
+            Quick Add · Capture / Follow up / Sell · 16 grey charts
           </span>
         </div>
       );
@@ -147,41 +163,48 @@ function Motif({ motif }: { motif: TemplateMotif }) {
         </div>
       );
     case "finance":
-      /* Flagship Personal Finance dashboard: Greyline monochrome, matching Notion V3. */
+      /* Flagship Personal Finance graph dashboard: monochrome, demo QA totals. */
       return (
-        <div className="flex h-full flex-col gap-2.5 bg-[#0f0f0f] p-3 text-[#fefefe] sm:p-4">
+        <div className="flex h-full flex-col gap-2.5 bg-[#0f0f0f] p-2.5 text-[#fefefe] sm:p-4">
           <div className="flex items-center justify-between gap-3">
-            <span className="font-display text-base leading-none sm:text-lg">Your money, at a glance.</span>
-            <span className="rounded-full border border-[#8a8a8a] bg-[#1a1a1a] px-2 py-0.5 font-mono text-[0.5rem] uppercase tracking-[0.1em] text-[#c2c2c2]">
-              AED · USD · INR
+            <span className="font-display text-[0.95rem] leading-none sm:text-lg">Your money, graphed.</span>
+            <span className="shrink-0 rounded-full border border-[#8a8a8a] bg-[#1a1a1a] px-2 py-0.5 font-mono text-[0.5rem] uppercase tracking-[0.1em] text-[#c2c2c2]">
+              Preview · Demo
             </span>
           </div>
           <div className="grid grid-cols-3 gap-2">
-            {[["Balance", "48,250"], ["Saved", "35%"], ["Budget left", "6,580"]].map(([label, value]) => (
-              <div key={label} className="border border-[#262626] bg-bone p-2.5">
-                <span className="block font-mono text-[0.5rem] uppercase tracking-[0.1em] text-[#8a8a8a]">{label}</span>
-                <span className="font-display mt-1 block text-base leading-none sm:text-xl">{value}</span>
+            {[["Income", "19,407"], ["Expenses", "6,432.24"], ["Net saved", "12,974.76"]].map(([label, value]) => (
+              <div key={label} className="min-w-0 border border-[#262626] bg-bone p-2 sm:p-2.5">
+                <span className="block truncate font-mono text-[0.5rem] uppercase tracking-[0.1em] text-[#8a8a8a]">{label} · AED</span>
+                <span className="font-display mt-1 block truncate text-[0.8rem] leading-none sm:text-lg">{value}</span>
               </div>
             ))}
           </div>
-          <div className="grid flex-1 grid-cols-5 gap-2">
-            <div className="col-span-3 flex items-end gap-1.5 border border-[#262626] bg-bone p-2.5">
-              {[45, 62, 55, 78, 70, 95].map((h, i) => (
-                <span key={i} className="flex h-full flex-1 items-end justify-center gap-0.5">
-                  <span className="w-1.5 bg-[#fefefe] sm:w-2" style={{ height: `${h}%` }} />
-                  <span className="w-1.5 bg-[#8a8a8a] sm:w-2" style={{ height: `${Math.round(h * 0.68)}%` }} />
+          <div className="grid min-h-0 flex-1 grid-cols-5 gap-2 overflow-hidden">
+            <div className="flex items-center justify-center border border-[#262626] bg-bone p-2">
+              <svg viewBox="0 0 80 80" className="h-9 w-9 shrink-0 -rotate-90 sm:h-14 sm:w-14" aria-hidden>
+                <circle cx="40" cy="40" r="32" fill="none" stroke="#262626" strokeWidth="13" />
+                <circle cx="40" cy="40" r="32" fill="none" stroke="#fefefe" strokeWidth="13" strokeDasharray="84 201" />
+                <circle cx="40" cy="40" r="32" fill="none" stroke="#8a8a8a" strokeWidth="13" strokeDasharray="54 201" strokeDashoffset="-84" />
+              </svg>
+            </div>
+            <div className="col-span-2 flex items-end gap-1 border border-[#262626] bg-bone p-2.5">
+              {[62, 74, 68, 86, 100].map((h, i) => (
+                <span key={i} className="flex h-full flex-1 flex-col justify-end">
+                  <span className="w-full bg-[#8a8a8a]" style={{ height: `${Math.round(h * 0.4)}%` }} />
+                  <span className="w-full bg-[#fefefe]" style={{ height: `${Math.round(h * 0.6)}%` }} />
                 </span>
               ))}
             </div>
-            <div className="col-span-2 flex flex-col justify-center gap-2.5 border border-[#262626] bg-bone p-2.5">
-              {[72, 45, 88].map((pct) => (
-                <span key={pct} className="block h-1.5 bg-[#262626]">
-                  <span className="block h-full bg-[#fefefe]" style={{ width: `${pct}%` }} />
-                </span>
-              ))}
-              <span className="font-mono text-[0.5rem] uppercase tracking-[0.1em] text-[#8a8a8a]">Goals</span>
+            <div className="col-span-2 border border-[#262626] bg-bone p-2.5">
+              <svg viewBox="0 0 100 60" className="h-full w-full" preserveAspectRatio="none" aria-hidden>
+                <polyline points="2,50 26,40 50,44 74,26 98,10" fill="none" stroke="#fefefe" strokeWidth="2.5" />
+              </svg>
             </div>
           </div>
+          <span className="hidden shrink-0 font-mono text-[0.5rem] uppercase tracking-[0.1em] text-[#8a8a8a] sm:block">
+            Donut · Month cards · Budget vs actual · Quick actions
+          </span>
         </div>
       );
     case "workflow":

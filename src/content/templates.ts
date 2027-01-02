@@ -93,9 +93,9 @@ export const templates: Template[] = [
   {
     slug: "personal-finance-management-system",
     name: "Personal Finance Management System",
-    tagline: "Your whole financial life in one Notion dashboard: balances, budgets, goals, debts and multi-currency reports.",
+    tagline: "Your whole financial life in one Notion graph dashboard: expense donut, monthly cards, budgets, goals, debts and multi-currency reports.",
     description:
-      "A premium personal finance system built entirely in Notion: dashboard with KPI cards and charts, one connected transaction ledger, accounts, budgets, savings goals, debts, recurring payments, monthly reports and an optional investments module. AED reporting by default, with USD, INR and GBP kept in their original currency and converted at the rate stored on each transaction.",
+      "A premium personal finance system built entirely in Notion and now in visual QA: a graph dashboard with an expense donut and live total, monthly dashboard cards, income versus expenses and savings trend charts side by side, budget versus actual views, and income and expense tables next to each other. One connected transaction ledger feeds accounts, budgets, savings goals, debts, recurring payments, investments and an Analytics page with 13 grey charts. AED reporting by default, with USD, INR and GBP kept in their original currency and converted at the rate stored on each transaction.",
     category: "Finance",
     price: 79,
     compareAt: 129,
@@ -112,19 +112,20 @@ export const templates: Template[] = [
       "Anyone managing AED with USD, INR or GBP spending on the side",
     ],
     inside: [
-      "Dashboard: total balance, income, expenses, net savings, savings rate, remaining budget and debt",
-      "Charts: income versus expenses, category breakdown, savings trend, budget versus actual",
-      "Transactions ledger: income, expenses, transfers, refunds, debt repayments, investments",
-      "Accounts, categories and budgets with remaining-amount and percentage-used indicators",
-      "Savings goals with progress bars, debts and loans, recurring payments and monthly reports",
+      "Graph dashboard: expense donut with live total, net total callout and 22 dashboard views with 5 charts",
+      "Monthly dashboard cards gallery, so each month opens as its own summary card",
+      "Income versus expenses stacked columns beside a savings trend line chart",
+      "Budget actual bar chart with a budget versus actual table under it",
+      "Income and expenses tables side by side, fed by one connected transaction ledger",
+      "Quick actions: Add Income, Add Expense, Add Transfer and Monthly Review",
+      "Goals, recurring payments, accounts, debts and investments, plus Analytics with 13 grey charts",
       "Multi-currency: original amount and stored exchange rate preserved on every transaction",
-      "Optional investments module with manual valuations and profit or loss",
-      "Onboarding guide, help pages and a separated demo workspace with sample data",
+      "Onboarding guide, help pages and a separated demo workspace with labelled sample data",
     ],
     includes: [
       "Notion template (duplicate to your workspace at launch)",
       "Onboarding and setup guide with worked examples",
-      "Demo workspace with sample data, kept separate from your records",
+      "Demo workspace with labelled sample data, kept separate from your records",
       "Free updates to this template",
     ],
   },
@@ -132,9 +133,9 @@ export const templates: Template[] = [
   {
     slug: "lead-crm-follow-up-system",
     name: "Lead CRM & Follow-Up System",
-    tagline: "Every lead captured, owned and followed up. Nothing slips.",
+    tagline: "Every lead captured, owned and followed up from one graph dashboard. Nothing slips.",
     description:
-      "A complete Notion CRM for small teams, now built in Notion and in visual QA: capture enquiries, assign an owner, see the pipeline at a glance and never miss a follow-up again. The build connects 8 databases with 40 views and 13 charts, tested with 16 clearly labelled demo leads.",
+      "A complete Notion CRM for small teams, now built in Notion and in visual QA: a five column navigation hub with grouped Quick Add, pipeline revenue explained on the dashboard, monthly pipeline and leads charts side by side, source and stage charts, follow-ups, hot leads, a pipeline board, calls calendar and recent activity. A Reports page adds won revenue and calls charts with overdue, hot and recent action lists. Across the dashboard and Reports there are 28 views and 16 grey charts, tested with clearly labelled demo leads.",
     category: "CRM & Leads",
     price: 49,
     compareAt: 79,
@@ -145,13 +146,14 @@ export const templates: Template[] = [
     featured: true,
     whoFor: ["Service businesses taking enquiries by form, WhatsApp and email", "Small sales teams without a full CRM yet", "Founders who are the follow-up system"],
     inside: [
-      "Dashboard hub: open pipeline, weighted pipeline, won value, hot leads and overdue follow-ups at a glance",
-      "Pipeline board: New, Contacted, Quoted, Won and Lost, with owners and next actions",
-      "Follow-up queue sorted by next action date, with overdue items surfaced first",
-      "Lead score, source tracking and pipeline value in AED",
-      "8 connected databases, 40 working views and 13 charts across the system",
-      "Weekly pipeline review dashboard and message templates for first reply, quote chase and reactivation",
-      "Demo QA workspace with 16 labelled demo leads, kept separate from your real pipeline",
+      "Five column navigation hub with left Quick Add grouped as Capture, Follow up and Sell",
+      "Pipeline revenue callout explaining open, weighted and won value in plain words",
+      "Monthly pipeline value columns beside a monthly leads line chart",
+      "Lead source donut and pipeline stage chart, with follow-ups and hot leads surfaced",
+      "Pipeline board, calls calendar and recent activity on the dashboard",
+      "Reports: monthly won revenue columns beside a monthly calls line, plus overdue, hot and recent action lists",
+      "28 views across the dashboard and Reports, with 16 grey charts",
+      "Owners, next actions, lead score and source tracking, tested with labelled demo leads kept separate from your real pipeline",
     ],
     includes: [
       "Notion template (duplicate to your workspace at launch)",
@@ -340,7 +342,7 @@ export function waitlistHref(t: Template): string {
 export const personalFinanceFaqs = [
   {
     q: "Is this only an expense tracker?",
-    a: "No. Expenses are one part of a connected system: accounts, income, budgets, savings goals, debts, recurring payments, monthly reports and optional investments all read from the same transaction ledger, with a dashboard of KPI cards and charts on top.",
+    a: "No. Expenses are one part of a connected system: accounts, income, budgets, savings goals, debts, recurring payments and optional investments all read from the same transaction ledger. On top sits a graph dashboard with an expense donut and live total, monthly cards, income versus expenses and savings trend charts, budget versus actual views, and an Analytics page with 13 grey charts. Demo QA figures read AED 19,407 income, AED 6,432.24 net expenses and AED 12,974.76 net savings.",
   },
   {
     q: "How does multi-currency work?",
@@ -368,7 +370,7 @@ export const leadCrmFaqs = [
   },
   {
     q: "What is built inside it?",
-    a: "A dashboard hub connected to 8 databases, with 40 views and 13 charts: pipeline board, follow-up queue, owners, next actions, lead score, source tracking and a weekly pipeline review. The build was tested with 16 clearly labelled demo leads showing AED 267,000 open pipeline, AED 128,050 weighted pipeline and AED 77,000 won in demo data.",
+    a: "A five column navigation hub with grouped Quick Add, a pipeline revenue explanation callout, monthly pipeline value and monthly leads charts side by side, a source donut, stage chart, follow-ups, hot leads, pipeline board, calls calendar and recent activity. Reports adds monthly won revenue and monthly calls charts with overdue, hot and recent action lists. That is 28 views across the dashboard and Reports with 16 grey charts, tested with labelled demo leads showing AED 267,000 open pipeline, AED 128,050 weighted pipeline and AED 77,000 won in demo data.",
   },
   {
     q: "Are the pipeline figures on this page real client results?",

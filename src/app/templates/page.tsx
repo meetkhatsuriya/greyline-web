@@ -71,8 +71,8 @@ export default function TemplatesPage() {
 
       {/* Flagship: Personal Finance Management System */}
       <section className="grain overflow-hidden border-b border-line bg-bone" aria-label="Flagship template: Personal Finance Management System">
-        <div className="container-x relative z-[2] grid items-center gap-12 py-20 md:py-28 lg:grid-cols-12">
-          <div className="lg:col-span-5">
+        <div className="container-x relative z-[2] grid grid-cols-1 items-center gap-12 py-20 md:py-28 lg:grid-cols-12">
+          <div className="min-w-0 lg:col-span-5">
             <SectionLabel index="01">Flagship template</SectionLabel>
             <Reveal as="h2" className="font-display mt-8 text-[clamp(2.05rem,1.5rem+3vw,4.4rem)] leading-[1.08]">
               Personal Finance
@@ -80,9 +80,10 @@ export default function TemplatesPage() {
               <span className="italic text-ash">Management System.</span>
             </Reveal>
             <Reveal as="p" className="mono-note mt-8 max-w-[520px]">
-              {finance.tagline} Dashboard KPI cards, income versus expenses and category charts,
-              budgets, goals, debts, recurring payments and monthly reports, connected to one
-              transaction ledger. AED reporting with USD, INR and GBP kept original.
+              {finance.tagline} Expense donut with live total, monthly cards, income versus
+              expenses beside a savings trend line, budget versus actual, and income and expense
+              tables side by side. Analytics adds 13 grey charts. AED reporting with USD, INR and
+              GBP kept original.
             </Reveal>
             <Reveal className="mt-8">
               <TemplatePrice template={finance} />
@@ -92,10 +93,10 @@ export default function TemplatesPage() {
               <Button href={`/templates/${finance.slug}`} variant="outline">See the dashboard</Button>
             </Reveal>
             <p className="mono-note mt-5 max-w-md">
-              Built in Notion (V3, monochrome) and now in visual QA and final polish. Preview shows example demo data, clearly labelled. We will open checkout only when the build is ready to use every day.
+              Built in Notion (monochrome graph dashboard, 22 dashboard views and 5 charts) and now in visual QA. Preview is a drawn mockup with labelled demo data, not a screenshot. Checkout stays closed and the launch price is still to confirm.
             </p>
           </div>
-          <Reveal delay={0.08} className="lg:col-span-7">
+          <Reveal delay={0.08} className="min-w-0 lg:col-span-7">
             <Link href={`/templates/${finance.slug}`} data-cursor="view" className="group block" aria-label="Personal Finance Management System: view template">
               <FinanceDashboardPreview compact />
             </Link>
@@ -105,13 +106,13 @@ export default function TemplatesPage() {
 
       {/* Build 02: Lead CRM and Follow-Up System */}
       <section className="overflow-hidden border-b border-line bg-paper" aria-label="Lead CRM and Follow-Up System template">
-        <div className="container-x grid items-center gap-12 py-20 md:py-28 lg:grid-cols-12">
-          <Reveal delay={0.08} className="order-2 lg:order-1 lg:col-span-7">
+        <div className="container-x grid grid-cols-1 items-center gap-12 py-20 md:py-28 lg:grid-cols-12">
+          <Reveal delay={0.08} className="order-2 min-w-0 lg:order-1 lg:col-span-7">
             <Link href={`/templates/${leadCrm.slug}`} data-cursor="view" className="group block" aria-label="Lead CRM and Follow-Up System: view template">
               <LeadCrmDashboardPreview compact />
             </Link>
           </Reveal>
-          <div className="order-1 lg:order-2 lg:col-span-5">
+          <div className="order-1 min-w-0 lg:order-2 lg:col-span-5">
             <SectionLabel index="02">Build 02 · Built in Notion · Visual QA</SectionLabel>
             <Reveal as="h2" className="font-display mt-8 text-[clamp(2.05rem,1.5rem+3vw,4.4rem)] leading-[1.08]">
               Lead CRM &amp;
@@ -119,8 +120,9 @@ export default function TemplatesPage() {
               <span className="italic text-ash">Follow-Up System.</span>
             </Reveal>
             <Reveal as="p" className="mono-note mt-8 max-w-[520px]">
-              {leadCrm.tagline} Dashboard hub, pipeline board, follow-up queue, owners, lead
-              score and source tracking across 8 connected databases, 40 views and 13 charts.
+              {leadCrm.tagline} Five column navigation hub, grouped Quick Add, monthly pipeline
+              and leads charts side by side, source donut, stage chart, pipeline board and a
+              Reports page. 28 views across dashboard and Reports, with 16 grey charts.
             </Reveal>
             <Reveal className="mt-8">
               <TemplatePrice template={leadCrm} />
@@ -130,9 +132,9 @@ export default function TemplatesPage() {
               <Button href={`/templates/${leadCrm.slug}`} variant="outline">See the dashboard</Button>
             </Reveal>
             <p className="mono-note mt-5 max-w-md">
-              Built in Notion and now in visual QA and final polish. Preview figures are labelled
-              demo QA data from 16 sample leads. No checkout is open yet and the launch price is
-              still to confirm, so the waitlist is the way in.
+              Built in Notion and now in visual QA. Preview is a drawn mockup with labelled demo
+              QA figures, not a screenshot. No checkout is open yet and the launch price is still
+              to confirm, so the waitlist is the way in.
             </p>
           </div>
         </div>

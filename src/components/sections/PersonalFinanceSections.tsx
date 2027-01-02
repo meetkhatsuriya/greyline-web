@@ -3,13 +3,13 @@ import SectionLabel from "@/components/ui/SectionLabel";
 
 /**
  * Rich product sections for the flagship Personal Finance Management
- * System template. Honest by design: built in Notion V3, in visual QA,
- * example demo figures,
+ * System template. Honest by design: built in Notion, in visual QA,
+ * labelled demo figures,
  * no live exchange-rate or bank-sync claims.
  */
 
 const modules = [
-  ["Dashboard", "KPI cards, charts, quick actions, recent activity, goals and monthly summary on one calm home page."],
+  ["Graph Dashboard", "Expense donut with live total, net total callout, monthly cards gallery and quick actions across 22 dashboard views with 5 charts."],
   ["Transactions", "One central ledger for income, expenses, transfers, refunds, debt repayments and investment contributions."],
   ["Accounts", "Cash, bank, savings, credit cards, wallets and investment accounts, each with its own currency and balance."],
   ["Categories", "Structured income and expense categories you can rename or extend, with monthly totals per category."],
@@ -17,21 +17,21 @@ const modules = [
   ["Savings Goals", "Target, saved, remaining and progress bars for emergency fund, travel, purchases and more."],
   ["Debts & Loans", "Original amount, outstanding balance, interest rate, due date and monthly payment tracking."],
   ["Recurring Payments", "Subscriptions and repeat bills with next payment dates and monthly and annual totals."],
-  ["Monthly Reports", "Income, expenses, net savings, savings rate, budget performance and previous-month comparison."],
+  ["Monthly Review & Analytics", "Monthly dashboard cards plus an Analytics page with 13 grey charts for income, spending, savings and budget performance."],
   ["Investments", "Optional module for assets, quantity, purchase price, manual valuation and profit or loss."],
   ["Currency Settings", "AED reporting by default, with USD, INR and GBP supported and room to add your own currencies."],
   ["Help & Onboarding", "Start-here guide, first-transaction walkthrough, chart explanations and a separated demo workspace."],
 ];
 
 const charts = [
-  "Monthly income versus expenses",
-  "Expense breakdown by category",
-  "Monthly savings trend and savings rate",
-  "Budget versus actual spending",
-  "Income sources breakdown",
-  "Expense trends over time",
-  "Account balance summaries",
-  "Debt reduction and goal progress",
+  "Expense donut with live total and net total callout",
+  "Monthly dashboard cards gallery",
+  "Income versus expenses stacked columns",
+  "Savings trend line beside the stacked columns",
+  "Budget actual bar chart and budget versus actual table",
+  "Income and expenses tables side by side",
+  "Analytics page with 13 grey charts",
+  "Goals, recurring, accounts, debt and investments views",
 ];
 
 export default function PersonalFinanceSections() {
@@ -47,7 +47,7 @@ export default function PersonalFinanceSections() {
           </Reveal>
           <Reveal as="p" className="mono-note mt-8 max-w-2xl">
             Twelve connected modules share one transaction ledger, so you enter each payment once and
-            the dashboard, budgets, goals and reports update from the same records. Transfers between
+            the graph dashboard, budgets, goals and Analytics update from the same records. Transfers between
             your own accounts never inflate income, and refunds reduce expenses instead of pretending
             to be earnings.
           </Reveal>
