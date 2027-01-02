@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import TemplateCover from "@/components/sections/TemplateCover";
 import FinanceDashboardPreview from "@/components/sections/FinanceDashboardPreview";
+import LeadCrmDashboardPreview from "@/components/sections/LeadCrmDashboardPreview";
 import PersonalFinanceSections from "@/components/sections/PersonalFinanceSections";
 import TemplateCard, { TemplateBuyButton, TemplatePrice } from "@/components/sections/TemplateCard";
 import Faq from "@/components/sections/Faq";
@@ -10,7 +11,7 @@ import Reveal from "@/components/motion/Reveal";
 import Button from "@/components/ui/Button";
 import SectionLabel from "@/components/ui/SectionLabel";
 import JsonLd from "@/components/seo/JsonLd";
-import { checkoutFor, isBuyable, personalFinanceFaqs, statusLabel, templateFaqs, templates } from "@/content/templates";
+import { checkoutFor, isBuyable, leadCrmFaqs, personalFinanceFaqs, statusLabel, templateFaqs, templates } from "@/content/templates";
 import { pageMeta } from "@/lib/metadata";
 import { site } from "@/lib/site";
 
@@ -38,6 +39,8 @@ export default async function TemplatePage({ params }: Params) {
   const t = templates[idx];
   const buyable = isBuyable(t);
   const isFinance = t.slug === "personal-finance-management-system";
+  const isLeadCrm = t.slug === "lead-crm-follow-up-system";
+  const isBuilt = t.status !== "build-queue";
   const related = [...templates]
     .filter((x) => x.slug !== t.slug)
     .sort((a, b) => a.buildOrder - b.buildOrder)
@@ -118,20 +121,26 @@ export default async function TemplatePage({ params }: Params) {
                     ? "Secure checkout with our payment provider. Your Notion duplicate link and setup guide arrive by email instantly."
                     : isFinance
                       ? "Built in Notion (V3, monochrome) and now in visual QA and final polish. Join the waitlist and we will send the launch link first, with launch pricing held for waitlist members. No checkout is open yet."
-                      : `In the build queue at position ${String(t.buildOrder).padStart(2, "0")} of ${templates.length}. This page is a preview of the planned system, not a finished product. Join the waitlist and we will send the launch link when its Notion build passes QA.`}
+                      : isLeadCrm
+                        ? "Built in Notion (monochrome) and now in visual QA and final polish. Join the waitlist and we will send the launch link first. No checkout is open yet and the launch price is still to confirm."
+                        : `In the build queue at position ${String(t.buildOrder).padStart(2, "0")} of ${templates.length}. This page is a preview of the planned system, not a finished product. Join the waitlist and we will send the launch link when its Notion build passes QA.`}
                 </p>
               </Reveal>
             </div>
             <Reveal delay={0.1} className="group lg:col-span-6">
               {isFinance ? (
                 <FinanceDashboardPreview />
+              ) : isLeadCrm ? (
+                <LeadCrmDashboardPreview />
               ) : (
                 <TemplateCover motif={t.motif} name={t.name} large />
               )}
               <p className="mt-4 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-stone">
                 {isFinance
                   ? "Monochrome dashboard preview matching Notion V3 · Example demo data · Duplicate link at launch"
-                  : "Planned system preview mockup · Built in queue order · Duplicate link at launch"}
+                  : isLeadCrm
+                    ? "Monochrome CRM dashboard preview · Labelled demo QA data · Duplicate link at launch"
+                    : "Planned system preview mockup · Built in queue order · Duplicate link at launch"}
               </p>
             </Reveal>
           </div>
@@ -143,9 +152,9 @@ export default async function TemplatePage({ params }: Params) {
       <section className="bg-paper py-20 md:py-28" aria-label="What is inside">
         <div className="container-x grid gap-14 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <SectionLabel index={isFinance ? "04" : "01"}>{isFinance || buyable ? "What\u2019s inside" : "Planned modules"}</SectionLabel>
+            <SectionLabel index={isFinance ? "04" : "01"}>{isBuilt || buyable ? "What\u2019s inside" : "Planned modules"}</SectionLabel>
             <Reveal as="h2" className="font-display mt-8 text-[clamp(2.2rem,1.5rem+2.6vw,3.8rem)] leading-[1.1]">
-              {isFinance || buyable ? "Built to run," : "Planned to run,"}
+              {isBuilt || buyable ? "Built to run," : "Planned to run,"}
               <br />
               <span className="italic text-ash">not to admire.</span>
             </Reveal>
@@ -173,7 +182,7 @@ export default async function TemplatePage({ params }: Params) {
             <div className="mt-10 grid gap-px border border-line bg-line sm:grid-cols-3">
               {t.includes.map((inc) => (
                 <div key={inc} className="bg-paper p-6">
-                  <p className="eyebrow text-stone">{isFinance || buyable ? "Included" : "Planned inclusion"}</p>
+                  <p className="eyebrow text-stone">{isBuilt || buyable ? "Included" : "Planned inclusion"}</p>
                   <p className="mono-note mt-3">{inc}</p>
                 </div>
               ))}
@@ -186,7 +195,13 @@ export default async function TemplatePage({ params }: Params) {
         <div className="container-x">
           <SectionLabel index={isFinance ? "05" : "02"}>Setup</SectionLabel>
           <ol className="mt-12 grid gap-10 sm:grid-cols-3">
-            {(isFinance
+            {(isLeadCrm
+              ? [
+                  ["Duplicate at launch", "When checkout opens, click your private duplicate link and choose your Notion workspace. Practise first with the labelled demo leads."],
+                  ["Set up pipeline & owners", "Rename stages and sources for your business, assign owners, and set the follow-up rhythm with the setup guide open beside you."],
+                  ["Work the queue", "Start each day with hot and overdue follow-ups, then use the weekly pipeline review to see open, weighted and won value."],
+                ]
+              : isFinance
               ? [
                   ["Duplicate", "Click your private duplicate link after checkout and choose your Notion workspace. Practise first in the separated demo workspace."],
                   ["Set up accounts & currency", "Add your accounts, opening balances, categories, budgets and reporting currency with the onboarding guide open beside you."],
@@ -222,7 +237,7 @@ export default async function TemplatePage({ params }: Params) {
             </Reveal>
           </div>
           <div className="lg:col-span-7">
-            <Faq items={isFinance ? [...personalFinanceFaqs, ...templateFaqs] : templateFaqs} />
+            <Faq items={isFinance ? [...personalFinanceFaqs, ...templateFaqs] : isLeadCrm ? [...leadCrmFaqs, ...templateFaqs] : templateFaqs} />
           </div>
         </div>
       </section>

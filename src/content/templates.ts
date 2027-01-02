@@ -134,18 +134,31 @@ export const templates: Template[] = [
     name: "Lead CRM & Follow-Up System",
     tagline: "Every lead captured, owned and followed up. Nothing slips.",
     description:
-      "A complete Notion CRM for small teams: capture enquiries, assign an owner, see the pipeline at a glance and never miss a follow-up again. Built from the same system we set up for clients.",
+      "A complete Notion CRM for small teams, now built in Notion and in visual QA: capture enquiries, assign an owner, see the pipeline at a glance and never miss a follow-up again. The build connects 8 databases with 40 views and 13 charts, tested with 16 clearly labelled demo leads.",
     category: "CRM & Leads",
     price: 49,
     compareAt: 79,
-    status: "build-queue",
+    status: "in-qa",
     buildOrder: 2,
     checkoutUrl: "",
     motif: "pipeline",
     featured: true,
     whoFor: ["Service businesses taking enquiries by form, WhatsApp and email", "Small sales teams without a full CRM yet", "Founders who are the follow-up system"],
-    inside: ["Pipeline board: New → Contacted → Quoted → Won / Lost", "Follow-up queue sorted by next action date", "Lead score and source tracking", "Weekly pipeline review dashboard", "Message templates for first reply, quote chase and reactivation"],
-    includes: ["Notion template (duplicate to your workspace)", "Setup guide with screenshots", "Free updates to this template"],
+    inside: [
+      "Dashboard hub: open pipeline, weighted pipeline, won value, hot leads and overdue follow-ups at a glance",
+      "Pipeline board: New, Contacted, Quoted, Won and Lost, with owners and next actions",
+      "Follow-up queue sorted by next action date, with overdue items surfaced first",
+      "Lead score, source tracking and pipeline value in AED",
+      "8 connected databases, 40 working views and 13 charts across the system",
+      "Weekly pipeline review dashboard and message templates for first reply, quote chase and reactivation",
+      "Demo QA workspace with 16 labelled demo leads, kept separate from your real pipeline",
+    ],
+    includes: [
+      "Notion template (duplicate to your workspace at launch)",
+      "Setup guide with screenshots",
+      "Demo QA data with labelled example leads",
+      "Free updates to this template",
+    ],
   },
 
   {
@@ -277,7 +290,7 @@ export const templates: Template[] = [
     name: "The Greyline Bundle",
     tagline: "Every template above, one price, every future update.",
     description:
-      "The complete Greyline Templates library, assembled as each system is built and passes QA: Personal Finance, Lead CRM, Agency Operations, Client Onboarding, Website Project Planner, Content Calendar, E-commerce Launch Planner and the AI Workflow Library, plus the free Starter Kit.",
+      "The complete Greyline Templates library, assembled as each system is built and passes QA. Personal Finance and Lead CRM are built and in visual QA, the rest remain in the build queue. It will include Personal Finance, Lead CRM, Agency Operations, Client Onboarding, Website Project Planner, Content Calendar, E-commerce Launch Planner and the AI Workflow Library, plus the free Starter Kit.",
     category: "Bundles",
     price: 149,
     compareAt: 422,
@@ -344,6 +357,26 @@ export const personalFinanceFaqs = [
   {
     q: "I am a beginner. Will I understand it?",
     a: "Yes. The template includes a start-here onboarding flow, first-transaction walkthrough, account and currency setup, budget and goal guides, chart explanations and a separated demo workspace so you can practise with sample data before touching your real records.",
+  },
+];
+
+/** Extra questions shown only on the Lead CRM product page. */
+export const leadCrmFaqs = [
+  {
+    q: "Is the Lead CRM ready to buy?",
+    a: "Not yet. It is built in Notion and now in visual QA and final polish. Checkout is not open and the launch price is still to confirm, so joining the waitlist is the honest way in. Waitlist members get the launch link first when it passes QA.",
+  },
+  {
+    q: "What is built inside it?",
+    a: "A dashboard hub connected to 8 databases, with 40 views and 13 charts: pipeline board, follow-up queue, owners, next actions, lead score, source tracking and a weekly pipeline review. The build was tested with 16 clearly labelled demo leads showing AED 267,000 open pipeline, AED 128,050 weighted pipeline and AED 77,000 won in demo data.",
+  },
+  {
+    q: "Are the pipeline figures on this page real client results?",
+    a: "No. They are labelled demo QA figures from the sample leads used to test the template, including 5 hot leads and 4 overdue follow-ups. They show how the dashboard reads, not results from a real business.",
+  },
+  {
+    q: "Can I change the pipeline stages and sources?",
+    a: "Yes. Stages, sources, owners and views are Notion properties and pages, so you can rename them for your business during setup while keeping the dashboard, follow-up queue and charts connected.",
   },
 ];
 

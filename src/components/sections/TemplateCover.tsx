@@ -50,16 +50,36 @@ const panel = "border border-line bg-bone/70";
 function Motif({ motif }: { motif: TemplateMotif }) {
   switch (motif) {
     case "pipeline":
+      /* Lead CRM dashboard hub: Greyline monochrome, labelled demo QA figures. */
       return (
-        <div className="grid h-full grid-cols-4 gap-2.5">
-          {["New", "Contacted", "Quoted", "Won"].map((col, i) => (
-            <div key={col} className={`${panel} flex flex-col gap-2 p-2.5`}>
-              <span className="font-mono text-[0.55rem] uppercase tracking-[0.12em] text-stone">{col}</span>
-              {Array.from({ length: 3 - (i % 2) }).map((_, j) => (
-                <span key={j} className={`${j === 0 && i < 2 ? bar : faint} block h-6 w-full`} />
-              ))}
-            </div>
-          ))}
+        <div className="flex h-full flex-col gap-2.5 bg-[#0f0f0f] p-3 text-[#fefefe] sm:p-4">
+          <div className="flex items-center justify-between gap-3">
+            <span className="font-display text-base leading-none sm:text-lg">Every lead, owned.</span>
+            <span className="shrink-0 rounded-full border border-[#8a8a8a] bg-[#1a1a1a] px-2 py-0.5 font-mono text-[0.5rem] uppercase tracking-[0.1em] text-[#c2c2c2]">
+              Demo QA
+            </span>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {[["Open", "267,000"], ["Weighted", "128,050"], ["Won", "77,000"]].map(([label, value]) => (
+              <div key={label} className="min-w-0 border border-[#262626] bg-bone p-2.5">
+                <span className="block truncate font-mono text-[0.5rem] uppercase tracking-[0.1em] text-[#8a8a8a]">{label} · AED</span>
+                <span className="font-display mt-1 block truncate text-sm leading-none sm:text-lg">{value}</span>
+              </div>
+            ))}
+          </div>
+          <div className="grid flex-1 grid-cols-4 gap-2">
+            {["New", "Contacted", "Quoted", "Won"].map((col, i) => (
+              <div key={col} className="flex min-w-0 flex-col gap-1.5 border border-[#262626] bg-bone p-2">
+                <span className="truncate font-mono text-[0.48rem] uppercase tracking-[0.08em] text-[#8a8a8a]">{col}</span>
+                {Array.from({ length: 3 - (i % 2) }).map((_, j) => (
+                  <span key={j} className={`block h-4 w-full sm:h-5 ${j === 0 && i < 2 ? "bg-[#fefefe]" : "bg-[#3a3a3a]"}`} />
+                ))}
+              </div>
+            ))}
+          </div>
+          <span className="font-mono text-[0.5rem] uppercase tracking-[0.1em] text-[#8a8a8a]">
+            5 hot leads · 4 overdue follow-ups
+          </span>
         </div>
       );
     case "planner":

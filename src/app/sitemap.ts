@@ -21,6 +21,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...fixed.map(([p, priority]) => ({ url: `${site.url}${p}`, priority })),
     ...services.map((s) => ({ url: `${site.url}/services/${s.slug}`, priority: 0.8 })),
     ...portfolio.map((p) => ({ url: `${site.url}/work/${p.slug}`, priority: 0.6 })),
-    ...templates.map((t) => ({ url: `${site.url}/templates/${t.slug}`, priority: 0.7 })),
+    ...templates.map((t) => ({ url: `${site.url}/templates/${t.slug}`, priority: t.status === "build-queue" ? 0.7 : 0.8 })),
   ];
 }

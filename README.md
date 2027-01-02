@@ -90,12 +90,16 @@ order (`buildOrder` 1-10). The flagship Personal Finance Management
 System (`/templates/personal-finance-management-system`, checkout env
 `NEXT_PUBLIC_TEMPLATE_CHECKOUT_PERSONAL_FINANCE`) is built in Notion
 (V3, Greyline monochrome: black/white/grey only, no yellow/green
-theme) and is in visual QA/final polish, status `"in-qa"`. The other
-nine are the honest build queue, status `"build-queue"`: Lead CRM,
-Agency Operations, Client Onboarding, Website Project Planner, Content
-Calendar, E-commerce Launch Planner, AI Workflow Library, Starter Kit,
-Bundle. Their pages are previews of planned modules, not finished
-products. The old `/templates/invoice-finance-tracker` URL redirects
+theme) and is in visual QA/final polish, status `"in-qa"`. Lead CRM &
+Follow-Up System (`/templates/lead-crm-follow-up-system`, checkout env
+`NEXT_PUBLIC_TEMPLATE_CHECKOUT_LEAD_CRM`) is also built in Notion and in
+visual QA, status `"in-qa"`: 8 databases, 40 views, 13 charts, tested
+with 16 labelled demo leads. It is not sellable yet: waitlist only, launch
+price to confirm. The other eight are the honest build queue, status
+`"build-queue"`: Agency Operations, Client Onboarding, Website Project
+Planner, Content Calendar, E-commerce Launch Planner, AI Workflow
+Library, Starter Kit, Bundle. Their pages are previews of planned
+modules, not finished products. The old `/templates/invoice-finance-tracker` URL redirects
 to the flagship.
 
 **To start selling a template:**
