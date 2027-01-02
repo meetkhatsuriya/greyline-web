@@ -6,13 +6,15 @@ import FinanceDashboardPreview from "@/components/sections/FinanceDashboardPrevi
 import LeadCrmDashboardPreview from "@/components/sections/LeadCrmDashboardPreview";
 import TemplateDashboardPreview, { hasDistinctPreview } from "@/components/sections/TemplateDashboardPreview";
 import PersonalFinanceSections from "@/components/sections/PersonalFinanceSections";
+import TemplateInfoSections, { BundleUpgradeNote } from "@/components/sections/TemplateInfoSections";
+import { templateDetails } from "@/content/templateDetails";
 import TemplateCard, { TemplateBuyButton, TemplatePrice } from "@/components/sections/TemplateCard";
 import Faq from "@/components/sections/Faq";
 import Reveal from "@/components/motion/Reveal";
 import Button from "@/components/ui/Button";
 import SectionLabel from "@/components/ui/SectionLabel";
 import JsonLd from "@/components/seo/JsonLd";
-import { checkoutFor, isBuyable, leadCrmFaqs, personalFinanceFaqs, statusLabel, templateFaqs, templates } from "@/content/templates";
+import { checkoutFor, isBuyable, statusLabel, templateFaqs, templates } from "@/content/templates";
 import { pageMeta } from "@/lib/metadata";
 import { site } from "@/lib/site";
 
@@ -42,10 +44,16 @@ export default async function TemplatePage({ params }: Params) {
   const isFinance = t.slug === "personal-finance-management-system";
   const isLeadCrm = t.slug === "lead-crm-follow-up-system";
   const isBuilt = t.status !== "build-queue";
+  const detail = templateDetails[t.slug];
   const related = [...templates]
     .filter((x) => x.slug !== t.slug)
-    .sort((a, b) => a.buildOrder - b.buildOrder)
+    .sort((a, b) => {
+      const score = (x: typeof a) =>
+        (x.category === t.category ? 0 : 2) + (x.slug === "greyline-templates-bundle" ? 1 : 0);
+      return score(a) - score(b) || a.buildOrder - b.buildOrder;
+    })
     .slice(0, 3);
+  const baseIndex = isFinance ? 7 : 4;
   const customHref = `/contact?${new URLSearchParams({
     intent: "project",
     service: "Notion Templates",
@@ -119,7 +127,7 @@ export default async function TemplatePage({ params }: Params) {
                 </div>
                 <p className="mono-note mt-5 max-w-md">
                   {buyable
-                    ? "Secure checkout with our payment provider. Your Notion duplicate link and setup guide arrive by email instantly."
+                    ? "Secure checkout with our payment provider. Your Notion duplicate link and setup guide are delivered through checkout."
                     : isFinance
                       ? "Built in Notion and now in visual QA. Join the waitlist and we will send the launch link first. No checkout is open yet and the launch price is still to confirm."
                       : isLeadCrm
@@ -168,10 +176,12 @@ Preview mockup, not a screenshot · Labelled demo data · Duplicate link at laun
 
       {isFinance && <PersonalFinanceSections />}
 
+      <TemplateInfoSections template={t} startIndex={isFinance ? 4 : 1} />
+
       <section className="bg-paper py-20 md:py-28" aria-label="What is inside">
         <div className="container-x grid gap-14 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <SectionLabel index={isFinance ? "04" : "01"}>{isBuilt || buyable ? "What\u2019s inside" : "Planned modules"}</SectionLabel>
+            <SectionLabel index={String(baseIndex).padStart(2, "0")}>{isBuilt || buyable ? "What\u2019s inside" : "Planned modules"}</SectionLabel>
             <Reveal as="h2" className="font-display mt-8 text-[clamp(2.2rem,1.5rem+2.6vw,3.8rem)] leading-[1.1]">
               {isBuilt || buyable ? "Built to run," : "Planned to run,"}
               <br />
@@ -212,40 +222,40 @@ Preview mockup, not a screenshot · Labelled demo data · Duplicate link at laun
 
       <section className="border-y border-line bg-bone py-20 md:py-24" aria-label="Setup steps">
         <div className="container-x">
-          <SectionLabel index={isFinance ? "05" : "02"}>Setup</SectionLabel>
-          <ol className="mt-12 grid gap-10 sm:grid-cols-3">
-            {(isLeadCrm
-              ? [
-                  ["Duplicate at launch", "When checkout opens, click your private duplicate link and choose your Notion workspace. Practise first with the labelled demo leads."],
-                  ["Set up pipeline & owners", "Rename stages and sources for your business, assign owners, and set the follow-up rhythm with the setup guide open beside you."],
-                  ["Work the queue", "Start each day with hot and overdue follow-ups, then use Reports to see monthly won revenue, calls and open, weighted and won value."],
-                ]
-              : isFinance
-              ? [
-                  ["Duplicate", "Click your private duplicate link after checkout and choose your Notion workspace. Practise first in the separated demo workspace."],
-                  ["Set up accounts & currency", "Add your accounts, opening balances, categories, budgets and reporting currency with the onboarding guide open beside you."],
-                  ["Record & review", "Use Add Income, Add Expense and Add Transfer quick actions, then open Monthly Review and Analytics to see the donut, month cards, savings trend and budget versus actual."],
-                ]
-              : [
-                  ["Duplicate", "Click your private duplicate link after checkout and choose your Notion workspace."],
-                  ["Customise", "Rename stages, categories and views for your business with the setup guide open beside you."],
-                  ["Run it weekly", "Use the built-in review page once a week. That habit is where the system pays for itself."],
-                ]
-            ).map(([title, body], i) => (
-              <Reveal as="li" key={title} delay={i * 0.06}>
+          <SectionLabel index={String(baseIndex + 1).padStart(2, "0")}>Setup</SectionLabel>
+          <Reveal as="h2" className="font-display mt-8 max-w-[900px] text-[clamp(2.2rem,1.5rem+2.6vw,3.8rem)] leading-[1.1]">
+            Duplicate, practise,
+            <br />
+            <span className="italic text-ash">then go live.</span>
+          </Reveal>
+          <Reveal as="p" className="mono-note mt-6 max-w-2xl">
+            Estimate only: most people can duplicate the template and learn the dashboard in one sitting.
+            Customising categories, stages and owners usually takes one focused setup session. Your data
+            volume decides the real time, so this is not a promise.
+          </Reveal>
+          <ol className="mt-14 grid gap-px border border-line bg-line sm:grid-cols-2 xl:grid-cols-5">
+            {[
+              ["Duplicate at launch", "When checkout opens, use your private duplicate link and choose your Notion workspace. The link is delivered through checkout, never published here."],
+              ["Practise with demo data", "Open Start Here and the Demo Guide. Check the dashboard, charts and queues with labelled DEMO rows before touching real records."],
+              ["Clear the demo", "Remove DEMO rows database by database in the order the Demo Guide gives. Keep starter templates and settings you plan to rename."],
+              ["Customise for your work", detail?.setupCustomise ?? "Rename categories, stages and owners for your business."],
+              ["Run the weekly review", detail?.workflow.weekly ?? "Use the built-in review views once a week."],
+            ].map(([title, body], i) => (
+              <Reveal as="li" key={title} delay={i * 0.05} className="bg-bone p-7">
                 <p className="font-mono text-xs text-stone">{String(i + 1).padStart(2, "0")}</p>
-                <h3 className="font-display mt-4 text-2xl">{title}</h3>
-                <p className="mono-note mt-3 max-w-sm">{body}</p>
+                <h3 className="font-display mt-5 text-2xl leading-snug">{title}</h3>
+                <p className="mono-note mt-4">{body}</p>
               </Reveal>
             ))}
           </ol>
+          <BundleUpgradeNote template={t} />
         </div>
       </section>
 
       <section className="bg-paper py-20 md:py-28" aria-label="Template questions">
         <div className="container-x grid gap-14 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <SectionLabel index={isFinance ? "06" : "03"}>Questions</SectionLabel>
+            <SectionLabel index={String(baseIndex + 2).padStart(2, "0")}>Questions</SectionLabel>
             <Reveal as="h2" className="font-display mt-8 text-[clamp(2.2rem,1.5rem+2.6vw,3.8rem)] leading-[1.1]">
               Before you
               <br />
@@ -256,7 +266,7 @@ Preview mockup, not a screenshot · Labelled demo data · Duplicate link at laun
             </Reveal>
           </div>
           <div className="lg:col-span-7">
-            <Faq items={isFinance ? [...personalFinanceFaqs, ...templateFaqs] : isLeadCrm ? [...leadCrmFaqs, ...templateFaqs] : templateFaqs} />
+            <Faq items={[...(detail?.faqs ?? []), ...templateFaqs]} />
           </div>
         </div>
       </section>
@@ -266,7 +276,7 @@ Preview mockup, not a screenshot · Labelled demo data · Duplicate link at laun
           <div className="container-x">
             <div className="flex flex-wrap items-end justify-between gap-6">
               <div>
-                <SectionLabel index={isFinance ? "07" : "04"}>Keep building</SectionLabel>
+                <SectionLabel index={String(baseIndex + 3).padStart(2, "0")}>Keep building</SectionLabel>
                 <Reveal as="h2" className="font-display mt-8 text-[clamp(2.2rem,1.5rem+2.6vw,3.8rem)] leading-[1.1]">
                   Related templates
                 </Reveal>

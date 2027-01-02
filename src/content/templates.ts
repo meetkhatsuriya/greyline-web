@@ -124,9 +124,9 @@ export const templates: Template[] = [
     ],
     includes: [
       "Notion template (duplicate to your workspace at launch)",
-      "Onboarding and setup guide with worked examples",
+      "Start Here, Help and Demo Guide inside the template",
       "Demo workspace with labelled sample data, kept separate from your records",
-      "Free updates to this template",
+      "Version and support details to confirm before launch",
     ],
   },
 
@@ -157,9 +157,9 @@ export const templates: Template[] = [
     ],
     includes: [
       "Notion template (duplicate to your workspace at launch)",
-      "Setup guide with screenshots",
+      "Start Here, Help and Demo Guide inside the template",
       "Demo QA data with labelled example leads",
-      "Free updates to this template",
+      "Version and support details to confirm before launch",
     ],
   },
 
@@ -179,7 +179,7 @@ export const templates: Template[] = [
     featured: true,
     whoFor: ["Small agencies and studios (2–15 people)", "Productised service businesses", "Founders replacing five spreadsheets"],
     inside: ["Navigation hub and Quick Add for clients, projects, tasks, invoices and meetings", "Monthly collected revenue beside monthly billed revenue, with project status donut", "Workload, utilisation and invoice ageing charts from connected records", "Monthly invoice cards, project board, task calendar and client gallery", "39 views with 18 chart views, tested with labelled demo agency data", "Start Here, Help and Demo Guide included"],
-    includes: ["Notion template (duplicate to your workspace at launch)", "Setup guide with screenshots", "Labelled demo data for QA and practice", "Free updates to this template"],
+    includes: ["Notion template (duplicate to your workspace at launch)", "Start Here, Help and Demo Guide inside the template", "Labelled demo data for QA and practice", "Version and support details to confirm before launch"],
   },
 
   {
@@ -196,7 +196,7 @@ export const templates: Template[] = [
     motif: "onboarding",
     whoFor: ["Agencies, studios and consultants", "Freelancers taking on retainer clients", "Anyone whose onboarding lives in email threads"],
     inside: ["Stage board from intake to ready to launch, with progress and readiness formulas", "Monthly onboardings chart beside average progress by stage", "Stage donut, checklist category chart and intake status chart", "Missing client actions beside milestones, plus kickoff calendar", "36 views with 17 chart views, tested with labelled demo clients", "Email templates, Start Here, Help and Demo Guide"],
-    includes: ["Notion template (duplicate to your workspace at launch)", "Setup guide with screenshots", "Labelled demo data for QA and practice", "Free updates to this template"],
+    includes: ["Notion template (duplicate to your workspace at launch)", "Start Here, Help and Demo Guide inside the template", "Labelled demo data for QA and practice", "Version and support details to confirm before launch"],
   },
 
   {
@@ -214,7 +214,7 @@ export const templates: Template[] = [
     featured: true,
     whoFor: ["Businesses planning a new website or redesign", "Freelancers and small studios running client builds", "Marketing managers coordinating a launch"],
     inside: ["Phase progress, page completion, launch readiness and days to launch formulas", "Monthly task chart beside monthly invoiced line chart", "Pages by status donut and approval ageing chart", "Overdue tasks beside missing content, with phase board and calendar", "55 views, tested with a labelled demo website project", "Start Here, Help, Demo Guide and handover guidance"],
-    includes: ["Notion template (duplicate to your workspace at launch)", "Setup guide with screenshots", "Labelled demo data for QA and practice", "Free updates to this template"],
+    includes: ["Notion template (duplicate to your workspace at launch)", "Start Here, Help and Demo Guide inside the template", "Labelled demo data for QA and practice", "Version and support details to confirm before launch"],
   },
 
   {
@@ -231,7 +231,7 @@ export const templates: Template[] = [
     motif: "calendar",
     whoFor: ["Founders posting for their own business", "Social media managers and creators", "Small teams who plan content in bursts"],
     inside: ["Content pipeline, calendar, ideas, assets, approvals and performance tracking", "Publish month chart beside engagement rate by channel chart", "Status donut, pillar balance cards and completion views", "12 AI prompts with full text, inputs, output and quality checks", "45 views, tested with labelled demo content and manual performance metrics", "Start Here, Help and Demo Guide"],
-    includes: ["Notion template (duplicate to your workspace at launch)", "AI prompt library inside the template", "Labelled demo data for QA and practice", "Free updates to this template"],
+    includes: ["Notion template (duplicate to your workspace at launch)", "AI prompt library inside the template", "Labelled demo data for QA and practice", "Version and support details to confirm before launch"],
   },
 
   {
@@ -248,7 +248,7 @@ export const templates: Template[] = [
     motif: "store",
     whoFor: ["New Shopify store owners", "Brands moving from Instagram/WhatsApp selling to a store", "Studios launching stores for clients"],
     inside: ["Readiness, product completion, test pass and budget remaining formulas", "Monthly budgeted chart beside monthly actual chart", "Collection donut beside workstream completion bar", "Launch period cards, blockers, product gallery and campaign calendar", "46 views with 16 chart views, tested with labelled demo store data", "Start Here, Help and Demo Guide"],
-    includes: ["Notion template (duplicate to your workspace at launch)", "Setup guide with screenshots", "Labelled demo data for QA and practice", "Free updates to this template"],
+    includes: ["Notion template (duplicate to your workspace at launch)", "Start Here, Help and Demo Guide inside the template", "Labelled demo data for QA and practice", "Version and support details to confirm before launch"],
   },
 
   {
@@ -267,7 +267,7 @@ export const templates: Template[] = [
     featured: true,
     whoFor: ["Businesses starting with AI automation", "Operators who build in Make, n8n or Zapier", "Agencies productising automation offers"],
     inside: ["Workflow library with use cases, tools, prompts and SOP steps", "Monthly hours saved beside monthly net value from user entered demo inputs", "Category donut, readiness, test pass and blocker tracking", "Implementation board, calendar, test cases and ROI tracker", "38 views with 15 chart views, tested with labelled example workflows", "Start Here, Help and Demo Guide"],
-    includes: ["Notion template (duplicate to your workspace at launch)", "Prompt library inside the template", "Labelled demo data for QA and practice", "Free updates to this template"],
+    includes: ["Notion template (duplicate to your workspace at launch)", "Prompt library inside the template", "Labelled demo data for QA and practice", "Version and support details to confirm before launch"],
   },
 
   {
@@ -284,7 +284,7 @@ export const templates: Template[] = [
     motif: "checklist",
     whoFor: ["Anyone starting to organise their business in Notion", "Founders who want the system before the software"],
     inside: ["Mini lead tracker, task planner, finance snapshot and content planner", "Monthly money chart beside monthly leads line chart", "Expense donut, stage, task and channel charts", "Month cards, due tables, board, calendar and goals gallery", "41 views with 16 chart views, tested with labelled demo data", "Start Here, Help, Demo Guide and upgrade guide"],
-    includes: ["Notion template (duplicate to your workspace at launch)", "Quick-start guide inside the template", "Labelled demo data for QA and practice", "Free updates to this template"],
+    includes: ["Notion template (duplicate to your workspace at launch)", "Quick-start guide inside the template", "Labelled demo data for QA and practice", "Version and support details to confirm before launch"],
   },
 
   {
@@ -303,7 +303,7 @@ export const templates: Template[] = [
     featured: true,
     whoFor: ["Agencies and studios who want the whole system", "Founders building operations once, properly"],
     inside: ["Bundle hub linking all nine built system dashboards in setup order", "Setup progress by system beside setup tasks by status charts", "Systems by category donut and setup week period cards", "Setup checklist, system gallery, board, calendar and version log", "34 views with 11 chart views, tested with labelled setup data", "Start Here, Help, Demo Guide and licence placeholders to confirm"],
-    includes: ["All Notion templates (duplicate to your workspace at launch)", "Setup guides for each template", "Labelled demo data for QA and practice", "Free updates, including new bundle templates"],
+    includes: ["All Notion templates (duplicate to your workspace at launch)", "Setup guides for each template", "Labelled demo data for QA and practice", "Version log inside the bundle hub, with update terms to confirm"],
   },
 ];
 

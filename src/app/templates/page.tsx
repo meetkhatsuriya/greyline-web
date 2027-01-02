@@ -10,7 +10,9 @@ import Reveal from "@/components/motion/Reveal";
 import Button from "@/components/ui/Button";
 import SectionLabel from "@/components/ui/SectionLabel";
 import JsonLd from "@/components/seo/JsonLd";
-import { templateFaqs, templates } from "@/content/templates";
+import { priceLabel, statusLabel, templateFaqs, templates } from "@/content/templates";
+import { chooseGuide, everyTemplateIncludes, templateDetails, templateRequirements } from "@/content/templateDetails";
+import { TemplateTrustStrip } from "@/components/sections/TemplateInfoSections";
 import { pageMeta } from "@/lib/metadata";
 import { site } from "@/lib/site";
 
@@ -24,7 +26,7 @@ export const metadata = pageMeta({
 const steps = [
   { n: "01", title: "Join the waitlist", body: "Pick the system you need and join its waitlist. Nothing is sold before its Notion build passes visual QA." },
   { n: "02", title: "All ten built", body: "Personal Finance, Lead CRM, Agency Operations, Client Onboarding, Website Project Planner, Content Calendar, E-commerce Launch Planner, AI Workflow Library, Starter Kit and Bundle are built in Notion and in visual QA." },
-  { n: "03", title: "Get the launch link", body: "When a template goes live, waitlist members get the checkout link first, with launch pricing held for them." },
+  { n: "03", title: "Get the launch link", body: "When a template goes live, waitlist members get the checkout link first. Launch price, licence, refund and support details will be confirmed before sale." },
   { n: "04", title: "Duplicate and set up", body: "After checkout, your private duplicate link and setup guide arrive by email. Duplicate into Notion and follow the guide." },
 ];
 
@@ -64,9 +66,10 @@ export default function TemplatesPage() {
 
       <PageHero
         lines={["Systems, not", "spreadsheets."]}
-        intro="All ten Notion systems are built as monochrome graph dashboards and are in visual QA. Each one opens for sale only after visual QA, duplicate testing and checkout setup pass."
+        intro="For founders, freelancers, agencies and small teams who want money, leads, clients, projects, content, commerce and automation organised in Notion. All ten systems are built as monochrome graph dashboards and are in visual QA, with labelled demo data. Each one opens for sale only after visual QA, duplicate testing and checkout setup pass."
       />
 
+      <TemplateTrustStrip />
 
       {/* Flagship: Personal Finance Management System */}
       <section className="grain overflow-hidden border-b border-line bg-bone" aria-label="Flagship template: Personal Finance Management System">
@@ -151,6 +154,150 @@ export default function TemplatesPage() {
         </div>
       </section>
 
+
+      {/* How to choose */}
+      <section className="border-t border-line bg-paper py-20 md:py-28" aria-label="How to choose a template">
+        <div className="container-x">
+          <SectionLabel index="04">How to choose</SectionLabel>
+          <Reveal as="h2" className="font-display mt-8 max-w-[900px] text-[clamp(2.4rem,1.5rem+3vw,4.4rem)] leading-[1.1]">
+            Start with the problem,
+            <br />
+            <span className="italic text-ash">not the template list.</span>
+          </Reveal>
+          <Reveal as="p" className="mono-note mt-8 max-w-2xl">
+            Pick the system that matches the work slipping today. Every product page explains who it is
+            for, who it is not for, the daily, weekly and monthly workflow, databases, formulas, demo
+            data and honest limits before you join the waitlist.
+          </Reveal>
+          <ul className="mt-14 grid gap-px border border-line bg-line sm:grid-cols-2 xl:grid-cols-5">
+            {chooseGuide.map(([need, slug, body], i) => {
+              const item = templates.find((x) => x.slug === slug)!;
+              return (
+                <Reveal as="li" key={slug} delay={(i % 5) * 0.04} className="bg-paper p-7">
+                  <p className="font-mono text-xs text-stone">{String(i + 1).padStart(2, "0")}</p>
+                  <h3 className="font-display mt-5 text-2xl leading-snug">{need}</h3>
+                  <p className="mono-note mt-4">{body}</p>
+                  <Link href={`/templates/${slug}`} className="mt-6 inline-flex min-h-11 items-center font-mono text-[0.72rem] uppercase tracking-[0.14em] text-ink underline decoration-white/30 underline-offset-[6px] transition-colors hover:decoration-white">
+                    {item.name}
+                  </Link>
+                </Reveal>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
+
+      {/* Comparison */}
+      <section className="border-y border-line bg-bone py-20 md:py-28" aria-label="Compare all templates">
+        <div className="container-x">
+          <SectionLabel index="05">Compare all ten</SectionLabel>
+          <Reveal as="h2" className="font-display mt-8 max-w-[900px] text-[clamp(2.4rem,1.5rem+3vw,4.4rem)] leading-[1.1]">
+            The full system,
+            <br />
+            <span className="italic text-ash">side by side.</span>
+          </Reveal>
+          <Reveal as="p" className="mono-note mt-8 max-w-2xl">
+            Database, page, view and chart counts are verified from each Notion build blueprint.
+            Prices are launch prices to confirm. Status is honest: built in Notion, in visual QA,
+            checkout not open yet.
+          </Reveal>
+          <Reveal className="mt-12 overflow-x-auto border border-line bg-paper">
+            <table className="w-full min-w-[1080px] table-fixed text-left text-sm">
+              <colgroup>
+                <col className="w-[17%]" /><col className="w-[19%]" /><col className="w-[8%]" />
+                <col className="w-[7%]" /><col className="w-[8%]" /><col className="w-[21%]" />
+                <col className="w-[10%]" /><col className="w-[11%]" />
+              </colgroup>
+              <caption className="sr-only">Comparison of all ten Greyline Notion templates</caption>
+              <thead>
+                <tr className="border-b border-line bg-bone font-mono text-[0.65rem] uppercase tracking-[0.12em] text-stone">
+                  <th scope="col" className="px-5 py-4 font-medium">Template</th>
+                  <th scope="col" className="px-5 py-4 font-medium">Best for</th>
+                  <th scope="col" className="px-5 py-4 font-medium">Databases</th>
+                  <th scope="col" className="px-5 py-4 font-medium">Views</th>
+                  <th scope="col" className="px-5 py-4 font-medium">Charts</th>
+                  <th scope="col" className="px-5 py-4 font-medium">Key outcome</th>
+                  <th scope="col" className="px-5 py-4 font-medium">Price</th>
+                  <th scope="col" className="px-5 py-4 font-medium">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {templates.map((item) => {
+                  const d = templateDetails[item.slug];
+                  return (
+                    <tr key={item.slug} className="border-b border-line align-top last:border-b-0">
+                      <th scope="row" className="px-5 py-5 font-medium text-ink">
+                        <Link href={`/templates/${item.slug}`} className="link-underline">{item.name}</Link>
+                        <span className="mt-2 block font-mono text-[0.65rem] font-normal uppercase tracking-[0.12em] text-stone">
+                          Build {String(item.buildOrder).padStart(2, "0")} · {item.category}
+                        </span>
+                      </th>
+                      <td className="px-5 py-5 leading-relaxed text-ash">{d.bestFor}</td>
+                      <td className="px-5 py-5 font-mono text-ink">{d.stats.databases}</td>
+                      <td className="px-5 py-5 font-mono text-ink">{d.stats.views}</td>
+                      <td className="px-5 py-5 font-mono text-ink">{d.stats.charts}</td>
+                      <td className="px-5 py-5 leading-relaxed text-ash">{d.outcome}</td>
+                      <td className="whitespace-nowrap px-5 py-5 text-ash">
+                        <span className="font-mono text-ink">{priceLabel(item)}</span>
+                        <span className="mt-1 block text-xs text-stone">{item.price === 0 ? "Free at launch" : "Price to confirm"}</span>
+                      </td>
+                      <td className="px-5 py-5 leading-relaxed text-ash">{statusLabel(item)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </Reveal>
+          <p className="mt-4 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-stone">
+            Scroll sideways on small screens · Counts verified from build blueprints
+          </p>
+        </div>
+      </section>
+
+      {/* Standard and requirements */}
+      <section className="bg-paper py-20 md:py-28" aria-label="What every template includes">
+        <div className="container-x grid gap-14 lg:grid-cols-12">
+          <div className="min-w-0 lg:col-span-7">
+            <SectionLabel index="06">The Greyline standard</SectionLabel>
+            <Reveal as="h2" className="font-display mt-8 text-[clamp(2.4rem,1.5rem+3vw,4.4rem)] leading-[1.1]">
+              Every template,
+              <br />
+              <span className="italic text-ash">built as a product.</span>
+            </Reveal>
+            <ul className="mt-12 grid gap-px border border-line bg-line sm:grid-cols-2">
+              {everyTemplateIncludes.map(([title, body], i) => (
+                <Reveal as="li" key={title} delay={(i % 2) * 0.05} className="bg-paper p-7">
+                  <p className="font-mono text-xs text-stone">{String(i + 1).padStart(2, "0")}</p>
+                  <h3 className="font-display mt-5 text-2xl leading-snug">{title}</h3>
+                  <p className="mono-note mt-4">{body}</p>
+                </Reveal>
+              ))}
+            </ul>
+          </div>
+          <div className="min-w-0 lg:col-span-5">
+            <div className="border border-line bg-bone/50 p-8">
+              <p className="eyebrow text-stone">Requirements and honest limits</p>
+              <ul className="mt-6 space-y-4">
+                {templateRequirements.map((item) => (
+                  <li key={item} className="mono-note flex gap-3">
+                    <span aria-hidden className="mt-[0.55em] h-1 w-1 shrink-0 rounded-full bg-ash" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="mt-6 border border-line p-8">
+              <p className="eyebrow text-stone">How to read the previews</p>
+              <p className="mono-note mt-4">
+                Previews are drawn mockups with labelled demo data, not screenshots and not client
+                results. They show the dashboard structure, charts and decisions each system supports.
+                Final visual QA happens in Notion before checkout opens.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Bundle highlight */}
       <section className="grain overflow-hidden border-y border-line bg-bone" aria-label="The Greyline Bundle">
         <div className="container-x relative z-[2] grid items-center gap-12 py-20 md:py-28 lg:grid-cols-12">
@@ -160,7 +307,7 @@ export default function TemplatesPage() {
             </Link>
           </Reveal>
           <div className="lg:col-span-6">
-            <SectionLabel index="04">Bundle · Built in Notion · Visual QA</SectionLabel>
+            <SectionLabel index="07">Bundle · Built in Notion · Visual QA</SectionLabel>
             <Reveal as="h2" className="font-display mt-8 text-[clamp(2.4rem,1.5rem+3vw,4.4rem)] leading-[1.08]">
               Every system.
               <br />
@@ -183,7 +330,7 @@ export default function TemplatesPage() {
       {/* How it works */}
       <section className="bg-paper py-24 md:py-32" aria-label="How buying a template works">
         <div className="container-x">
-          <SectionLabel index="05">How it works</SectionLabel>
+          <SectionLabel index="08">How it works</SectionLabel>
           <Reveal as="h2" className="font-display mt-8 max-w-[900px] text-[clamp(2.4rem,1.5rem+3vw,4.4rem)] leading-[1.1]">
             Built properly.
             <br />
@@ -208,7 +355,7 @@ export default function TemplatesPage() {
       <section className="bg-paper pb-24 md:pb-32" aria-label="Template questions">
         <div className="container-x grid gap-14 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <SectionLabel index="06">Questions</SectionLabel>
+            <SectionLabel index="09">Questions</SectionLabel>
             <Reveal as="h2" className="font-display mt-8 text-[clamp(2.2rem,1.5rem+2.6vw,3.8rem)] leading-[1.1]">
               Licence, delivery
               <br />
