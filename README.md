@@ -115,6 +115,35 @@ order (`buildOrder` 1-10). All ten templates are built in Notion as monochrome g
 unique `slug`, next `buildOrder`, pick a `motif` for the drawn monochrome cover, and push. The shop
 grid, filters, sitemap and product page are generated from the data.
 
+**Template attraction badges and real metrics:** Cards, the shop
+featured strip and product pages show honest badges from each
+template's `badges` and `highlights` in `templates.ts` (Flagship
+System, Most Complete, Best Value, Free Starter, New System, Demo
+Inside, Waitlist Open). These are real attributes of the build.
+Trending, sales increase, page views, downloads and rating claims are
+never invented: checkout is not open and there is no sales or
+analytics data yet, so none of those claims appear on the site.
+
+To activate real social proof later:
+
+1. Connect analytics (GA4 or equivalent) and let product pages
+   collect data. Export page views by `/templates/<slug>` for the
+   last 30 days, plus the previous 30 days if you want a change
+   percentage. Get waitlist joins from the enquiry form or CRM and
+   sales from the checkout provider. Never estimate or round up.
+2. In `templates.ts`, add a `metrics` object to that template with
+   only the real fields you have: `pageViews30d`,
+   `pageViewsChangePercent`, `waitlistJoins30d`, `sales30d`,
+   `salesCount`, `salesChangePercent`, `trendingRank`,
+   `waitlistCount`, `rating`, `reviewCount`. Always set
+   `metricsUpdatedAt` to the export date (for example "2027-02-01").
+   Undated metrics stay hidden by design.
+3. Push to `main`. Badges such as "1,240 views in the last 30 days"
+   and the product page "Recent activity" strip (Views last 30 days,
+   Waitlist joins, Sales last 30 days, with the updated date) appear
+   automatically, only for templates with real dated data. Remove or
+   refresh the numbers monthly so they never go stale.
+
 ## Before launch
 
 - [ ] Set contact email, WhatsApp and booking link

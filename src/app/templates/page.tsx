@@ -4,7 +4,7 @@ import TemplatesShop from "@/components/sections/TemplatesShop";
 import TemplateCover from "@/components/sections/TemplateCover";
 import FinanceDashboardPreview from "@/components/sections/FinanceDashboardPreview";
 import LeadCrmDashboardPreview from "@/components/sections/LeadCrmDashboardPreview";
-import { TemplateBuyButton, TemplatePrice } from "@/components/sections/TemplateCard";
+import { TemplateBadges, TemplateBuyButton, TemplatePrice } from "@/components/sections/TemplateCard";
 import Faq from "@/components/sections/Faq";
 import Reveal from "@/components/motion/Reveal";
 import Button from "@/components/ui/Button";
@@ -46,6 +46,14 @@ export default function TemplatesPage() {
   const finance = templates.find((t) => t.slug === "personal-finance-management-system")!;
   const leadCrm = templates.find((t) => t.slug === "lead-crm-follow-up-system")!;
   const builtCount = templates.filter((t) => t.status !== "build-queue").length;
+  const starter = templates.find((t) => t.slug === "greyline-starter-kit-free")!;
+  const aiWorkflows = templates.find((t) => t.slug === "ai-automation-workflow-library")!;
+  const featuredSystems = [
+    { label: "Flagship", item: finance, line: "Multi-currency money dashboard with 18 chart views." },
+    { label: "Start free", item: starter, line: "Leads, tasks, money, content and goals. Free at launch." },
+    { label: "Most complete", item: bundle, line: "All 9 systems in one setup order, best value at launch prices." },
+    { label: "New system", item: aiWorkflows, line: "8 example AI workflows with tests and human hand-off." },
+  ];
   const customHref = `/contact?${new URLSearchParams({
     intent: "project",
     service: "Notion Templates",
@@ -90,11 +98,52 @@ export default function TemplatesPage() {
         </div>
       </div>
 
+      {/* Featured systems: honest highlights, no invented sales claims */}
+      <section className="border-b border-line bg-paper py-14 md:py-16" aria-label="Featured template systems">
+        <div className="container-x">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <SectionLabel index="00">Featured systems</SectionLabel>
+            <p className="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-stone">
+              Built in Notion · Demo inside · Waitlist open
+            </p>
+          </div>
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {featuredSystems.map(({ label, item, line }) => (
+              <li key={item.slug}>
+                <Link
+                  href={`/templates/${item.slug}`}
+                  className="group flex h-full flex-col gap-4 rounded-[1.1rem] border border-black/10 bg-white p-6 text-black shadow-[0_24px_50px_-38px_rgba(0,0,0,0.9)] transition-[translate,box-shadow] duration-[360ms] ease-[cubic-bezier(.16,1,.3,1)] hover:-translate-y-1 hover:shadow-[0_34px_64px_-38px_rgba(0,0,0,0.95)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                >
+                  <span className="flex items-center justify-between gap-3">
+                    <span className="rounded-full bg-black px-3 py-1.5 font-mono text-[0.62rem] font-medium uppercase tracking-[0.12em] text-white">{label}</span>
+                    <span aria-hidden className="text-lg leading-none text-[#555555] transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none">&rarr;</span>
+                  </span>
+                  <span className="font-display text-2xl leading-tight">{item.name}</span>
+                  <span className="flex-1 text-sm leading-relaxed text-[#555555]">{line}</span>
+                  <span className="flex flex-wrap items-baseline gap-x-3 border-t border-black/10 pt-4">
+                    <TemplateMoney usd={item.price} className="font-display text-2xl leading-none" />
+                    <span className="font-mono text-[0.62rem] uppercase tracking-[0.12em] text-[#777777]">
+                      {item.price === 0 ? "Free at launch" : "Launch price · to confirm"}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="mono-note mt-6 max-w-2xl">
+            Join the waitlist for launch access. Checkout opens after visual QA, duplicate testing
+            and price confirmation, so every highlight above is a real attribute of the build,
+            not a sales claim.
+          </p>
+        </div>
+      </section>
+
       {/* Flagship: Personal Finance Management System */}
       <section className="grain overflow-hidden border-b border-line bg-bone" aria-label="Flagship template: Personal Finance Management System">
         <div className="container-x relative z-[2] grid grid-cols-1 items-center gap-12 py-20 md:py-28 lg:grid-cols-12">
           <div className="min-w-0 lg:col-span-5">
             <SectionLabel index="01">Flagship template</SectionLabel>
+            <TemplateBadges template={finance} limit={4} className="mt-6" />
             <Reveal as="h2" className="font-display mt-8 text-[clamp(2.05rem,1.5rem+3vw,4.4rem)] leading-[1.08]">
               Personal Finance
               <br />
@@ -135,6 +184,7 @@ export default function TemplatesPage() {
           </Reveal>
           <div className="order-1 min-w-0 lg:order-2 lg:col-span-5">
             <SectionLabel index="02">Build 02 · Built in Notion · Visual QA</SectionLabel>
+            <TemplateBadges template={leadCrm} limit={4} className="mt-6" />
             <Reveal as="h2" className="font-display mt-8 text-[clamp(2.05rem,1.5rem+3vw,4.4rem)] leading-[1.08]">
               Lead CRM &amp;
               <br />
@@ -250,6 +300,7 @@ export default function TemplatesPage() {
                         <span className="mt-2 block font-mono text-[0.65rem] font-normal uppercase tracking-[0.12em] text-stone">
                           Build {String(item.buildOrder).padStart(2, "0")} · {item.category}
                         </span>
+                        <TemplateBadges template={item} limit={1} className="mt-3" />
                       </th>
                       <td className="px-5 py-5 leading-relaxed text-ash">{d.bestFor}</td>
                       <StatCell stat={d.stats.databases} extraDetail={d.stats.systems ? `${d.stats.systems.value} systems included` : undefined} />
@@ -327,6 +378,7 @@ export default function TemplatesPage() {
           </Reveal>
           <div className="lg:col-span-6">
             <SectionLabel index="07">Bundle · Built in Notion · Visual QA</SectionLabel>
+            <TemplateBadges template={bundle} limit={4} className="mt-6" />
             <Reveal as="h2" className="font-display mt-8 text-[clamp(2.4rem,1.5rem+3vw,4.4rem)] leading-[1.08]">
               Every system.
               <br />

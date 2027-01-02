@@ -8,7 +8,7 @@ import TemplateDashboardPreview, { hasDistinctPreview } from "@/components/secti
 import PersonalFinanceSections from "@/components/sections/PersonalFinanceSections";
 import TemplateInfoSections, { BundleUpgradeNote } from "@/components/sections/TemplateInfoSections";
 import { templateDetails } from "@/content/templateDetails";
-import TemplateCard, { TemplateBuyButton, TemplatePrice } from "@/components/sections/TemplateCard";
+import TemplateCard, { TemplateBadges, TemplateBuyButton, TemplatePrice, TemplateSocialProof } from "@/components/sections/TemplateCard";
 import Faq from "@/components/sections/Faq";
 import Reveal from "@/components/motion/Reveal";
 import Button from "@/components/ui/Button";
@@ -111,6 +111,7 @@ export default async function TemplatePage({ params }: Params) {
               <p className="eyebrow text-stone">
                 {t.category} · Notion template{t.flagship ? " · Flagship" : ` · Build ${String(t.buildOrder).padStart(2, "0")} of ${templates.length}`} · {statusLabel(t)}
               </p>
+              <TemplateBadges template={t} limit={4} className="mt-5" />
               <Reveal>
                 <h1 className="font-display mt-5 max-w-[14ch] text-display-lg leading-[1]">{t.name}</h1>
               </Reveal>
@@ -123,6 +124,15 @@ export default async function TemplatePage({ params }: Params) {
               <Reveal delay={0.16} className="mt-10 border-t border-line pt-8 lg:hidden">
                 <TemplatePrice template={t} />
                 <TemplateCurrencySwitcher className="mt-4" />
+                <ul className="mt-5 space-y-2">
+                  {t.highlights.map((h) => (
+                    <li key={h} className="mono-note flex gap-3">
+                      <span aria-hidden className="text-ash">·</span>
+                      <span>{h}</span>
+                    </li>
+                  ))}
+                </ul>
+                <TemplateSocialProof template={t} className="mt-5" />
                 <div className="mt-6 flex flex-wrap gap-3">
                   <TemplateBuyButton template={t} />
                   <Button href={customHref} variant="outline">Set it up for me</Button>
@@ -141,12 +151,21 @@ export default async function TemplatePage({ params }: Params) {
             <Reveal delay={0.16} className="hidden min-w-0 rounded-[1.2rem] border border-white/10 bg-[linear-gradient(160deg,rgba(255,255,255,0.07),rgba(255,255,255,0.02))] p-7 shadow-[0_30px_70px_-40px_rgba(0,0,0,0.9)] lg:col-span-5 lg:block">
               <TemplatePrice template={t} />
               <TemplateCurrencySwitcher className="mt-4" />
+              <ul className="mt-5 space-y-2 border-t border-line pt-5">
+                {t.highlights.map((h) => (
+                  <li key={h} className="mono-note flex gap-3">
+                    <span aria-hidden className="text-ash">·</span>
+                    <span>{h}</span>
+                  </li>
+                ))}
+              </ul>
+              <TemplateSocialProof template={t} className="mt-5" />
               <div className="mt-6 flex flex-wrap gap-3">
                 <TemplateBuyButton template={t} />
                 <Button href={customHref} variant="outline">Set it up for me</Button>
               </div>
               <p className="mono-note mt-5">
-                Built in Notion and now in visual QA. Join the waitlist and we will send the launch link first. No checkout is open yet and the launch price is still to confirm.
+                Built in Notion and now in visual QA. Join the waitlist for launch access and we will send the launch link first. Checkout opens after visual QA. No checkout is open yet and the launch price is still to confirm.
               </p>
               <dl className="mt-7 grid grid-cols-3 gap-4 border-t border-line pt-6 text-center">
                 <div><dt className="eyebrow text-stone">Status</dt><dd className="mt-2 text-sm font-medium">Visual QA</dd></div>

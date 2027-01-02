@@ -34,6 +34,29 @@ export type TemplateMotif =
   | "checklist"
   | "bundle";
 
+/**
+ * Real performance metrics, for after launch only.
+ * Leave every field undefined until the number comes from the checkout
+ * provider or analytics. The site renders nothing for missing fields,
+ * so no trending, sales, rating or waitlist claim can appear by accident.
+ * See README "Template attraction badges and real metrics".
+ */
+export type TemplateMetrics = {
+  /** ISO date the numbers were exported. Required: undated metrics stay hidden. */
+  metricsUpdatedAt?: string;
+  /** Real product page views for the last 30 days, from analytics by slug. */
+  pageViews30d?: number;
+  pageViewsChangePercent?: number;
+  waitlistJoins30d?: number;
+  sales30d?: number;
+  salesCount?: number;
+  salesChangePercent?: number;
+  trendingRank?: number;
+  waitlistCount?: number;
+  rating?: number;
+  reviewCount?: number;
+};
+
 export type Template = {
   slug: string;
   name: string;
@@ -56,6 +79,12 @@ export type Template = {
   whoFor: string[];
   inside: string[];
   includes: string[];
+  /** Honest attraction badges based on real attributes only. First is primary. */
+  badges: string[];
+  /** Verified selling points shown near the price on the product page. */
+  highlights: string[];
+  /** Real post-launch metrics only. Undefined = hidden. Never estimate. */
+  metrics?: TemplateMetrics;
 };
 
 /**
@@ -128,6 +157,8 @@ export const templates: Template[] = [
       "Demo workspace with labelled sample data, kept separate from your records",
       "Version and support details to confirm before launch",
     ],
+    badges: ["Flagship System", "Multi Currency", "Demo Inside", "Waitlist Open"],
+    highlights: ["10 databases, 15 pages, 22 dashboard views", "18 chart views, including 13 analytics charts", "USD reporting with AED, EUR, GBP and INR support", "Labelled demo month inside to practise with"],
   },
 
   {
@@ -161,6 +192,8 @@ export const templates: Template[] = [
       "Demo QA data with labelled example leads",
       "Version and support details to confirm before launch",
     ],
+    badges: ["Pipeline Reports", "For Service Teams", "Demo Inside", "Waitlist Open"],
+    highlights: ["8 databases, 11 pages, 40 views", "13 chart views across dashboard and Reports", "Follow-up queue, hot leads and pipeline board", "Labelled demo leads from New to Won"],
   },
 
   {
@@ -180,6 +213,8 @@ export const templates: Template[] = [
     whoFor: ["Small agencies and studios (2–15 people)", "Productised service businesses", "Founders replacing five spreadsheets"],
     inside: ["Navigation hub and Quick Add for clients, projects, tasks, invoices and meetings", "Monthly collected revenue beside monthly billed revenue, with project status donut", "Workload, utilisation and invoice ageing charts from connected records", "Monthly invoice cards, project board, task calendar and client gallery", "39 views with 18 chart views, tested with labelled demo agency data", "Start Here, Help and Demo Guide included"],
     includes: ["Notion template (duplicate to your workspace at launch)", "Start Here, Help and Demo Guide inside the template", "Labelled demo data for QA and practice", "Version and support details to confirm before launch"],
+    badges: ["For Agencies", "Cash and Capacity", "Demo Inside", "Waitlist Open"],
+    highlights: ["9 databases, 13 pages, 39 views", "18 chart views for revenue, workload and ageing", "Clients, projects, capacity and invoices connected", "Labelled demo agency data inside"],
   },
 
   {
@@ -197,6 +232,8 @@ export const templates: Template[] = [
     whoFor: ["Agencies, studios and consultants", "Freelancers taking on retainer clients", "Anyone whose onboarding lives in email threads"],
     inside: ["Stage board from intake to ready to launch, with progress and readiness formulas", "Monthly onboardings chart beside average progress by stage", "Stage donut, checklist category chart and intake status chart", "Missing client actions beside milestones, plus kickoff calendar", "36 views with 17 chart views, tested with labelled demo clients", "Email templates, Start Here, Help and Demo Guide"],
     includes: ["Notion template (duplicate to your workspace at launch)", "Start Here, Help and Demo Guide inside the template", "Labelled demo data for QA and practice", "Version and support details to confirm before launch"],
+    badges: ["For Agencies", "No Password Sharing", "Demo Inside", "Waitlist Open"],
+    highlights: ["9 databases, 13 pages, 36 views", "17 chart views for stages, checklists and intake", "Missing items and milestones surfaced early", "Access tracking that never asks for passwords"],
   },
 
   {
@@ -215,6 +252,8 @@ export const templates: Template[] = [
     whoFor: ["Businesses planning a new website or redesign", "Freelancers and small studios running client builds", "Marketing managers coordinating a launch"],
     inside: ["Phase progress, page completion, launch readiness and days to launch formulas", "Monthly task chart beside monthly invoiced line chart", "Pages by status donut and approval ageing chart", "Overdue tasks beside missing content, with phase board and calendar", "55 views, tested with a labelled demo website project", "Start Here, Help, Demo Guide and handover guidance"],
     includes: ["Notion template (duplicate to your workspace at launch)", "Start Here, Help and Demo Guide inside the template", "Labelled demo data for QA and practice", "Version and support details to confirm before launch"],
+    badges: ["For Freelancers", "Brief to Launch", "Demo Inside", "Waitlist Open"],
+    highlights: ["10 databases, 13 pages, 55 views", "13 chart views across tasks, pages and invoicing", "Sitemap, content, approvals and launch checklists", "Labelled demo website project inside"],
   },
 
   {
@@ -232,6 +271,8 @@ export const templates: Template[] = [
     whoFor: ["Founders posting for their own business", "Social media managers and creators", "Small teams who plan content in bursts"],
     inside: ["Content pipeline, calendar, ideas, assets, approvals and performance tracking", "Publish month chart beside engagement rate by channel chart", "Status donut, pillar balance cards and completion views", "12 AI prompts with full text, inputs, output and quality checks", "45 views, tested with labelled demo content and manual performance metrics", "Start Here, Help and Demo Guide"],
     includes: ["Notion template (duplicate to your workspace at launch)", "AI prompt library inside the template", "Labelled demo data for QA and practice", "Version and support details to confirm before launch"],
+    badges: ["12 AI Prompts", "For Creators", "Demo Inside", "Waitlist Open"],
+    highlights: ["9 databases, 11 pages, 45 views", "11 chart views for publishing and engagement", "12 full AI prompts with quality checks", "Copy and paste prompts, no fake automation"],
   },
 
   {
@@ -249,6 +290,8 @@ export const templates: Template[] = [
     whoFor: ["New Shopify store owners", "Brands moving from Instagram/WhatsApp selling to a store", "Studios launching stores for clients"],
     inside: ["Readiness, product completion, test pass and budget remaining formulas", "Monthly budgeted chart beside monthly actual chart", "Collection donut beside workstream completion bar", "Launch period cards, blockers, product gallery and campaign calendar", "46 views with 16 chart views, tested with labelled demo store data", "Start Here, Help and Demo Guide"],
     includes: ["Notion template (duplicate to your workspace at launch)", "Start Here, Help and Demo Guide inside the template", "Labelled demo data for QA and practice", "Version and support details to confirm before launch"],
+    badges: ["Store Launch", "Readiness Score", "Demo Inside", "Waitlist Open"],
+    highlights: ["11 databases, 13 pages, 46 views", "16 chart views for budget, products and tests", "Readiness, blockers and launch budget in one hub", "Labelled demo store data inside"],
   },
 
   {
@@ -268,6 +311,8 @@ export const templates: Template[] = [
     whoFor: ["Businesses starting with AI automation", "Operators who build in Make, n8n or Zapier", "Agencies productising automation offers"],
     inside: ["Workflow library with use cases, tools, prompts and SOP steps", "Monthly hours saved beside monthly net value from user entered demo inputs", "Category donut, readiness, test pass and blocker tracking", "Implementation board, calendar, test cases and ROI tracker", "38 views with 15 chart views, tested with labelled example workflows", "Start Here, Help and Demo Guide"],
     includes: ["Notion template (duplicate to your workspace at launch)", "Prompt library inside the template", "Labelled demo data for QA and practice", "Version and support details to confirm before launch"],
+    badges: ["New System", "Human Hand-off", "Demo Inside", "Waitlist Open"],
+    highlights: ["10 databases, 13 pages, 38 views", "15 chart views for hours, value and tests", "8 example workflows with prompts and SOP steps", "Human hand-off and limits stated throughout"],
   },
 
   {
@@ -285,6 +330,8 @@ export const templates: Template[] = [
     whoFor: ["Anyone starting to organise their business in Notion", "Founders who want the system before the software"],
     inside: ["Mini lead tracker, task planner, finance snapshot and content planner", "Monthly money chart beside monthly leads line chart", "Expense donut, stage, task and channel charts", "Month cards, due tables, board, calendar and goals gallery", "41 views with 16 chart views, tested with labelled demo data", "Start Here, Help, Demo Guide and upgrade guide"],
     includes: ["Notion template (duplicate to your workspace at launch)", "Quick-start guide inside the template", "Labelled demo data for QA and practice", "Version and support details to confirm before launch"],
+    badges: ["Free Starter", "Start Free", "Demo Inside", "Waitlist Open"],
+    highlights: ["8 databases, 12 pages, 41 views", "16 chart views for money, leads and tasks", "Leads, tasks, money, content and goals in one hub", "Free at launch, with an upgrade path to full systems"],
   },
 
   {
@@ -304,8 +351,33 @@ export const templates: Template[] = [
     whoFor: ["Agencies and studios who want the whole system", "Founders building operations once, properly"],
     inside: ["Bundle hub linking all nine built system dashboards in setup order", "Setup progress by system beside setup tasks by status charts", "Systems by category donut and setup week period cards", "Setup checklist, system gallery, board, calendar and version log", "34 views with 11 chart views, tested with labelled setup data", "Start Here, Help, Demo Guide and licence placeholders to confirm"],
     includes: ["All Notion templates (duplicate to your workspace at launch)", "Setup guides for each template", "Labelled demo data for QA and practice", "Version log inside the bundle hub, with update terms to confirm"],
+    badges: ["Most Complete", "Best Value", "9 Systems Included", "Waitlist Open"],
+    highlights: ["All 9 systems plus the bundle setup hub", "$149 launch price against $422 combined launch prices, both to confirm", "One setup order with checklist, board and version log", "Labelled demo data in every system"],
   },
 ];
+
+/**
+ * Metric badges render ONLY when real post-launch numbers are supplied
+ * in `metrics`. With no metrics this returns an empty list, so the site
+ * can never show an invented trending or sales claim.
+ */
+export function metricBadges(t: Template): string[] {
+  const m = t.metrics;
+  if (!m || !m.metricsUpdatedAt) return [];
+  const out: string[] = [];
+  if (m.trendingRank !== undefined) out.push(`Trending #${m.trendingRank}`);
+  if (m.pageViews30d !== undefined)
+    out.push(`${m.pageViews30d.toLocaleString("en-US")} views in the last 30 days`);
+  if (m.pageViewsChangePercent !== undefined)
+    out.push(`Views ${m.pageViewsChangePercent >= 0 ? "up" : "down"} ${Math.abs(m.pageViewsChangePercent)}%`);
+  if (m.salesChangePercent !== undefined)
+    out.push(`Sales ${m.salesChangePercent >= 0 ? "up" : "down"} ${Math.abs(m.salesChangePercent)}%`);
+  if (m.salesCount !== undefined) out.push(`${m.salesCount.toLocaleString("en-US")} sales`);
+  if (m.waitlistCount !== undefined) out.push(`${m.waitlistCount.toLocaleString("en-US")} on the waitlist`);
+  if (m.rating !== undefined && m.reviewCount !== undefined)
+    out.push(`${m.rating} rating from ${m.reviewCount} reviews`);
+  return out;
+}
 
 export function checkoutFor(t: Template): string {
   const env = checkoutEnv[t.slug]?.trim();

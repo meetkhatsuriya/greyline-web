@@ -1,6 +1,6 @@
 import Link from "next/link";
 import TemplateCover from "@/components/sections/TemplateCover";
-import { checkoutFor, isBuyable, statusLabel, waitlistHref, type Template } from "@/content/templates";
+import { checkoutFor, isBuyable, metricBadges, statusLabel, waitlistHref, type Template } from "@/content/templates";
 import { TemplateApproxNote, TemplateMoney } from "@/components/ui/Price";
 
 /** Buy button: real checkout only when live + link exists, else waitlist. */
@@ -33,6 +33,85 @@ export function TemplateBuyButton({ template, className = "" }: { template: Temp
       {template.price === 0 ? "Ask for the free link" : "Join the waitlist"}
       <span aria-hidden>&rarr;</span>
     </Link>
+  );
+}
+
+/**
+ * Honest attraction badges: real attributes only (flagship, free,
+ * most complete, demo inside). Metric badges appear only when real
+ * post-launch numbers exist in template.metrics.
+ */
+export function TemplateBadges({
+  template,
+  limit = 3,
+  tone = "dark",
+  className = "",
+}: {
+  template: Template;
+  limit?: number;
+  tone?: "dark" | "light";
+  className?: string;
+}) {
+  const badges = [...template.badges.slice(0, limit), ...metricBadges(template)];
+  if (badges.length === 0) return null;
+  return (
+    <ul className={`flex flex-wrap gap-2 ${className}`} aria-label={`${template.name} highlights`}>
+      {badges.map((badge, i) => (
+        <li
+          key={badge}
+          className={
+            i === 0
+              ? tone === "dark"
+                ? "rounded-full bg-white px-3 py-1.5 font-mono text-[0.62rem] font-medium uppercase tracking-[0.12em] text-black"
+                : "rounded-full bg-black px-3 py-1.5 font-mono text-[0.62rem] font-medium uppercase tracking-[0.12em] text-white"
+              : tone === "dark"
+                ? "rounded-full border border-white/25 px-3 py-1.5 font-mono text-[0.62rem] uppercase tracking-[0.12em] text-ash"
+                : "rounded-full border border-black/25 px-3 py-1.5 font-mono text-[0.62rem] uppercase tracking-[0.12em] text-[#555555]"
+          }
+        >
+          {badge}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * Social proof strip. Renders ONLY real, dated metrics supplied from
+ * analytics or checkout (see README). With no metrics it renders
+ * nothing, so no views, sales or waitlist claim can appear by accident.
+ */
+export function TemplateSocialProof({ template, className = "" }: { template: Template; className?: string }) {
+  const m = template.metrics;
+  if (!m || !m.metricsUpdatedAt) return null;
+  const rows: [string, string][] = [];
+  if (m.pageViews30d !== undefined)
+    rows.push(["Views last 30 days", m.pageViews30d.toLocaleString("en-US")]);
+  if (m.pageViewsChangePercent !== undefined)
+    rows.push(["Views change", `${m.pageViewsChangePercent >= 0 ? "+" : ""}${m.pageViewsChangePercent}%`]);
+  if (m.waitlistJoins30d !== undefined)
+    rows.push(["Waitlist joins last 30 days", m.waitlistJoins30d.toLocaleString("en-US")]);
+  if (m.sales30d !== undefined) rows.push(["Sales last 30 days", m.sales30d.toLocaleString("en-US")]);
+  if (m.salesChangePercent !== undefined)
+    rows.push(["Sales change", `${m.salesChangePercent >= 0 ? "+" : ""}${m.salesChangePercent}%`]);
+  if (m.trendingRank !== undefined) rows.push(["Trending rank", `#${m.trendingRank}`]);
+  if (m.rating !== undefined && m.reviewCount !== undefined)
+    rows.push(["Rating", `${m.rating} from ${m.reviewCount} reviews`]);
+  if (rows.length === 0) return null;
+  return (
+    <div className={`border border-line p-5 ${className}`} aria-label={`${template.name} recent activity`}>
+      <p className="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-stone">
+        Recent activity · Updated {m.metricsUpdatedAt}
+      </p>
+      <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
+        {rows.map(([label, value]) => (
+          <div key={label}>
+            <dt className="font-mono text-[0.62rem] uppercase tracking-[0.12em] text-stone">{label}</dt>
+            <dd className="mt-1.5 font-display text-2xl leading-none [font-variant-numeric:tabular-nums]">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   );
 }
 
@@ -69,6 +148,7 @@ export default function TemplateCard({ template }: { template: Template }) {
             {statusLabel(template)}
           </span>
         </p>
+        <TemplateBadges template={template} limit={3} />
         <h3 className="font-display text-[1.65rem] leading-[1.12]">
           <Link href={`/templates/${template.slug}`} className="link-underline">
             {template.name}
