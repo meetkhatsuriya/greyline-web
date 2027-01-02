@@ -17,7 +17,7 @@ export default function TemplateCover({
     <div
       role="img"
       aria-label={`${name} Notion template preview mockup`}
-      className="relative w-full overflow-hidden border border-line bg-[#fafaf8]"
+      className="relative w-full overflow-hidden border border-line bg-white"
     >
       <div aria-hidden>
         <CleanCover motif={motif} name={name} />

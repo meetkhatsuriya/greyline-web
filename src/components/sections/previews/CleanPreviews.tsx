@@ -13,10 +13,10 @@ import { useId, type ReactNode } from "react";
  */
 
 const ink = "text-[#141414]";
-const muted = "text-[#6f6f6a]";
-const card = "rounded-[1.1rem] border border-[#e7e7e0] bg-white shadow-[0_1px_2px_rgba(20,20,20,0.05),0_2px_6px_rgba(20,20,20,0.04),0_20px_40px_-28px_rgba(20,20,20,0.28)]";
-const label = "font-mono text-[0.6rem] uppercase tracking-[0.13em] text-[#8a8a84]";
-const shades = ["#141414", "#55554f", "#8a8a84", "#b8b8b0", "#d8d8d2", "#ecece7"];
+const muted = "text-[#6f6f6f]";
+const card = "rounded-[1.1rem] border border-[#e7e7e7] bg-white shadow-[0_1px_2px_rgba(20,20,20,0.05),0_2px_6px_rgba(20,20,20,0.04),0_20px_40px_-28px_rgba(20,20,20,0.28)]";
+const label = "font-mono text-[0.6rem] uppercase tracking-[0.13em] text-[#8a8a8a]";
+const shades = ["#141414", "#555555", "#8a8a8a", "#b8b8b8", "#d8d8d8", "#ececec"];
 
 /* Catmull-Rom to cubic bezier, for smooth premium chart lines. */
 function smoothPath(pts: readonly (readonly [number, number])[]) {
@@ -47,39 +47,39 @@ function Shell({
   eyebrow: string; title: string; nav: string[]; actions: string[]; modules?: string; period?: string; children: ReactNode;
 }) {
   return (
-    <div className={`rounded-[1.4rem] border border-[#e0e0d8] bg-[linear-gradient(180deg,#fdfdfc_0%,#f7f7f3_100%)] p-4 shadow-[0_1px_2px_rgba(20,20,20,0.06),0_30px_70px_-35px_rgba(20,20,20,0.45)] [font-variant-numeric:tabular-nums] ${ink} sm:p-7`}>
+    <div className={`rounded-[1.4rem] border border-[#e0e0e0] bg-[linear-gradient(180deg,#ffffff_0%,#f6f6f6_100%)] p-4 shadow-[0_1px_2px_rgba(20,20,20,0.06),0_30px_70px_-35px_rgba(20,20,20,0.45)] [font-variant-numeric:tabular-nums] ${ink} sm:p-7`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className={label}>{eyebrow}</p>
           <p className="font-display mt-1.5 text-[1.6rem] leading-[1.08] tracking-[-0.01em] sm:text-[1.95rem]">{title}</p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-          <span className="rounded-full border border-[#e0e0da] bg-white px-2.5 py-1.5 text-[0.72rem] font-medium text-[#55554f]" aria-hidden>
-            {period} <span className="text-[#b8b8b0]">▾</span>
+          <span className="rounded-full border border-[#e0e0e0] bg-white px-2.5 py-1.5 text-[0.72rem] font-medium text-[#555555]" aria-hidden>
+            {period} <span className="text-[#b8b8b8]">▾</span>
           </span>
-          <span className="rounded-full border border-[#d8d8d2] bg-white px-2.5 py-1.5 font-mono text-[0.56rem] uppercase tracking-[0.12em] text-[#6f6f6a]">
+          <span className="rounded-full border border-[#d8d8d8] bg-white px-2.5 py-1.5 font-mono text-[0.56rem] uppercase tracking-[0.12em] text-[#6f6f6f]">
             Preview · Demo data
           </span>
         </div>
       </div>
-      <div className="mt-5 flex flex-wrap items-center gap-1.5 border-y border-[#ebebe5] py-3" aria-hidden>
+      <div className="mt-5 flex flex-wrap items-center gap-1.5 border-y border-[#ebebeb] py-3" aria-hidden>
         {nav.map((item, i) => (
-          <span key={item} className={`rounded-full px-2.5 py-1.5 text-[0.74rem] leading-none ${i === 0 ? "bg-[#141414] text-white" : "border border-[#e0e0da] bg-white text-[#55554f]"}`}>
+          <span key={item} className={`rounded-full px-2.5 py-1.5 text-[0.74rem] leading-none ${i === 0 ? "bg-[#141414] text-white" : "border border-[#e0e0e0] bg-white text-[#555555]"}`}>
             {item}
           </span>
         ))}
-        <span className="mx-1 hidden h-4 w-px bg-[#e0e0da] sm:block" />
+        <span className="mx-1 hidden h-4 w-px bg-[#e0e0e0] sm:block" />
         {actions.map((a, i) => (
-          <span key={a} className={`rounded-full px-3 py-1.5 text-[0.74rem] font-medium leading-none ${i === 0 ? "bg-[#141414] text-white shadow-sm" : "bg-[#f0f0eb] text-[#141414]"}`}>
+          <span key={a} className={`rounded-full px-3 py-1.5 text-[0.74rem] font-medium leading-none ${i === 0 ? "bg-[#141414] text-white shadow-sm" : "bg-[#f0f0f0] text-[#141414]"}`}>
             + {a}
           </span>
         ))}
       </div>
       <div className="mt-5 space-y-4">{children}</div>
       {modules && (
-        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-[#e8e8e2] pt-3.5">
+        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-[#e8e8e8] pt-3.5">
           <span className={label}>Inside the template</span>
-          <span className="text-[0.76rem] leading-relaxed text-[#55554f]">{modules}</span>
+          <span className="text-[0.76rem] leading-relaxed text-[#555555]">{modules}</span>
         </div>
       )}
     </div>
@@ -117,7 +117,7 @@ function Ring({ value }: { value: number }) {
   const r = 11, c = 2 * Math.PI * r;
   return (
     <svg viewBox="0 0 28 28" className="h-8 w-8 shrink-0 -rotate-90" aria-hidden>
-      <circle cx="14" cy="14" r={r} fill="none" stroke="#e4e4dc" strokeWidth="3.6" />
+      <circle cx="14" cy="14" r={r} fill="none" stroke="#e4e4e4" strokeWidth="3.6" />
       <circle cx="14" cy="14" r={r} fill="none" stroke="#141414" strokeWidth="3.6" strokeLinecap="round"
         strokeDasharray={`${(Math.min(100, value) / 100) * c} ${c}`} />
     </svg>
@@ -140,13 +140,13 @@ function Kpis({ items }: { items: Kpi[] }) {
               <Spark values={viz} wide />
             ) : typeof viz === "number" ? (
               <div className="flex h-8 items-center">
-                <div className="h-2 w-full overflow-hidden rounded-full bg-[#f0f0eb]">
-                  <div className="h-full rounded-full bg-[linear-gradient(90deg,#55554f,#141414)]" style={{ width: `${Math.min(100, viz)}%` }} />
+                <div className="h-2 w-full overflow-hidden rounded-full bg-[#f0f0f0]">
+                  <div className="h-full rounded-full bg-[linear-gradient(90deg,#555555,#141414)]" style={{ width: `${Math.min(100, viz)}%` }} />
                 </div>
               </div>
             ) : (
               <div className="flex h-8 items-center">
-                <div className="h-2 w-full rounded-full bg-[#f0f0eb]" />
+                <div className="h-2 w-full rounded-full bg-[#f0f0f0]" />
               </div>
             )}
           </div>
@@ -159,9 +159,9 @@ function Kpis({ items }: { items: Kpi[] }) {
 function Panel({ title, sub, children, className = "" }: { title: string; sub?: string; children: ReactNode; className?: string }) {
   return (
     <section className={`${card} min-w-0 p-4 sm:p-5 ${className}`}>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-b border-[#f0f0eb] pb-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-b border-[#f0f0f0] pb-3">
         <h3 className="text-[0.92rem] font-semibold tracking-[-0.01em]">{title}</h3>
-        {sub && <p className="text-[0.7rem] text-[#8a8a84]">{sub}</p>}
+        {sub && <p className="text-[0.7rem] text-[#8a8a8a]">{sub}</p>}
       </div>
       <div className="mt-3.5">{children}</div>
     </section>
@@ -170,7 +170,7 @@ function Panel({ title, sub, children, className = "" }: { title: string; sub?: 
 
 function Insight({ points, children }: { points?: string[]; children?: ReactNode }) {
   return (
-    <div className="rounded-[1.1rem] bg-[linear-gradient(135deg,#1c1c1c_0%,#101010_60%,#1a1a18_100%)] p-4 text-white shadow-[0_24px_48px_-28px_rgba(20,20,20,0.8)] ring-1 ring-white/10 sm:p-6">
+    <div className="rounded-[1.1rem] bg-[linear-gradient(135deg,#1c1c1c_0%,#101010_60%,#1a1a1a_100%)] p-4 text-white shadow-[0_24px_48px_-28px_rgba(20,20,20,0.8)] ring-1 ring-white/10 sm:p-6">
       <p className="font-mono text-[0.6rem] uppercase tracking-[0.14em] text-white/55">What this tells you</p>
       {points ? (
         <ul className="mt-2.5 grid gap-x-8 gap-y-2 sm:grid-cols-2">
@@ -192,7 +192,7 @@ function Legend({ items }: { items: string[] }) {
   return (
     <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1">
       {items.map((item, i) => (
-        <span key={item} className="flex items-center gap-1.5 text-[0.72rem] text-[#55554f]">
+        <span key={item} className="flex items-center gap-1.5 text-[0.72rem] text-[#555555]">
           <span aria-hidden className="h-2.5 w-2.5 rounded-[3px]" style={{ background: shades[i] }} />
           {item}
         </span>
@@ -211,22 +211,22 @@ function GroupedBars({ labels, a, b, aName, bName, unit = "", compact = false }:
       <Legend items={[aName, bName]} />
       <div className="relative">
         {[1, 0.75, 0.5, 0.25].map((f) => (
-          <div key={f} aria-hidden className="absolute inset-x-0 border-t border-[#f2f2ee]" style={{ bottom: `${f * 100}%` }}>
-            <span className="absolute -top-2 right-0 bg-white pl-1.5 text-[0.62rem] text-[#b8b8b0]">{unit}{Math.round(niceMax(max) * f).toLocaleString()}</span>
+          <div key={f} aria-hidden className="absolute inset-x-0 border-t border-[#f2f2f2]" style={{ bottom: `${f * 100}%` }}>
+            <span className="absolute -top-2 right-0 bg-white pl-1.5 text-[0.62rem] text-[#b8b8b8]">{unit}{Math.round(niceMax(max) * f).toLocaleString()}</span>
           </div>
         ))}
         <div className={`relative flex ${compact ? "h-16" : "h-32"} items-end gap-3 sm:gap-5`} aria-hidden>
           {labels.map((l, i) => (
             <div key={l} className="flex flex-1 items-end justify-center gap-1 self-stretch">
               <div className="w-full max-w-6 rounded-t-[5px] bg-[linear-gradient(180deg,#2b2b2b,#141414)]" style={{ height: `${Math.max(3, (a[i] / niceMax(max)) * 100)}%` }} />
-              <div className="w-full max-w-6 rounded-t-[5px] bg-[linear-gradient(180deg,#dcdcd4,#c4c4ba)]" style={{ height: `${Math.max(3, (b[i] / niceMax(max)) * 100)}%` }} />
+              <div className="w-full max-w-6 rounded-t-[5px] bg-[linear-gradient(180deg,#dcdcdc,#c4c4c4)]" style={{ height: `${Math.max(3, (b[i] / niceMax(max)) * 100)}%` }} />
             </div>
           ))}
         </div>
       </div>
       <div className="mt-2 flex gap-3 sm:gap-5">
         {labels.map((l) => (
-          <span key={l} className="flex-1 truncate text-center text-[0.68rem] text-[#8a8a84]">{l}</span>
+          <span key={l} className="flex-1 truncate text-center text-[0.68rem] text-[#8a8a8a]">{l}</span>
         ))}
       </div>
     </div>
@@ -240,17 +240,17 @@ function Bars({ labels, values, format = (v: number) => String(v) }: {
   const max = Math.max(...values);
   return (
     <div>
-      <div className="flex h-36 items-end gap-2.5 border-b border-[#e6e6e0]" aria-hidden>
+      <div className="flex h-36 items-end gap-2.5 border-b border-[#e6e6e6]" aria-hidden>
         {values.map((v, i) => (
           <div key={i} className="flex flex-1 flex-col items-center justify-end gap-1.5 self-stretch">
-            <span className="text-[0.66rem] font-medium text-[#55554f]">{format(v)}</span>
-            <div className={`w-full max-w-12 rounded-t-[6px] ${i === values.length - 1 ? "bg-[linear-gradient(180deg,#2b2b2b,#141414)]" : "bg-[linear-gradient(180deg,#d8d8d0,#bfbfb5)]"}`} style={{ height: `${Math.max(4, (v / max) * 78)}%` }} />
+            <span className="text-[0.66rem] font-medium text-[#555555]">{format(v)}</span>
+            <div className={`w-full max-w-12 rounded-t-[6px] ${i === values.length - 1 ? "bg-[linear-gradient(180deg,#2b2b2b,#141414)]" : "bg-[linear-gradient(180deg,#d8d8d8,#bfbfbf)]"}`} style={{ height: `${Math.max(4, (v / max) * 78)}%` }} />
           </div>
         ))}
       </div>
       <div className="mt-2 flex gap-2.5">
         {labels.map((l) => (
-          <span key={l} className="flex-1 truncate text-center text-[0.68rem] text-[#8a8a84]">{l}</span>
+          <span key={l} className="flex-1 truncate text-center text-[0.68rem] text-[#8a8a8a]">{l}</span>
         ))}
       </div>
     </div>
@@ -279,7 +279,7 @@ function Line({ labels, values, format = (v: number) => String(v), compact = fal
           </linearGradient>
         </defs>
         {[26, 61, 96].map((y) => (
-          <line key={y} x1="0" x2="300" y1={y} y2={y} stroke="#f0f0eb" />
+          <line key={y} x1="0" x2="300" y1={y} y2={y} stroke="#f0f0f0" />
         ))}
         <path d={`${d} L 290,104 L 10,104 Z`} fill={`url(#${gid})`} />
         <path d={d} fill="none" stroke="#141414" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
@@ -290,9 +290,9 @@ function Line({ labels, values, format = (v: number) => String(v), compact = fal
           {format(values[values.length - 1])}
         </text>
       </svg>
-      <div className="mt-1.5 flex justify-between border-t border-[#f0f0eb] pt-2">
+      <div className="mt-1.5 flex justify-between border-t border-[#f0f0f0] pt-2">
         {labels.map((l) => (
-          <span key={l} className="text-[0.7rem] text-[#8a8a84]">{l}</span>
+          <span key={l} className="text-[0.7rem] text-[#8a8a8a]">{l}</span>
         ))}
       </div>
     </div>
@@ -323,7 +323,7 @@ function DonutLegend({ centre, centreNote, items }: {
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
           <p className="max-w-[5.2rem] text-[0.98rem] font-semibold leading-tight tracking-[-0.01em]">{centre}</p>
-          <p className="max-w-[4.4rem] text-[0.56rem] uppercase leading-tight tracking-[0.08em] text-[#8a8a84]">{centreNote}</p>
+          <p className="max-w-[4.4rem] text-[0.56rem] uppercase leading-tight tracking-[0.08em] text-[#8a8a8a]">{centreNote}</p>
         </div>
       </div>
       <ul className="min-w-[10rem] flex-1 space-y-2">
@@ -332,7 +332,7 @@ function DonutLegend({ centre, centreNote, items }: {
             <span aria-hidden className="h-2.5 w-2.5 shrink-0 translate-y-px rounded-[3px]" style={{ background: shades[i] }} />
             <span className="min-w-0 flex-1 truncate">{name}</span>
             <span className="font-medium">{shown}</span>
-            <span className="w-10 text-right text-[#8a8a84]">{Math.round((v / total) * 100)}%</span>
+            <span className="w-10 text-right text-[#8a8a8a]">{Math.round((v / total) * 100)}%</span>
           </li>
         ))}
       </ul>
@@ -353,7 +353,7 @@ function Hbars({ items, format = (v: number) => String(v) }: {
             <span className="min-w-0 truncate">{name}</span>
             <span className="shrink-0 font-medium">{format(v)}</span>
           </div>
-          <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-[#f0f0eb] shadow-[inset_0_1px_2px_rgba(20,20,20,0.06)]" aria-hidden>
+          <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-[#f0f0f0] shadow-[inset_0_1px_2px_rgba(20,20,20,0.06)]" aria-hidden>
             <div className="h-full rounded-full" style={{ width: `${Math.max(3, (v / max) * 100)}%`, background: `linear-gradient(90deg, ${shades[Math.min(i + 1, 4)]}, ${shades[Math.min(i, 3)]})` }} />
           </div>
         </li>
@@ -369,8 +369,8 @@ function Progress({ label: l, value, note }: { label: string; value: number; not
         <span className="min-w-0 truncate">{l}</span>
         <span className={`shrink-0 ${muted}`}>{note}</span>
       </div>
-      <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-[#f0f0eb] shadow-[inset_0_1px_2px_rgba(20,20,20,0.06)]" aria-hidden>
-        <div className="h-full rounded-full bg-[linear-gradient(90deg,#55554f,#141414)]" style={{ width: `${Math.min(100, value)}%` }} />
+      <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-[#f0f0f0] shadow-[inset_0_1px_2px_rgba(20,20,20,0.06)]" aria-hidden>
+        <div className="h-full rounded-full bg-[linear-gradient(90deg,#555555,#141414)]" style={{ width: `${Math.min(100, value)}%` }} />
       </div>
     </div>
   );
@@ -378,7 +378,7 @@ function Progress({ label: l, value, note }: { label: string; value: number; not
 
 function Rows({ items }: { items: [string, string][] }) {
   return (
-    <ul className="divide-y divide-[#f0f0eb]">
+    <ul className="divide-y divide-[#f0f0f0]">
       {items.map(([a, b]) => (
         <li key={a} className="flex items-baseline justify-between gap-4 py-2 text-[0.82rem] first:pt-0 last:pb-0">
           <span className="min-w-0 truncate">{a}</span>
@@ -395,19 +395,19 @@ function Table({ head, rows }: { head: string[]; rows: string[][] }) {
     <div className="overflow-x-auto">
       <table className="w-full border-collapse text-left text-[0.78rem]">
         <thead>
-          <tr className="border-b border-[#e6e6e0] bg-[#fafaf8]">
+          <tr className="border-b border-[#e6e6e6] bg-[#fafafa]">
             {head.map((h, i) => (
-              <th key={h} className={`px-1 pb-2.5 pt-2 pr-3 font-mono text-[0.6rem] font-medium uppercase tracking-[0.12em] text-[#8a8a84] ${i === head.length - 1 ? "pr-0 text-right" : ""}`}>{h}</th>
+              <th key={h} className={`px-1 pb-2.5 pt-2 pr-3 font-mono text-[0.6rem] font-medium uppercase tracking-[0.12em] text-[#8a8a8a] ${i === head.length - 1 ? "pr-0 text-right" : ""}`}>{h}</th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#f0f0eb]">
+        <tbody className="divide-y divide-[#f0f0f0]">
           {rows.map((row) => (
             <tr key={row.join("|")}>
               {row.map((cell, i) => (
-                <td key={i} className={`px-1 py-2.5 pr-3 align-middle ${i === 0 ? "font-medium" : "text-[#55554f]"} ${i === row.length - 1 ? "pr-0 text-right" : ""}`}>
+                <td key={i} className={`px-1 py-2.5 pr-3 align-middle ${i === 0 ? "font-medium" : "text-[#555555]"} ${i === row.length - 1 ? "pr-0 text-right" : ""}`}>
                   {i === row.length - 1 ? (
-                    <span className="inline-block rounded-full border border-[#e6e6e0] bg-[#fafaf8] px-2.5 py-1 text-center text-[0.7rem] font-medium leading-snug text-[#141414]">{cell}</span>
+                    <span className="inline-block rounded-full border border-[#e6e6e6] bg-[#fafafa] px-2.5 py-1 text-center text-[0.7rem] font-medium leading-snug text-[#141414]">{cell}</span>
                   ) : cell}
                 </td>
               ))}
@@ -424,8 +424,8 @@ function Checklist({ items }: { items: [string, boolean][] }) {
     <ul className="space-y-2.5">
       {items.map(([text, done]) => (
         <li key={text} className="flex items-center gap-2.5 text-[0.84rem]">
-          <span aria-hidden className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border text-[0.65rem] ${done ? "border-[#141414] bg-[#141414] text-white" : "border-[#cfcfc8] bg-white text-transparent"}`}>✓</span>
-          <span className={done ? "text-[#8a8a84] line-through decoration-[#cfcfc8]" : ""}>{text}</span>
+          <span aria-hidden className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border text-[0.65rem] ${done ? "border-[#141414] bg-[#141414] text-white" : "border-[#cfcfcf] bg-white text-transparent"}`}>✓</span>
+          <span className={done ? "text-[#8a8a8a] line-through decoration-[#cfcfcf]" : ""}>{text}</span>
         </li>
       ))}
     </ul>
@@ -459,16 +459,16 @@ function AreaChart({ labels, a, b, aName, bName, note }: {
         </defs>
         {[0.25, 0.5, 0.75, 1].map((f) => (
           <g key={f}>
-            <line x1="36" x2="292" y1={132 - f * 116} y2={132 - f * 116} stroke="#f0f0eb" />
-            <text x="32" y={136 - f * 116} textAnchor="end" fontSize="9.5" fill="#b8b8b0">{Math.round(max * f)}</text>
+            <line x1="36" x2="292" y1={132 - f * 116} y2={132 - f * 116} stroke="#f0f0f0" />
+            <text x="32" y={136 - f * 116} textAnchor="end" fontSize="9.5" fill="#b8b8b8">{Math.round(max * f)}</text>
           </g>
         ))}
-        <line x1="36" x2="292" y1="132" y2="132" stroke="#e0e0d8" />
+        <line x1="36" x2="292" y1="132" y2="132" stroke="#e0e0e0" />
         <path d={`${dA} L ${lastX},132 L 36,132 Z`} fill={`url(#${gid})`} />
-        <path d={dB} fill="none" stroke="#a8a8a0" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={dB} fill="none" stroke="#a8a8a8" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" />
         <path d={dA} fill="none" stroke="#141414" strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round" />
         {ptsA.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="3.4" fill="#fff" stroke="#141414" strokeWidth="2.2" />)}
-        {ptsB.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="3" fill="#fff" stroke="#a8a8a0" strokeWidth="2" />)}
+        {ptsB.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="3" fill="#fff" stroke="#a8a8a8" strokeWidth="2" />)}
         <line x1={lastX} x2={lastX} y1={Y(a[a.length - 1])} y2={Y(b[b.length - 1])} stroke="#141414" strokeWidth="1" strokeDasharray="2 3" opacity="0.4" />
         {note && (
           <g>
@@ -477,7 +477,7 @@ function AreaChart({ labels, a, b, aName, bName, note }: {
           </g>
         )}
         {labels.map((l, i) => (
-          <text key={l} x={X(i)} y="149" textAnchor="middle" fontSize="10" fill="#8a8a84">{l}</text>
+          <text key={l} x={X(i)} y="149" textAnchor="middle" fontSize="10" fill="#8a8a8a">{l}</text>
         ))}
       </svg>
     </div>
@@ -491,14 +491,14 @@ function Funnel({ items }: { items: [string, number, string][] }) {
     <ul className="space-y-2">
       {items.map(([name, v, shown], i) => (
         <li key={name} className="flex items-center gap-3">
-          <span className="w-24 shrink-0 truncate text-right text-[0.78rem] text-[#55554f] sm:w-28">{name}</span>
+          <span className="w-24 shrink-0 truncate text-right text-[0.78rem] text-[#555555] sm:w-28">{name}</span>
           <div className="flex flex-1 justify-center" aria-hidden>
             <div className="flex h-9 items-center justify-center rounded-[0.65rem] text-[0.78rem] font-semibold shadow-[0_8px_18px_-12px_rgba(20,20,20,0.55)]"
               style={{ width: `${Math.max(18, (v / max) * 100)}%`, background: `linear-gradient(90deg, ${shades[Math.min(i + 1, 5)]}, ${shades[Math.min(i, 4)]})`, color: i > 2 ? "#141414" : "#fff" }}>
               {shown}
             </div>
           </div>
-          <span className="w-12 shrink-0 text-[0.74rem] text-[#8a8a84]">{Math.round((v / max) * 100)}%</span>
+          <span className="w-12 shrink-0 text-[0.74rem] text-[#8a8a8a]">{Math.round((v / max) * 100)}%</span>
         </li>
       ))}
     </ul>
@@ -514,16 +514,16 @@ function Gauge({ value, label: l, note }: { value: number; label: string; note: 
       <svg viewBox="0 0 140 88" className="w-48" role="img" aria-label={`${l}: ${value} percent`}>
         <defs>
           <linearGradient id={gid} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#8a8a84" />
+            <stop offset="0%" stopColor="#8a8a8a" />
             <stop offset="100%" stopColor="#141414" />
           </linearGradient>
         </defs>
-        <path d="M 18 78 A 52 52 0 0 1 122 78" fill="none" stroke="#ecece7" strokeWidth="13" strokeLinecap="round" />
+        <path d="M 18 78 A 52 52 0 0 1 122 78" fill="none" stroke="#ececec" strokeWidth="13" strokeLinecap="round" />
         <path d="M 18 78 A 52 52 0 0 1 122 78" fill="none" stroke={`url(#${gid})`} strokeWidth="13" strokeLinecap="round"
           strokeDasharray={`${(value / 100) * arc} ${arc}`} />
         <text x="70" y="66" textAnchor="middle" fontSize="27" fontWeight="650" fill="#141414">{value}%</text>
-        <text x="18" y="88" textAnchor="middle" fontSize="8.5" fill="#b8b8b0">0</text>
-        <text x="122" y="88" textAnchor="middle" fontSize="8.5" fill="#b8b8b0">100</text>
+        <text x="18" y="88" textAnchor="middle" fontSize="8.5" fill="#b8b8b8">0</text>
+        <text x="122" y="88" textAnchor="middle" fontSize="8.5" fill="#b8b8b8">100</text>
       </svg>
       <p className="mt-1 text-[0.84rem] font-semibold">{l}</p>
       <p className={`mt-0.5 text-center text-[0.74rem] ${muted}`}>{note}</p>
@@ -535,16 +535,16 @@ function Gauge({ value, label: l, note }: { value: number; label: string; note: 
 function Gantt({ items }: { items: [string, number, number, string][] }) {
   return (
     <div>
-      <div className="mb-2 flex pl-28 text-[0.66rem] text-[#b8b8b0] sm:pl-36" aria-hidden>
+      <div className="mb-2 flex pl-28 text-[0.66rem] text-[#b8b8b8] sm:pl-36" aria-hidden>
         {["Week 1", "Week 2", "Week 3", "Week 4"].map((w) => <span key={w} className="flex-1">{w}</span>)}
       </div>
       <ul className="space-y-2.5">
         {items.map(([name, start, width, shown]) => (
           <li key={name} className="flex items-center gap-3">
-            <span className="w-24 shrink-0 truncate text-right text-[0.78rem] text-[#55554f] sm:w-32">{name}</span>
-            <div className="relative h-7 flex-1 rounded-lg bg-[#f4f4f0]" aria-hidden>
+            <span className="w-24 shrink-0 truncate text-right text-[0.78rem] text-[#555555] sm:w-32">{name}</span>
+            <div className="relative h-7 flex-1 rounded-lg bg-[#f4f4f4]" aria-hidden>
               {[25, 50, 75].map((x) => <span key={x} className="absolute inset-y-0 w-px bg-white" style={{ left: `${x}%` }} />)}
-              <div className="absolute inset-y-1 flex items-center rounded-md bg-[linear-gradient(90deg,#3a3a36,#141414)] px-2 text-[0.66rem] font-medium text-white shadow-[0_8px_16px_-10px_rgba(20,20,20,0.6)]"
+              <div className="absolute inset-y-1 flex items-center rounded-md bg-[linear-gradient(90deg,#3a3a3a,#141414)] px-2 text-[0.66rem] font-medium text-white shadow-[0_8px_16px_-10px_rgba(20,20,20,0.6)]"
                 style={{ left: `${start}%`, width: `${width}%` }}>
                 <span className="truncate">{shown}</span>
               </div>
@@ -575,16 +575,16 @@ export function FinancePreview({ compact = false }: { compact?: boolean }) {
             ["Housing", 4200, "4,200"], ["Groceries", 980, "980"], ["Dining out", 560, "560"],
             ["Transport", 342, "342"], ["Everything else", 350, "350"],
           ]} />
-          <div className="mt-4 grid grid-cols-3 gap-2 border-t border-[#f0f0eb] pt-3.5 text-center">
+          <div className="mt-4 grid grid-cols-3 gap-2 border-t border-[#f0f0f0] pt-3.5 text-center">
             {[["Top category", "Housing 65%"], ["Refund", "AED 120 back"], ["Net spent", "AED 6,432"]].map(([k, v]) => (
-              <div key={k} className="rounded-lg bg-[#fafaf8] px-2 py-2.5">
+              <div key={k} className="rounded-lg bg-[#fafafa] px-2 py-2.5">
                 <p className={label}>{k}</p>
                 <p className="mt-1 text-[0.82rem] font-semibold">{v}</p>
               </div>
             ))}
           </div>
-          <div className="mt-4 border-t border-[#f0f0eb] pt-3.5">
-            <p className="mb-2.5 text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-[#8a8a84]">Income sources · Dec</p>
+          <div className="mt-4 border-t border-[#f0f0f0] pt-3.5">
+            <p className="mb-2.5 text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-[#8a8a8a]">Income sources · Dec</p>
             <div className="space-y-2.5">
               <Progress label="Salary" value={93} note="AED 18,000" />
               <Progress label="Freelance and interest" value={7} note="AED 1,407" />
@@ -621,7 +621,7 @@ export function FinancePreview({ compact = false }: { compact?: boolean }) {
                 <Progress label="Emergency fund" value={67} note="AED 20,000 of 30,000" />
                 <Progress label="Debt remaining" value={26} note="AED 1,300 left" />
               </div>
-              <div className="mt-4 border-t border-[#f0f0eb] pt-3">
+              <div className="mt-4 border-t border-[#f0f0f0] pt-3">
                 <Rows items={[["Recurring payments", "Scheduled"], ["Next monthly review", "1 Jan"], ["Accounts tracked", "Everyday · Savings · USD"]]} />
               </div>
             </Panel>
@@ -734,7 +734,7 @@ export function AgencyPreview() {
             ["In progress", 4, "4"], ["In review", 2, "2"], ["Planning", 2, "2"],
             ["On hold", 1, "1"], ["Completed", 1, "1"],
           ]} />
-          <div className="mt-4 border-t border-[#f0f0eb] pt-1">
+          <div className="mt-4 border-t border-[#f0f0f0] pt-1">
             <Rows items={[
               ["Active delivery", "6 projects"],
               ["Waiting on clients", "2 projects"],
@@ -753,7 +753,7 @@ export function AgencyPreview() {
         <Panel title="Invoice ageing" sub="Outstanding by age · AED">
           <Hbars items={[["Current", 56500], ["1 to 30 days", 32000]]}
             format={(v) => `AED ${v.toLocaleString()}`} />
-          <div className="mt-4 border-t border-[#f0f0eb] pt-3">
+          <div className="mt-4 border-t border-[#f0f0f0] pt-3">
             <Rows items={[["Collected so far", "AED 96,000"], ["Invoices tracked", "14"], ["Overdue invoices", "2"]]} />
           </div>
         </Panel>
@@ -868,7 +868,7 @@ export function WebsitePlannerPreview() {
             <Progress label="Aurora Interiors" value={40} note="21 days to launch" />
             <Progress label="Palm Retail" value={19} note="35 days to launch" />
           </div>
-          <div className="mt-4 border-t border-[#f0f0eb] pt-3">
+          <div className="mt-4 border-t border-[#f0f0f0] pt-3">
             <Rows items={[["Approvals waiting", "2 · oldest 4 days"], ["Launch blockers", "1"], ["Milestones done", "3 of 7"]]} />
           </div>
         </Panel>
@@ -931,13 +931,13 @@ export function ContentPreview() {
       <Panel title="Publishing week" sub="10 content items in the demo pipeline">
         <div className="grid grid-cols-7 gap-1.5">
           {days.map(([day, item], i) => (
-            <div key={day} className="min-h-16 rounded-lg bg-[#f4f4f0] p-1.5 sm:min-h-[4.5rem] sm:p-2">
-              <p className="text-[0.66rem] font-semibold text-[#8a8a84]">{day}</p>
-              <p className={`mt-1.5 truncate rounded-md px-1.5 py-1 text-[0.66rem] ${i % 2 === 0 ? "bg-[#141414] text-white" : "border border-[#e0e0da] bg-white text-[#55554f]"}`}>{item}</p>
+            <div key={day} className="min-h-16 rounded-lg bg-[#f4f4f4] p-1.5 sm:min-h-[4.5rem] sm:p-2">
+              <p className="text-[0.66rem] font-semibold text-[#8a8a8a]">{day}</p>
+              <p className={`mt-1.5 truncate rounded-md px-1.5 py-1 text-[0.66rem] ${i % 2 === 0 ? "bg-[#141414] text-white" : "border border-[#e0e0e0] bg-white text-[#555555]"}`}>{item}</p>
             </div>
           ))}
         </div>
-        <div className="mt-3.5 flex flex-wrap gap-x-5 gap-y-1 text-[0.76rem] text-[#55554f]">
+        <div className="mt-3.5 flex flex-wrap gap-x-5 gap-y-1 text-[0.76rem] text-[#555555]">
           <span>Published last 7 days: <strong className="text-[#141414]">3</strong></span>
           <span>Ideas ready: <strong className="text-[#141414]">2</strong></span>
           <span>Assets missing: <strong className="text-[#141414]">3 of 5</strong></span>
@@ -952,7 +952,7 @@ export function ContentPreview() {
         </Panel>
         <Panel title="Engagement rate by channel" sub="Measured demo posts">
           <Hbars items={[["Instagram", 10.6], ["LinkedIn", 7.9]]} format={(v) => `${v}%`} />
-          <div className="mt-4 border-t border-[#f0f0eb] pt-3">
+          <div className="mt-4 border-t border-[#f0f0f0] pt-3">
             <Rows items={[
               ["Homepage mistakes reel", "9.7% · 10,000 reach"],
               ["Booking page carousel", "11.4% · 6,000 reach"],
@@ -1032,7 +1032,7 @@ export function EcommercePreview() {
             <Hbars items={[["Ready", 4], ["In progress", 3], ["Draft", 2], ["Blocked", 1]]}
               format={(v) => `${v} products`} />
           </div>
-          <div className="mt-4 border-t border-[#f0f0eb] pt-3">
+          <div className="mt-4 border-t border-[#f0f0f0] pt-3">
             <Rows items={[["Suppliers tracked", "4"], ["Campaigns planned", "6"], ["Overdue blockers", "3"]]} />
           </div>
         </Panel>
@@ -1072,8 +1072,8 @@ export function AiWorkflowPreview() {
         <div className="flex flex-wrap items-stretch gap-2">
           {["Trigger", "AI step", "Update CRM", "Human hand-off"].map((step, i, arr) => (
             <div key={step} className="flex items-center gap-2">
-              <span className={`rounded-lg px-3.5 py-2.5 text-[0.84rem] font-medium ${i === arr.length - 1 ? "bg-[#141414] text-white" : "border border-[#e0e0da] bg-[#fafaf8]"}`}>{step}</span>
-              {i < arr.length - 1 && <span aria-hidden className="text-[#b8b8b0]">→</span>}
+              <span className={`rounded-lg px-3.5 py-2.5 text-[0.84rem] font-medium ${i === arr.length - 1 ? "bg-[#141414] text-white" : "border border-[#e0e0e0] bg-[#fafafa]"}`}>{step}</span>
+              {i < arr.length - 1 && <span aria-hidden className="text-[#b8b8b8]">→</span>}
             </div>
           ))}
         </div>
@@ -1106,7 +1106,7 @@ export function AiWorkflowPreview() {
           <DonutLegend centre="10 pass" centreNote="Of 16 tests" items={[
             ["Pass", 10, "10"], ["Not tested", 4, "4"], ["Fail", 2, "2"],
           ]} />
-          <div className="mt-4 border-t border-[#f0f0eb] pt-3">
+          <div className="mt-4 border-t border-[#f0f0f0] pt-3">
             <Rows items={[["Ready to implement", "2 workflows"], ["In testing or building", "5 workflows"], ["Blockers", "4"]]} />
           </div>
         </Panel>
@@ -1155,7 +1155,7 @@ export function StarterPreview() {
             ["Follow up two leads", false], ["Record today expenses", false],
             ["Plan one post", true], ["Review the week", false],
           ]} />
-          <div className="mt-4 border-t border-[#f0f0eb] pt-3">
+          <div className="mt-4 border-t border-[#f0f0f0] pt-3">
             <Rows items={[["Content published", "3"], ["Content drafting", "3"], ["Notes pinned", "2"]]} />
           </div>
         </Panel>
@@ -1216,7 +1216,7 @@ export function BundlePreview() {
             ["Business", 4, "4"], ["Personal", 1, "1"], ["Marketing", 1, "1"],
             ["Commerce", 1, "1"], ["Automation", 1, "1"], ["Starter", 1, "1"],
           ]} />
-          <div className="mt-4 border-t border-[#f0f0eb] pt-1">
+          <div className="mt-4 border-t border-[#f0f0f0] pt-1">
             <Rows items={[
               ["Setup order", "20 guided tasks"],
               ["Duplicate links", "At checkout only"],
@@ -1263,23 +1263,23 @@ export function BundlePreview() {
  */
 function CoverShell({ title, kpis, spark, sparkLabel, children }: { title: string; kpis: [string, string][]; spark?: number[]; sparkLabel?: string; children: ReactNode }) {
   return (
-    <div className={`flex flex-col bg-[linear-gradient(180deg,#fdfdfc_0%,#f6f6f2_100%)] p-4 [font-variant-numeric:tabular-nums] ${ink} sm:p-5`}>
+    <div className={`flex flex-col bg-[linear-gradient(180deg,#ffffff_0%,#f6f6f6_100%)] p-4 [font-variant-numeric:tabular-nums] ${ink} sm:p-5`}>
       <div className="flex items-start justify-between gap-3">
         <p className={label}>Notion template</p>
-        <span className="rounded-full border border-[#d8d8d2] bg-white px-2 py-0.5 font-mono text-[0.54rem] uppercase tracking-[0.12em] text-[#6f6f6a]">Preview · Demo</span>
+        <span className="rounded-full border border-[#d8d8d8] bg-white px-2 py-0.5 font-mono text-[0.54rem] uppercase tracking-[0.12em] text-[#6f6f6f]">Preview · Demo</span>
       </div>
       <p className="font-display mt-1.5 flex min-h-[2.7rem] max-w-[22ch] items-start text-[1.22rem] leading-[1.1] tracking-[-0.01em]">{title}</p>
       <div className="mt-3 grid grid-cols-2 gap-2">
         {kpis.map(([k, v]) => (
-          <div key={k} className="min-w-0 rounded-[0.8rem] border border-[#e7e7e0] bg-white px-3 py-2.5 shadow-[0_10px_24px_-20px_rgba(20,20,20,0.4)]">
+          <div key={k} className="min-w-0 rounded-[0.8rem] border border-[#e7e7e7] bg-white px-3 py-2.5 shadow-[0_10px_24px_-20px_rgba(20,20,20,0.4)]">
             <p className={label}>{k}</p>
             <p className="mt-1 truncate text-[1rem] font-semibold leading-none tracking-[-0.01em]">{v}</p>
           </div>
         ))}
       </div>
-      <div className="mt-2.5 flex h-[10.4rem] flex-col justify-center overflow-hidden rounded-[0.9rem] border border-[#e7e7e0] bg-white p-3 pt-2.5 shadow-[0_16px_34px_-26px_rgba(20,20,20,0.45)]">{children}</div>
+      <div className="mt-2.5 flex h-[10.4rem] flex-col justify-center overflow-hidden rounded-[0.9rem] border border-[#e7e7e7] bg-white p-3 pt-2.5 shadow-[0_16px_34px_-26px_rgba(20,20,20,0.45)]">{children}</div>
       {spark && (
-        <div className="mt-2.5 flex h-11 items-center justify-between gap-3 rounded-[0.9rem] border border-[#e7e7e0] bg-white px-3">
+        <div className="mt-2.5 flex h-11 items-center justify-between gap-3 rounded-[0.9rem] border border-[#e7e7e7] bg-white px-3">
           <span className={label}>{sparkLabel}</span>
           <Spark values={spark} />
         </div>
@@ -1292,15 +1292,15 @@ function MiniBars({ values, labels }: { values: number[]; labels: string[] }) {
   const max = Math.max(...values);
   return (
     <div aria-hidden>
-      <div className="flex h-[4.2rem] items-end gap-2 border-b border-[#e6e6e0]">
+      <div className="flex h-[4.2rem] items-end gap-2 border-b border-[#e6e6e6]">
         {values.map((v, i) => (
-          <div key={i} className={`flex-1 rounded-t-[5px] ${i === values.length - 1 ? "bg-[linear-gradient(180deg,#2b2b2b,#141414)]" : "bg-[linear-gradient(180deg,#d8d8d0,#bfbfb5)]"}`}
+          <div key={i} className={`flex-1 rounded-t-[5px] ${i === values.length - 1 ? "bg-[linear-gradient(180deg,#2b2b2b,#141414)]" : "bg-[linear-gradient(180deg,#d8d8d8,#bfbfbf)]"}`}
             style={{ height: `${Math.max(8, (v / max) * 100)}%` }} />
         ))}
       </div>
       <div className="mt-1.5 flex gap-2">
         {labels.map((l) => (
-          <span key={l} className="flex-1 truncate text-center text-[0.62rem] text-[#8a8a84]">{l}</span>
+          <span key={l} className="flex-1 truncate text-center text-[0.62rem] text-[#8a8a8a]">{l}</span>
         ))}
       </div>
     </div>
@@ -1358,9 +1358,9 @@ export function CleanCover({ motif, name }: { motif: string; name: string }) {
           <p className={`${label} mb-2.5`}>Publishing week · 12 AI prompts</p>
           <div className="grid grid-cols-7 gap-1.5" aria-hidden>
             {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
-              <div key={i} className="rounded-lg bg-[#f4f4f0] p-1.5 text-center">
-                <p className="text-[0.62rem] font-semibold text-[#8a8a84]">{d}</p>
-                <div className={`mx-auto mt-1.5 h-4 rounded ${[0, 2, 3, 4, 6].includes(i) ? "bg-[#141414]" : "bg-[#d8d8d2]"}`} />
+              <div key={i} className="rounded-lg bg-[#f4f4f4] p-1.5 text-center">
+                <p className="text-[0.62rem] font-semibold text-[#8a8a8a]">{d}</p>
+                <div className={`mx-auto mt-1.5 h-4 rounded ${[0, 2, 3, 4, 6].includes(i) ? "bg-[#141414]" : "bg-[#d8d8d8]"}`} />
               </div>
             ))}
           </div>
