@@ -97,8 +97,8 @@ export default async function TemplatePage({ params }: Params) {
               ← All templates
             </Link>
           </Reveal>
-          <div className="mt-8 grid grid-cols-1 items-start gap-12 pb-20 md:pb-28 lg:grid-cols-12">
-            <div className="min-w-0 lg:col-span-6">
+          <div className="mt-8 grid grid-cols-1 items-start gap-x-12 gap-y-10 pb-20 md:pb-28 lg:grid-cols-12">
+            <div className="min-w-0 lg:col-span-7">
               <p className="eyebrow text-stone">
                 {t.category} · Notion template{t.flagship ? " · Flagship" : ` · Build ${String(t.buildOrder).padStart(2, "0")} of ${templates.length}`} · {statusLabel(t)}
               </p>
@@ -111,7 +111,7 @@ export default async function TemplatePage({ params }: Params) {
               <Reveal as="p" delay={0.12} className="mono-note mt-5 max-w-xl">
                 {t.description}
               </Reveal>
-              <Reveal delay={0.16} className="mt-10 border-t border-line pt-8">
+              <Reveal delay={0.16} className="mt-10 border-t border-line pt-8 lg:hidden">
                 <TemplatePrice template={t} />
                 <div className="mt-6 flex flex-wrap gap-3">
                   <TemplateBuyButton template={t} />
@@ -128,7 +128,22 @@ export default async function TemplatePage({ params }: Params) {
                 </p>
               </Reveal>
             </div>
-            <Reveal delay={0.1} className="group min-w-0 lg:col-span-6">
+            <Reveal delay={0.16} className="hidden min-w-0 border border-white/10 bg-white/[0.04] p-7 lg:col-span-5 lg:block">
+              <TemplatePrice template={t} />
+              <div className="mt-6 flex flex-wrap gap-3">
+                <TemplateBuyButton template={t} />
+                <Button href={customHref} variant="outline">Set it up for me</Button>
+              </div>
+              <p className="mono-note mt-5">
+                Built in Notion and now in visual QA. Join the waitlist and we will send the launch link first. No checkout is open yet and the launch price is still to confirm.
+              </p>
+              <dl className="mt-7 grid grid-cols-3 gap-4 border-t border-line pt-6 text-center">
+                <div><dt className="eyebrow text-stone">Status</dt><dd className="mt-2 text-sm font-medium">Visual QA</dd></div>
+                <div><dt className="eyebrow text-stone">Data</dt><dd className="mt-2 text-sm font-medium">Labelled demo</dd></div>
+                <div><dt className="eyebrow text-stone">Delivery</dt><dd className="mt-2 text-sm font-medium">Duplicate link</dd></div>
+              </dl>
+            </Reveal>
+            <Reveal delay={0.1} className="group min-w-0 lg:col-span-12">
               <p className="eyebrow mb-4 flex items-center gap-3 text-stone">
                 Template preview
                 <span aria-hidden className="h-px flex-1 bg-line" />
