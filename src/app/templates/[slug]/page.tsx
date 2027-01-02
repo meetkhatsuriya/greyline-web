@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import TemplateCover from "@/components/sections/TemplateCover";
 import FinanceDashboardPreview from "@/components/sections/FinanceDashboardPreview";
 import LeadCrmDashboardPreview from "@/components/sections/LeadCrmDashboardPreview";
+import TemplateDashboardPreview, { templatePreviews } from "@/components/sections/TemplateDashboardPreview";
 import PersonalFinanceSections from "@/components/sections/PersonalFinanceSections";
 import TemplateCard, { TemplateBuyButton, TemplatePrice } from "@/components/sections/TemplateCard";
 import Faq from "@/components/sections/Faq";
@@ -132,6 +133,8 @@ export default async function TemplatePage({ params }: Params) {
                 <FinanceDashboardPreview />
               ) : isLeadCrm ? (
                 <LeadCrmDashboardPreview />
+              ) : templatePreviews[t.slug] ? (
+                <TemplateDashboardPreview slug={t.slug} />
               ) : (
                 <TemplateCover motif={t.motif} name={t.name} large />
               )}
