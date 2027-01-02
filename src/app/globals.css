@@ -648,3 +648,11 @@ details.faq-item[open]::details-content { height: auto; }
 .hero-photo { transition: filter .56s var(--ease-out-expo), box-shadow .56s var(--ease-out-expo); }
 a:hover .hero-photo, a:focus-visible .hero-photo { filter: brightness(1.08); box-shadow: 0 40px 80px -20px rgb(0 0 0 / .9), 0 0 0 1px rgb(255 255 255 / .35), 0 0 44px rgb(255 255 255 / .14); }
 @media (prefers-reduced-motion: reduce) { .ai-dot { animation: none; } .hero-photo { transition: none; } }
+/* Card label disc replaces the native pointer only on labelled cards.
+   Everywhere else the native cursor stays in charge, including links,
+   buttons, dropdowns, sliders and form fields. Reduced-motion users
+   keep the native pointer on cards too. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  [data-cursor="view"], [data-cursor="view"] *,
+  [data-cursor="buy"], [data-cursor="buy"] * { cursor: none !important; }
+}

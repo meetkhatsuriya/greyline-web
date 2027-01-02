@@ -1,52 +1,122 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 /**
- * Desktop-only cursor ring that follows with a soft lerp and grows over
- * interactive elements, showing "View" over project cards. The native
- * cursor stays visible, touch and reduced-motion users never see it.
- * Performance: no blend mode, no width or height animation, state only
- * changes when label or grown state changes, frame loop stops on settle.
+ * Card label disc only. The native cursor is used everywhere else, so
+ * there is no lagging ring around the pointer and no custom cursor over
+ * links, buttons, dropdowns, sliders or form fields.
+ *
+ * Over project and template cards the disc follows the pointer exactly,
+ * with no lerp, and CSS hides the native cursor only on those cards.
+ * Scrolling with a stationary pointer rechecks what is under it, so the
+ * label cannot get stuck when content moves beneath the mouse.
  */
 export default function CustomCursor() {
   const ref = useRef<HTMLDivElement>(null);
   const [label, setLabel] = useState("");
-  const [grown, setGrown] = useState(false);
-  const [visible, setVisible] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let x = -100, y = -100, tx = -100, ty = -100, raf = 0;
-    let curLabel = "", curGrown = false, curVisible = false;
-    const loop = () => {
-      raf = 0;
-      x += (tx - x) * 0.22;
-      y += (ty - y) * 0.22;
-      if (ref.current) ref.current.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
-      if (Math.abs(tx - x) > 0.1 || Math.abs(ty - y) > 0.1) raf = requestAnimationFrame(loop);
+    setLabel("");
+  }, [pathname]);
+
+  useEffect(() => {
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let enabled = finePointer.matches && !reducedMotion.matches;
+    let x = -100;
+    let y = -100;
+    let hasPointer = false;
+    let currentLabel = "";
+    let scrollFrame = 0;
+
+    const setNextLabel = (next: string) => {
+      if (next === currentLabel) return;
+      currentLabel = next;
+      setLabel(next);
     };
-    const move = (e: PointerEvent) => {
-      tx = e.clientX; ty = e.clientY;
-      if (!curVisible) { curVisible = true; setVisible(true); }
-      const t = e.target as HTMLElement;
-      const view = t.closest("[data-cursor='view'], [data-cursor='buy']");
-      const buy = t.closest("[data-cursor='buy']");
-      const interactive = t.closest("a, button, input, select, textarea, label, [role='combobox']");
-      const nextLabel = buy ? "Buy" : view ? "View" : "";
-      const nextGrown = Boolean(view || interactive);
-      if (nextLabel !== curLabel) { curLabel = nextLabel; setLabel(nextLabel); }
-      if (nextGrown !== curGrown) { curGrown = nextGrown; setGrown(nextGrown); }
-      if (!raf) raf = requestAnimationFrame(loop);
+
+    const place = () => {
+      if (ref.current) {
+        ref.current.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+      }
     };
-    const leave = () => { curVisible = false; setVisible(false); };
+
+    const labelAtPointer = () => {
+      if (!enabled || !hasPointer) return "";
+      const target = document.elementFromPoint(x, y);
+      if (!(target instanceof Element)) return "";
+      if (
+        target.closest(
+          "input, textarea, select, [contenteditable='true'], [role='combobox'], [role='listbox'], [role='option']",
+        )
+      ) {
+        return "";
+      }
+      if (target.closest("[data-cursor='buy']")) return "Buy";
+      if (target.closest("[data-cursor='view']")) return "View";
+      return "";
+    };
+
+    const update = () => {
+      place();
+      setNextLabel(labelAtPointer());
+    };
+
+    const move = (event: PointerEvent) => {
+      if (event.pointerType === "touch") {
+        hasPointer = false;
+        setNextLabel("");
+        return;
+      }
+      x = event.clientX;
+      y = event.clientY;
+      hasPointer = true;
+      update();
+    };
+
+    const scroll = () => {
+      if (!hasPointer || scrollFrame) return;
+      scrollFrame = requestAnimationFrame(() => {
+        scrollFrame = 0;
+        update();
+      });
+    };
+
+    const hide = () => {
+      hasPointer = false;
+      setNextLabel("");
+    };
+
+    const syncEnabled = () => {
+      enabled = finePointer.matches && !reducedMotion.matches;
+      if (!enabled) hide();
+      else update();
+    };
+
     window.addEventListener("pointermove", move, { passive: true });
-    document.documentElement.addEventListener("pointerleave", leave);
+    window.addEventListener("pointerdown", move, { passive: true });
+    window.addEventListener("scroll", scroll, { passive: true, capture: true });
+    window.addEventListener("resize", scroll, { passive: true });
+    window.addEventListener("blur", hide);
+    document.documentElement.addEventListener("pointerleave", hide);
+    document.addEventListener("pointercancel", hide);
+    finePointer.addEventListener("change", syncEnabled);
+    reducedMotion.addEventListener("change", syncEnabled);
+
     return () => {
-      cancelAnimationFrame(raf);
+      cancelAnimationFrame(scrollFrame);
       window.removeEventListener("pointermove", move);
-      document.documentElement.removeEventListener("pointerleave", leave);
+      window.removeEventListener("pointerdown", move);
+      window.removeEventListener("scroll", scroll, { capture: true });
+      window.removeEventListener("resize", scroll);
+      window.removeEventListener("blur", hide);
+      document.documentElement.removeEventListener("pointerleave", hide);
+      document.removeEventListener("pointercancel", hide);
+      finePointer.removeEventListener("change", syncEnabled);
+      reducedMotion.removeEventListener("change", syncEnabled);
     };
   }, []);
 
@@ -54,9 +124,20 @@ export default function CustomCursor() {
     <div
       ref={ref}
       aria-hidden
-      className={`pointer-events-none fixed left-0 top-0 z-[90] hidden h-16 w-16 items-center justify-center rounded-full border border-white/70 transition-[scale,opacity,background-color] duration-[360ms] ease-[cubic-bezier(.16,1,.3,1)] [@media(hover:hover)_and_(pointer:fine)]:flex ${label ? "scale-100 bg-white" : grown ? "scale-[0.69]" : "scale-[0.375]"} ${visible ? "opacity-100" : "opacity-0"}`}
+      data-custom-cursor
+      className="pointer-events-none fixed left-0 top-0 z-[90] hidden [@media(hover:hover)_and_(pointer:fine)]:block"
     >
-      {label && <span className="font-mono text-[0.6rem] uppercase tracking-[0.14em] text-black">{label}</span>}
+      <div
+        className={`flex h-14 w-14 items-center justify-center rounded-full border border-black/10 bg-white shadow-[0_10px_30px_rgb(0_0_0/0.35)] transition-[opacity,scale] duration-150 ease-out motion-reduce:transition-none ${
+          label ? "scale-100 opacity-100" : "scale-75 opacity-0"
+        }`}
+      >
+        {label && (
+          <span className="font-mono text-[0.6rem] uppercase tracking-[0.14em] text-black">
+            {label}
+          </span>
+        )}
+      </div>
     </div>
   );
 }
