@@ -17,13 +17,13 @@ import { site } from "@/lib/site";
 export const metadata = pageMeta({
   title: "Notion Templates for Business, CRM, Content and AI Workflows",
   description:
-    "Greyline Templates: Personal Finance and Lead CRM Notion systems built and in visual QA, with agency operations, onboarding, website projects, content, e-commerce and AI workflows in the build queue. Waitlist open, nothing sold before QA passes.",
+    "Greyline Templates: all ten Notion systems built and in visual QA, from Personal Finance and Lead CRM to agency operations, onboarding, website projects, content, e-commerce, AI workflows, Starter Kit and Bundle. Waitlist open, nothing sold before QA passes.",
   path: "/templates",
 });
 
 const steps = [
   { n: "01", title: "Join the waitlist", body: "Pick the system you need and join its waitlist. Nothing is sold before its Notion build passes visual QA." },
-  { n: "02", title: "We build in order", body: "Personal Finance and Lead CRM are built and in visual QA. Then Agency Operations, Client Onboarding and the rest of the queue, one by one." },
+  { n: "02", title: "All ten built", body: "Personal Finance, Lead CRM, Agency Operations, Client Onboarding, Website Project Planner, Content Calendar, E-commerce Launch Planner, AI Workflow Library, Starter Kit and Bundle are built in Notion and in visual QA." },
   { n: "03", title: "Get the launch link", body: "When a template goes live, waitlist members get the checkout link first, with launch pricing held for them." },
   { n: "04", title: "Duplicate and set up", body: "After checkout, your private duplicate link and setup guide arrive by email. Duplicate into Notion and follow the guide." },
 ];
@@ -33,7 +33,6 @@ export default function TemplatesPage() {
   const finance = templates.find((t) => t.slug === "personal-finance-management-system")!;
   const leadCrm = templates.find((t) => t.slug === "lead-crm-follow-up-system")!;
   const builtCount = templates.filter((t) => t.status !== "build-queue").length;
-  const queueCount = templates.length - builtCount;
   const customHref = `/contact?${new URLSearchParams({
     intent: "project",
     service: "Notion Templates",
@@ -65,7 +64,7 @@ export default function TemplatesPage() {
 
       <PageHero
         lines={["Systems, not", "spreadsheets."]}
-        intro="Notion systems built in public order: Personal Finance and Lead CRM are built and in visual QA, then agency operations, onboarding, projects, content, e-commerce and AI workflows follow in the queue. Each one opens only after its Notion build passes visual QA."
+        intro="All ten Notion systems are built as monochrome graph dashboards and are in visual QA. Each one opens for sale only after visual QA, duplicate testing and checkout setup pass."
       />
 
 
@@ -145,7 +144,7 @@ export default function TemplatesPage() {
           <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
             <SectionLabel index="03">Catalogue</SectionLabel>
             <p className="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-stone">
-              {templates.length} systems · {builtCount} built in visual QA · {queueCount} in build queue · Waitlist open
+              {templates.length} systems · {builtCount} built in visual QA · Waitlist open
             </p>
           </div>
           <TemplatesShop items={templates} />
@@ -161,7 +160,7 @@ export default function TemplatesPage() {
             </Link>
           </Reveal>
           <div className="lg:col-span-6">
-            <SectionLabel index="04">Bundle · Last in queue</SectionLabel>
+            <SectionLabel index="04">Bundle · Built in Notion · Visual QA</SectionLabel>
             <Reveal as="h2" className="font-display mt-8 text-[clamp(2.4rem,1.5rem+3vw,4.4rem)] leading-[1.08]">
               Every system.
               <br />
@@ -188,7 +187,7 @@ export default function TemplatesPage() {
           <Reveal as="h2" className="font-display mt-8 max-w-[900px] text-[clamp(2.4rem,1.5rem+3vw,4.4rem)] leading-[1.1]">
             Built properly.
             <br />
-            <span className="italic text-ash">Opened one by one.</span>
+            <span className="italic text-ash">Opened after QA.</span>
           </Reveal>
           <ol className="mt-16 grid gap-px border border-line bg-line sm:grid-cols-2 xl:grid-cols-4">
             {steps.map((s, i) => (
@@ -200,7 +199,7 @@ export default function TemplatesPage() {
             ))}
           </ol>
           <Reveal as="p" className="mono-note mt-10 max-w-2xl">
-            Why are templates 03 to 10 still previews? Personal Finance and Lead CRM are built and in visual QA. The other eight are the planned build queue, not finished products. We build, test and screenshot each Notion system before opening checkout, so the waitlist is the honest way in until then.
+            All ten templates are built in Notion and in visual QA. Previews are drawn mockups with labelled demo data, not screenshots. Checkout stays closed until visual QA, duplicate testing, price, licence, refund and support details are confirmed, so the waitlist is the honest way in until then.
           </Reveal>
         </div>
       </section>

@@ -123,7 +123,7 @@ export default async function TemplatePage({ params }: Params) {
                       ? "Built in Notion (monochrome graph dashboard) and now in visual QA. Join the waitlist and we will send the launch link first. No checkout is open yet and the launch price is still to confirm."
                       : isLeadCrm
                         ? "Built in Notion (monochrome graph dashboard and Reports) and now in visual QA. Join the waitlist and we will send the launch link first. No checkout is open yet and the launch price is still to confirm."
-                        : `In the build queue at position ${String(t.buildOrder).padStart(2, "0")} of ${templates.length}. This page is a preview of the planned system, not a finished product. Join the waitlist and we will send the launch link when its Notion build passes QA.`}
+                        : "Built in Notion as a monochrome graph dashboard and now in visual QA. Join the waitlist and we will send the launch link first. No checkout is open yet and the launch price is still to confirm."}
                 </p>
               </Reveal>
             </div>
@@ -140,7 +140,7 @@ export default async function TemplatePage({ params }: Params) {
                   ? "Monochrome graph dashboard preview mockup, not a screenshot · Labelled demo data · Duplicate link at launch"
                   : isLeadCrm
                     ? "Monochrome CRM graph dashboard preview mockup, not a screenshot · Labelled demo data · Duplicate link at launch"
-                    : "Planned system preview mockup · Built in queue order · Duplicate link at launch"}
+                    : "Monochrome graph dashboard preview mockup, not a screenshot · Labelled demo data · Duplicate link at launch"}
               </p>
             </Reveal>
           </div>

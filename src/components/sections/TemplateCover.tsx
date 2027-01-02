@@ -31,6 +31,7 @@ export default function TemplateCover({
           Notion · {name}
         </span>
       </div>
+      <span aria-hidden className="absolute right-4 top-12 z-[2] rounded-full border border-stone/50 bg-bone/90 px-2 py-0.5 font-mono text-[0.5rem] uppercase tracking-[0.1em] text-ash">Preview · Demo data</span>
       <div aria-hidden className={`absolute inset-0 ${large ? "p-6 pt-16 sm:p-10 sm:pt-20" : "p-5 pt-14"}`}>
         <Motif motif={motif} />
       </div>
@@ -136,10 +137,10 @@ function Motif({ motif }: { motif: TemplateMotif }) {
     case "dashboard":
       return (
         <div className="grid h-full grid-cols-3 gap-2.5">
-          {["Clients", "Pipeline", "Capacity"].map((label, i) => (
+          {["Active clients · Demo", "Active projects · Demo", "Outstanding AED · Demo"].map((label, i) => (
             <div key={label} className={`${panel} flex flex-col justify-between p-3`}>
               <span className="font-mono text-[0.55rem] uppercase tracking-[0.12em] text-stone">{label}</span>
-              <span className="font-display text-2xl leading-none text-ink">{[27, 12, 84][i]}{i === 2 ? "%" : ""}</span>
+              <span className="font-display text-2xl leading-none text-ink">{[5, 6, 88][i]}{i === 2 ? "K" : ""}</span>
               <span className={`${bar} block h-1.5`} style={{ width: `${55 + i * 18}%` }} />
             </div>
           ))}

@@ -371,7 +371,7 @@ export default function Home() {
             </Reveal>
             <Reveal className="flex flex-col items-start gap-4">
               <p className="mono-note max-w-[380px]">
-                Personal Finance and Lead CRM are built in Notion as monochrome graph dashboards and are in visual QA. Agency Operations and the rest follow in build order. Nothing opens for sale until its build passes QA, so the waitlist is the honest way in.
+                All ten Greyline templates are built in Notion as monochrome graph dashboards and are in visual QA. Nothing opens for sale until visual QA, duplicate testing and checkout setup pass, so the waitlist is the honest way in.
               </p>
               <Button href="/templates" variant="outline">Browse templates</Button>
             </Reveal>

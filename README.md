@@ -86,21 +86,7 @@ All copy lives in `src/content/`:
 
 Shop pages live at `/templates` and `/templates/[slug]`. The whole
 catalogue is one file: `src/content/templates.ts`, in exact build
-order (`buildOrder` 1-10). The flagship Personal Finance Management
-System (`/templates/personal-finance-management-system`, checkout env
-`NEXT_PUBLIC_TEMPLATE_CHECKOUT_PERSONAL_FINANCE`) is built in Notion
-(V3, Greyline monochrome: black/white/grey only, no yellow/green
-theme) and is in visual QA/final polish, status `"in-qa"`. Lead CRM &
-Follow-Up System (`/templates/lead-crm-follow-up-system`, checkout env
-`NEXT_PUBLIC_TEMPLATE_CHECKOUT_LEAD_CRM`) is also built in Notion and in
-visual QA, status `"in-qa"`: 8 databases, 40 views, 13 charts, tested
-with 16 labelled demo leads. It is not sellable yet: waitlist only, launch
-price to confirm. The other eight are the honest build queue, status
-`"build-queue"`: Agency Operations, Client Onboarding, Website Project
-Planner, Content Calendar, E-commerce Launch Planner, AI Workflow
-Library, Starter Kit, Bundle. Their pages are previews of planned
-modules, not finished products. The old `/templates/invoice-finance-tracker` URL redirects
-to the flagship.
+order (`buildOrder` 1-10). All ten templates are built in Notion as monochrome graph dashboards and are in visual QA, status `"in-qa"`: Personal Finance, Lead CRM, Agency Operations, Client Onboarding, Website Project Planner, Content Calendar + AI Prompts, E-commerce Launch Planner, AI Automation Workflow Library, Greyline Starter Kit and The Greyline Bundle. None is sellable yet: waitlist only, launch prices to confirm, duplicate links and checkout not open. The old `/templates/invoice-finance-tracker` URL redirects to the flagship.
 
 **To start selling a template:**
 
@@ -122,7 +108,7 @@ to the flagship.
 5. Push to `main`. Cloudflare deploys, the buy button switches from
    "Join the waitlist" to a real checkout, and Product/Offer schema
    appears automatically. Until then templates are honestly labelled
-   "Built in Notion - Visual QA" or "Build queue - NN of 10" with
+   "Built in Notion - Visual QA" with
    launch-placeholder pricing.
 
 **To add a template:** copy an entry in `templates.ts`, give it a
