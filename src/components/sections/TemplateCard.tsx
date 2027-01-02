@@ -55,7 +55,7 @@ export default function TemplateCard({ template }: { template: Template }) {
   const buyable = isBuyable(template);
   return (
     <article className="group flex h-full flex-col border border-line bg-bone/40 shadow-[0_18px_44px_-34px_rgba(0,0,0,0.9)] transition-[border-color,translate,box-shadow] duration-[360ms] ease-[cubic-bezier(.16,1,.3,1)] hover:-translate-y-1 hover:border-stone/60 hover:shadow-[0_34px_70px_-36px_rgba(0,0,0,0.95)] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
-      <Link href={`/templates/${template.slug}`} data-cursor="view" className="block" aria-label={`${template.name}: view template`}>
+      <Link href={`/templates/${template.slug}`} className="block" aria-label={`${template.name}: view template`}>
         <TemplateCover motif={template.motif} name={template.name} />
       </Link>
       <div className="flex flex-1 flex-col gap-4 p-6">

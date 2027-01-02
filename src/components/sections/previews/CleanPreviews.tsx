@@ -99,7 +99,7 @@ function Spark({ values, wide = false }: { values: number[]; wide?: boolean }) {
   const d = smoothPath(pts);
   const last = pts[pts.length - 1];
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className={wide ? "h-9 w-full" : "hidden h-7 w-20 shrink-0 min-[560px]:block"} aria-hidden>
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" className={wide ? "h-9 w-full" : "h-7 w-20 shrink-0"} aria-hidden>
       <defs>
         <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#141414" stopOpacity="0.18" />
@@ -271,7 +271,7 @@ function Line({ labels, values, format = (v: number) => String(v), compact = fal
   const d = smoothPath(pts);
   return (
     <div>
-      <svg viewBox="0 0 300 110" className={compact ? "h-20 w-full" : "w-full"} preserveAspectRatio="none" role="img" aria-label={`Trend from ${format(values[0])} to ${format(values[values.length - 1])}`}>
+      <svg viewBox="0 0 300 110" className={compact ? "mx-auto h-[4.6rem] w-full" : "w-full"} preserveAspectRatio="xMidYMid meet" role="img" aria-label={`Trend from ${format(values[0])} to ${format(values[values.length - 1])}`}>
         <defs>
           <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#141414" stopOpacity="0.16" />
@@ -1263,12 +1263,12 @@ export function BundlePreview() {
  */
 function CoverShell({ title, kpis, spark, sparkLabel, children }: { title: string; kpis: [string, string][]; spark?: number[]; sparkLabel?: string; children: ReactNode }) {
   return (
-    <div className={`flex h-full flex-col bg-[linear-gradient(180deg,#fdfdfc_0%,#f6f6f2_100%)] p-4 [font-variant-numeric:tabular-nums] ${ink} sm:p-5`}>
+    <div className={`flex flex-col bg-[linear-gradient(180deg,#fdfdfc_0%,#f6f6f2_100%)] p-4 [font-variant-numeric:tabular-nums] ${ink} sm:p-5`}>
       <div className="flex items-start justify-between gap-3">
         <p className={label}>Notion template</p>
         <span className="rounded-full border border-[#d8d8d2] bg-white px-2 py-0.5 font-mono text-[0.54rem] uppercase tracking-[0.12em] text-[#6f6f6a]">Preview · Demo</span>
       </div>
-      <p className="font-display mt-1.5 max-w-[22ch] text-[1.22rem] leading-[1.1] tracking-[-0.01em]">{title}</p>
+      <p className="font-display mt-1.5 flex min-h-[2.7rem] max-w-[22ch] items-start text-[1.22rem] leading-[1.1] tracking-[-0.01em]">{title}</p>
       <div className="mt-3 grid grid-cols-2 gap-2">
         {kpis.map(([k, v]) => (
           <div key={k} className="min-w-0 rounded-[0.8rem] border border-[#e7e7e0] bg-white px-3 py-2.5 shadow-[0_10px_24px_-20px_rgba(20,20,20,0.4)]">
@@ -1277,9 +1277,9 @@ function CoverShell({ title, kpis, spark, sparkLabel, children }: { title: strin
           </div>
         ))}
       </div>
-      <div className="mt-2.5 flex-1 rounded-[0.9rem] border border-[#e7e7e0] bg-white p-3 pt-2.5 shadow-[0_16px_34px_-26px_rgba(20,20,20,0.45)]">{children}</div>
+      <div className="mt-2.5 flex h-[10.4rem] flex-col justify-center overflow-hidden rounded-[0.9rem] border border-[#e7e7e0] bg-white p-3 pt-2.5 shadow-[0_16px_34px_-26px_rgba(20,20,20,0.45)]">{children}</div>
       {spark && (
-        <div className="mt-2.5 flex items-center justify-between gap-3 rounded-[0.9rem] border border-[#e7e7e0] bg-white px-3 py-1.5">
+        <div className="mt-2.5 flex h-11 items-center justify-between gap-3 rounded-[0.9rem] border border-[#e7e7e0] bg-white px-3">
           <span className={label}>{sparkLabel}</span>
           <Spark values={spark} />
         </div>

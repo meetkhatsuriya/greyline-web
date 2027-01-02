@@ -96,7 +96,7 @@ export default function TemplatesPage() {
             </p>
           </div>
           <Reveal delay={0.08} className="min-w-0 lg:col-span-7">
-            <Link href={`/templates/${finance.slug}`} data-cursor="view" className="group block" aria-label="Personal Finance Management System: view template">
+            <Link href={`/templates/${finance.slug}`} className="group block" aria-label="Personal Finance Management System: view template">
               <FinanceDashboardPreview compact />
             </Link>
           </Reveal>
@@ -107,7 +107,7 @@ export default function TemplatesPage() {
       <section className="overflow-hidden border-b border-line bg-paper" aria-label="Lead CRM and Follow-Up System template">
         <div className="container-x grid grid-cols-1 items-center gap-12 py-20 md:py-28 lg:grid-cols-12">
           <Reveal delay={0.08} className="order-2 min-w-0 lg:order-1 lg:col-span-7">
-            <Link href={`/templates/${leadCrm.slug}`} data-cursor="view" className="group block" aria-label="Lead CRM and Follow-Up System: view template">
+            <Link href={`/templates/${leadCrm.slug}`} className="group block" aria-label="Lead CRM and Follow-Up System: view template">
               <LeadCrmDashboardPreview compact />
             </Link>
           </Reveal>
@@ -155,7 +155,7 @@ export default function TemplatesPage() {
       <section className="grain overflow-hidden border-y border-line bg-bone" aria-label="The Greyline Bundle">
         <div className="container-x relative z-[2] grid items-center gap-12 py-20 md:py-28 lg:grid-cols-12">
           <Reveal className="lg:col-span-6">
-            <Link href={`/templates/${bundle.slug}`} data-cursor="view" className="group block" aria-label={`${bundle.name}: view bundle`}>
+            <Link href={`/templates/${bundle.slug}`} className="group block" aria-label={`${bundle.name}: view bundle`}>
               <TemplateCover motif={bundle.motif} name={bundle.name} large />
             </Link>
           </Reveal>
