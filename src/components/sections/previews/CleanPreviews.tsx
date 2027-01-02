@@ -50,6 +50,8 @@ type TemplateConfig = {
     title: string;
     source: string;
     kind: "donut" | "hbars";
+    center?: string;
+    centerLabel?: string;
     items: { label: string; value: string; share: number }[];
   };
   table: {
@@ -190,7 +192,8 @@ function SideBlock({ side }: { side: TemplateConfig["side"] }) {
     const C = 2 * Math.PI * R;
     return (
       <div className="flex items-center gap-4">
-        <svg viewBox="0 0 88 88" className="h-[88px] w-[88px] shrink-0" role="img" aria-label={side.title}>
+        <div className="relative h-[104px] w-[104px] shrink-0">
+        <svg viewBox="0 0 88 88" className="h-full w-full" role="img" aria-label={side.title}>
           {side.items.map((it, i) => {
             const start = acc;
             acc += it.share;
@@ -210,6 +213,13 @@ function SideBlock({ side }: { side: TemplateConfig["side"] }) {
             );
           })}
         </svg>
+        {side.center && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+            <span className="text-[17px] font-bold leading-5">{side.center}</span>
+            <span className="px-3 text-[9px] leading-3" style={{ color: GREY }}>{side.centerLabel}</span>
+          </div>
+        )}
+        </div>
         <ul className="min-w-0 flex-1 space-y-1 text-[11px]" style={{ color: GREY }}>
           {side.items.map((it, i) => (
             <li key={it.label} className="flex items-center gap-1.5">
@@ -265,7 +275,142 @@ function ViewChrome({ tabs, active, db }: { tabs: string[]; active: string; db: 
   );
 }
 
+
+type PageExtras = {
+  cover: string;
+  glyph: string;
+  howTo: string;
+  tabs: string[];
+  snapshot: string;
+  snapshotDesc: string;
+  views: string;
+  viewsDesc: string;
+  gallery: string;
+  calendar: string;
+  days: { day: string; label: string }[];
+  steps: string[];
+};
+
+/**
+ * Full Notion page layer, inspired by professional Notion template pages:
+ * cover banner, overlapping page icon, HOW TO USE, subpage tabs, named
+ * sections, gallery and calendar views, and numbered setup steps.
+ * Layout inspiration only. No reference design, text or assets are copied.
+ */
+const pageExtras: Record<string, PageExtras> = {
+  "Personal Finance": {
+    cover: "FINANCE", glyph: "$",
+    howTo: "Add transactions in Income and Expenses. Budgets, goals and monthly reports update from the same ledger. Demo December 2026 is shown so every view is alive.",
+    tabs: ["Dashboard", "Transactions", "Budgets", "Savings Goals", "Analytics", "Monthly Reports"],
+    snapshot: "Monthly Snapshot", snapshotDesc: "Income, spending and savings for the month, calculated from Transactions.",
+    views: "Budget and Spending Views", viewsDesc: "Monthly summary beside category breakdown. Totals match the demo ledger.",
+    gallery: "Savings Goals Gallery", calendar: "Recurring Payments Calendar",
+    days: [{day:"1",label:"Salary"},{day:"2",label:"Rent"},{day:"8",label:"Transfer"},{day:"15",label:"Subscriptions"}],
+    steps: ["Log income and expenses as they happen.", "Set monthly budgets by category.", "Review goals and recurring payments weekly.", "Close the month in Monthly Reports."],
+  },
+  "Lead CRM": {
+    cover: "PIPELINE", glyph: "◎",
+    howTo: "Add every lead, log each follow-up and move deals through stages. Pipeline value and hot leads update from the same records.",
+    tabs: ["Dashboard", "Leads", "Pipeline", "Follow-Ups", "Companies", "Reports"],
+    snapshot: "Pipeline Overview", snapshotDesc: "Open, weighted and won value from Deals, with hot leads surfaced first.",
+    views: "Pipeline and Source Views", viewsDesc: "Monthly pipeline beside leads by source, so follow-up effort goes where it converts.",
+    gallery: "Hot Leads Gallery", calendar: "Calls Calendar",
+    days: [{day:"2",label:"Proposal call"},{day:"3",label:"Discovery"},{day:"5",label:"Follow-up"},{day:"8",label:"Review"}],
+    steps: ["Capture the lead with source and company.", "Set the next follow-up date every time.", "Move the stage after each real conversation.", "Review overdue and hot leads weekly."],
+  },
+  "Agency Operations": {
+    cover: "OPERATIONS", glyph: "▦",
+    howTo: "Track clients, projects, tasks, capacity and invoices in one hub. Delivery risk and outstanding money stay visible on the dashboard.",
+    tabs: ["Dashboard", "Clients", "Projects", "Tasks", "Finance", "Capacity", "Reports"],
+    snapshot: "Agency Snapshot", snapshotDesc: "Active work, collected revenue and outstanding invoices at a glance.",
+    views: "Revenue and Capacity Views", viewsDesc: "Billed against collected beside team workload, grouped by month.",
+    gallery: "Projects Gallery", calendar: "Task Calendar",
+    days: [{day:"14",label:"Brand review"},{day:"18",label:"Store launch"},{day:"20",label:"Website due"},{day:"31",label:"Retainer"}],
+    steps: ["Add the client, then the project and tasks.", "Allocate capacity before accepting new work.", "Invoice from the project record.", "Review delivery risks and ageing weekly."],
+  },
+  "Client Onboarding": {
+    cover: "ONBOARDING", glyph: "✓",
+    howTo: "Start every client from the same checklist. Intake, assets, access and kickoff stay in one place. Never store client passwords.",
+    tabs: ["Dashboard", "Clients", "Checklists", "Intake", "Access", "Kickoff", "Reports"],
+    snapshot: "Onboarding Snapshot", snapshotDesc: "Active clients, missing items and overdue actions across every onboarding.",
+    views: "Stage and Progress Views", viewsDesc: "Clients by stage beside monthly starts, so bottlenecks are obvious.",
+    gallery: "Clients Gallery", calendar: "Kickoff Calendar",
+    days: [{day:"3",label:"Access due"},{day:"4",label:"Assets due"},{day:"6",label:"Kickoff"},{day:"8",label:"Photos due"}],
+    steps: ["Create the client and generate the checklist.", "Send intake and asset requests.", "Record access status, never passwords.", "Book kickoff when missing items clear."],
+  },
+  "Website Planner": {
+    cover: "WEBSITE", glyph: "▤",
+    howTo: "Plan pages, content, design approvals, build tasks and launch checks in one project system, from brief to handover.",
+    tabs: ["Dashboard", "Project Plan", "Sitemap", "Content", "Approvals", "Build", "Launch"],
+    snapshot: "Project Snapshot", snapshotDesc: "Active projects, overdue tasks, missing content and outstanding invoices.",
+    views: "Build and Page Views", viewsDesc: "Tasks and invoicing by month beside pages by status.",
+    gallery: "Pages Gallery", calendar: "Launch Timeline",
+    days: [{day:"28",label:"Copy approval"},{day:"30",label:"Page design"},{day:"6",label:"Checkout test"},{day:"15",label:"Launch"}],
+    steps: ["Map the sitemap before design starts.", "Track content and approvals per page.", "Work build tasks by phase.", "Run the launch checklist before handover."],
+  },
+  "Content Calendar": {
+    cover: "CONTENT", glyph: "▥",
+    howTo: "Plan, produce, approve and publish from one calendar. Use the 12 AI prompts as copy and paste workflows, then log results manually.",
+    tabs: ["Dashboard", "Calendar", "Ideas", "Drafts", "AI Prompts", "Approvals", "Analytics"],
+    snapshot: "Content Snapshot", snapshotDesc: "Reach, engagements and approval queue from demo performance records.",
+    views: "Channel and Status Views", viewsDesc: "Engagement by channel beside content by status.",
+    gallery: "Content Gallery", calendar: "Publish Calendar",
+    days: [{day:"28",label:"Reel"},{day:"30",label:"Short"},{day:"5",label:"Client story"},{day:"7",label:"Video"}],
+    steps: ["Capture ideas with channel and pillar.", "Draft with an AI prompt, then edit by hand.", "Get approval before scheduling.", "Log reach and engagements after publishing."],
+  },
+  "E-commerce Launch": {
+    cover: "LAUNCH", glyph: "▣",
+    howTo: "Prepare products, store setup, budget, test orders and launch week in one planner. Readiness updates as workstreams complete.",
+    tabs: ["Dashboard", "Launch Plan", "Products", "Store Setup", "Marketing", "Budget", "Launch Week"],
+    snapshot: "Launch Readiness", snapshotDesc: "Readiness, remaining budget, stock value and test pass rate for the demo launch.",
+    views: "Budget and Readiness Views", viewsDesc: "Budget against actual beside completion by workstream.",
+    gallery: "Products Gallery", calendar: "Launch Week Calendar",
+    days: [{day:"9",label:"Photos"},{day:"11",label:"Test order"},{day:"13",label:"Campaign"},{day:"15",label:"Launch day"}],
+    steps: ["Load products with price and stock.", "Complete store setup and policies.", "Run test orders before launch week.", "Track spend against budget daily."],
+  },
+  "AI Workflows": {
+    cover: "WORKFLOWS", glyph: "⬡",
+    howTo: "Pick a workflow blueprint, follow the setup checklist, test it and keep human hand-off rules clear. Examples are not live integrations.",
+    tabs: ["Dashboard", "Library", "Prompts", "SOPs", "Implementation", "Testing", "Results"],
+    snapshot: "Workflow Snapshot", snapshotDesc: "Readiness, test results and example value from entered demo inputs.",
+    views: "Value and Test Views", viewsDesc: "Example hours saved beside pass, fail and not tested results.",
+    gallery: "Workflow Gallery", calendar: "Implementation Calendar",
+    days: [{day:"3",label:"Setup"},{day:"5",label:"Test run"},{day:"8",label:"Review"},{day:"12",label:"Go live"}],
+    steps: ["Choose one workflow with a clear trigger.", "Complete prompt and SOP setup.", "Test with real examples before launch.", "Keep human hand-off for sensitive cases."],
+  },
+  "Starter Kit": {
+    cover: "STARTER", glyph: "✦",
+    howTo: "Start organised today with mini trackers for tasks, leads, money, content and goals, then upgrade to the full systems when ready.",
+    tabs: ["Dashboard", "Leads", "Tasks", "Money", "Content", "Goals", "Upgrade"],
+    snapshot: "Today Snapshot", snapshotDesc: "Open tasks, pipeline and net money from the demo month.",
+    views: "Money and Category Views", viewsDesc: "Money in against money out, beside spending by category.",
+    gallery: "Goals Gallery", calendar: "Task Calendar",
+    days: [{day:"2",label:"Follow-up"},{day:"3",label:"Content"},{day:"4",label:"Goals"},{day:"6",label:"Money review"}],
+    steps: ["Add today's tasks and priorities.", "Record leads and next follow-ups.", "Log money in and out weekly.", "Upgrade a section when it outgrows the starter."],
+  },
+  "Greyline Bundle": {
+    cover: "GREYLINE", glyph: "G",
+    howTo: "Set up the nine systems in order from one hub. Track setup progress, versions and support details in the bundle index.",
+    tabs: ["Dashboard", "Setup Order", "System Index", "Use Cases", "Checklist", "Versions", "Support"],
+    snapshot: "Bundle Snapshot", snapshotDesc: "Systems included, setup tasks and average progress across the hub.",
+    views: "Setup and Category Views", viewsDesc: "Setup progress by system beside systems by category.",
+    gallery: "Systems Gallery", calendar: "Setup Calendar",
+    days: [{day:"W1",label:"Starter + CRM"},{day:"W2",label:"Finance"},{day:"W3",label:"Agency"},{day:"W4",label:"Content + AI"}],
+    steps: ["Start with the Starter Kit and Lead CRM.", "Set up one system at a time.", "Clear demo rows in each system.", "Check the version log before updating."],
+  },
+};
+
+function SectionHead({ title, desc }: { title: string; desc: string }) {
+  return (
+    <div className="mt-7">
+      <h4 className="text-[19px] font-semibold leading-6">{title}</h4>
+      <p className="mt-0.5 max-w-[560px] text-[13px] leading-5" style={{ color: GREY }}>{desc}</p>
+    </div>
+  );
+}
+
 function NotionWindow({ c, compact = false }: { c: TemplateConfig; compact?: boolean }) {
+  const x = pageExtras[c.breadcrumb];
   return (
     <div
       className="overflow-hidden rounded-lg border bg-white text-left shadow-[0_1px_3px_rgba(15,15,15,0.08),0_12px_32px_-16px_rgba(15,15,15,0.25)]"
@@ -340,11 +485,40 @@ function NotionWindow({ c, compact = false }: { c: TemplateConfig; compact?: boo
         </aside>
 
         {/* Page */}
-        <div className="min-w-0 flex-1 px-4 py-5 sm:px-8">
-          <div className="text-[34px] leading-none" aria-hidden>{c.icon}</div>
-          <h3 className="mt-2 text-[26px] font-bold leading-tight tracking-[-0.01em] sm:text-[30px]">
+        <div className="min-w-0 flex-1 px-4 pb-6 sm:px-8">
+          {/* Cover banner with overlapping page icon, like a Notion page */}
+          <div
+            className="-mx-4 flex h-[104px] items-end overflow-hidden px-4 pb-3 sm:-mx-8 sm:h-[128px] sm:px-8"
+            style={{
+              background:
+                "repeating-linear-gradient(135deg, #f7f7f5 0 14px, #efefed 14px 15px), #f7f7f5",
+            }}
+            aria-hidden
+          >
+            <span
+              className="ml-16 select-none text-[44px] font-bold leading-none tracking-[0.08em] sm:ml-24 sm:text-[64px]"
+              style={{ color: "#d8d8d4" }}
+            >
+              {x.cover}
+            </span>
+            <span className="ml-auto hidden pb-1 text-[11px] font-medium tracking-[0.18em] sm:block" style={{ color: FAINT }}>
+              GREYLINE
+            </span>
+          </div>
+          <div
+            className="-mt-7 flex h-14 w-14 items-center justify-center rounded-lg border bg-white text-[26px] font-semibold shadow-[0_2px_8px_rgba(15,15,15,0.10)]"
+            style={{ borderColor: BORDER }}
+            aria-hidden
+          >
+            {x.glyph}
+          </div>
+          <h3 className="mt-3 text-[26px] font-bold leading-tight tracking-[-0.01em] sm:text-[32px]">
             {c.title}
           </h3>
+          <p className="mt-2 max-w-[640px] text-[13px] leading-5" style={{ color: GREY }}>
+            <span className="font-semibold" style={{ color: INK }}>HOW TO USE: </span>
+            {x.howTo}
+          </p>
 
           {/* Page properties */}
           <div className="mt-3 space-y-1 text-[13px]">
@@ -356,6 +530,11 @@ function NotionWindow({ c, compact = false }: { c: TemplateConfig; compact?: boo
               <span className="w-24 shrink-0" style={{ color: GREY }}>▦ Category</span>
               <Pill>{c.category}</Pill>
               <Pill>Demo data</Pill>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="w-24 shrink-0" style={{ color: GREY }}># Currency</span>
+              <Pill>USD reporting</Pill>
+              <span style={{ color: FAINT }}>Multi currency supported</span>
             </div>
           </div>
 
@@ -381,8 +560,26 @@ function NotionWindow({ c, compact = false }: { c: TemplateConfig; compact?: boo
             ))}
           </div>
 
+          {/* Subpage navigation tabs */}
+          <nav className="mt-4 flex gap-1 overflow-x-auto border-b text-[13px]" style={{ borderColor: BORDER }} aria-label="Template pages">
+            {x.tabs.map((t, i) => (
+              <span
+                key={t}
+                className="whitespace-nowrap px-2.5 py-1.5"
+                style={
+                  i === 0
+                    ? { color: INK, fontWeight: 600, boxShadow: `inset 0 -2px 0 ${INK}` }
+                    : { color: GREY }
+                }
+              >
+                {t}
+              </span>
+            ))}
+          </nav>
+
+          <SectionHead title={x.snapshot} desc={x.snapshotDesc} />
           {/* KPI number views */}
-          <div className={`mt-5 grid grid-cols-2 gap-3 ${compact ? "" : "lg:grid-cols-4"}`}>
+          <div className={`mt-3 grid grid-cols-2 gap-3 ${compact ? "" : "lg:grid-cols-4"}`}>
             {c.kpis.map((k) => (
               <div key={k.label} className="rounded-md border p-3" style={{ borderColor: BORDER }}>
                 <div className="truncate text-[11px]" style={{ color: GREY }}>{k.label}</div>
@@ -392,8 +589,9 @@ function NotionWindow({ c, compact = false }: { c: TemplateConfig; compact?: boo
             ))}
           </div>
 
+          <SectionHead title={x.views} desc={x.viewsDesc} />
           {/* Chart blocks */}
-          <div className={`mt-5 grid gap-5 ${compact ? "" : "lg:grid-cols-5"}`}>
+          <div className={`mt-3 grid gap-5 ${compact ? "" : "lg:grid-cols-5"}`}>
             <section className={compact ? "" : "lg:col-span-3"}>
               <h4 className="text-[15px] font-semibold">{c.chart.title}</h4>
               <p className="mb-2 text-[12px]" style={{ color: GREY }}>
@@ -411,7 +609,8 @@ function NotionWindow({ c, compact = false }: { c: TemplateConfig; compact?: boo
           </div>
 
           {/* Database table */}
-          <section className="mt-6">
+          <SectionHead title={`${c.table.db} Database`} desc="Linked database view with property types, select pills, formulas and relations. Demo rows are labelled DEMO." />
+          <section className="mt-3">
             <ViewChrome tabs={c.table.tabs} active={c.table.activeTab} db={c.table.db} />
             <div className="mt-1 overflow-x-auto">
               <table className="w-full min-w-[520px] border-collapse text-[13px]">
@@ -445,9 +644,58 @@ function NotionWindow({ c, compact = false }: { c: TemplateConfig; compact?: boo
             <div className="px-2 py-1.5 text-[13px]" style={{ color: FAINT }}>+ New</div>
           </section>
 
+          {!compact && (
+            <div className="mt-7 grid gap-5 lg:grid-cols-5">
+              <section className="lg:col-span-3">
+                <h4 className="text-[19px] font-semibold leading-6">{x.gallery}</h4>
+                <p className="mb-3 mt-0.5 text-[13px]" style={{ color: GREY }}>Gallery view · {c.table.db}</p>
+                <div className="grid grid-cols-3 gap-3">
+                  {c.table.rows.slice(0, 3).map((row) => (
+                    <div key={row[0]} className="overflow-hidden rounded-md border" style={{ borderColor: BORDER }}>
+                      <div
+                        className="flex h-12 items-end px-2.5 pb-1.5 text-[15px] font-bold tracking-[0.06em]"
+                        style={{ background: "repeating-linear-gradient(135deg, #f7f7f5 0 10px, #efefed 10px 11px)", color: "#c9c8c4" }}
+                        aria-hidden
+                      >
+                        {x.glyph}
+                      </div>
+                      <div className="p-2.5">
+                        <div className="truncate text-[12px] font-medium">{row[0]}</div>
+                        <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px]" style={{ color: GREY }}>
+                          <CellView cell={row[1]} />
+                          <span className="truncate"><CellView cell={row[row.length - 1]} /></span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+              <section className="lg:col-span-2">
+                <h4 className="text-[19px] font-semibold leading-6">{x.calendar}</h4>
+                <p className="mb-3 mt-0.5 text-[13px]" style={{ color: GREY }}>Calendar view · Demo dates</p>
+                <div className="grid grid-cols-4 overflow-hidden rounded-md border text-center" style={{ borderColor: BORDER }}>
+                  {x.days.map((d, i) => (
+                    <div key={d.day + d.label} className="px-1.5 py-2.5" style={i > 0 ? { borderLeft: `1px solid ${BORDER}` } : undefined}>
+                      <div className="text-[16px] font-semibold leading-5">{d.day}</div>
+                      <div className="mt-0.5 truncate text-[10px] leading-3" style={{ color: GREY }}>{d.label}</div>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-3 rounded-md px-3.5 py-3 text-[12px] leading-5" style={{ background: SIDEBAR }}>
+                  <span className="font-semibold">How to use this template</span>
+                  <ol className="mt-1 list-decimal space-y-0.5 pl-4" style={{ color: GREY }}>
+                    {x.steps.map((st) => (
+                      <li key={st}>{st}</li>
+                    ))}
+                  </ol>
+                </div>
+              </section>
+            </div>
+          )}
+
           {/* Formula / relation / rollup proof */}
           <div
-            className="mt-4 grid gap-px overflow-hidden rounded-md border text-[12px] sm:grid-cols-3"
+            className="mt-6 grid gap-px overflow-hidden rounded-md border text-[12px] sm:grid-cols-3"
             style={{ borderColor: BORDER, background: BORDER }}
           >
             {c.proof.map((p) => (
@@ -495,6 +743,7 @@ const finance: TemplateConfig = {
   },
   side: {
     title: "Expenses by category",
+    center: "$1,784", centerLabel: "Total expenses",
     source: "Transactions · Category",
     kind: "donut",
     items: [
@@ -559,6 +808,7 @@ const leadCrm: TemplateConfig = {
   },
   side: {
     title: "Leads by source",
+    center: "16", centerLabel: "Demo leads",
     source: "Leads and Contacts · Source",
     kind: "donut",
     items: [
@@ -687,6 +937,7 @@ const onboarding: TemplateConfig = {
   },
   side: {
     title: "Clients by stage",
+    center: "8", centerLabel: "Demo clients",
     source: "Clients · Stage",
     kind: "donut",
     items: [
@@ -753,6 +1004,7 @@ const websitePlanner: TemplateConfig = {
   },
   side: {
     title: "Pages by status",
+    center: "16", centerLabel: "Demo pages",
     source: "Pages and Sitemap · Status",
     kind: "donut",
     items: [
@@ -816,6 +1068,7 @@ const content: TemplateConfig = {
   },
   side: {
     title: "Content by status",
+    center: "10", centerLabel: "Demo items",
     source: "Content Items · Status",
     kind: "donut",
     items: [
@@ -944,6 +1197,7 @@ const aiWorkflow: TemplateConfig = {
   },
   side: {
     title: "Test results",
+    center: "16", centerLabel: "Demo tests",
     source: "Testing · Result",
     kind: "donut",
     items: [
@@ -1008,6 +1262,7 @@ const starter: TemplateConfig = {
   },
   side: {
     title: "Expenses by category",
+    center: "$2,211", centerLabel: "Demo expenses",
     source: "Money Snapshot · Category",
     kind: "donut",
     items: [
@@ -1072,6 +1327,7 @@ const bundle: TemplateConfig = {
   },
   side: {
     title: "Systems by category",
+    center: "9", centerLabel: "Systems",
     source: "Bundle Index · Category",
     kind: "donut",
     items: [
@@ -1191,28 +1447,47 @@ export function CleanCover({ motif, name }: { motif: string; name: string }) {
           <div>▸ Help</div>
         </div>
       </div>
-      <div className="min-w-0 flex-1 px-4 py-3.5">
-        <div className="flex items-center gap-2 text-[10px]" style={{ color: GREY }}>
-          <span aria-hidden>⬛</span>
-          <span className="truncate">{name}</span>
-          <span style={{ color: FAINT }}>/ Dashboard</span>
-          <span className="ml-auto hidden sm:inline">Share ☆ ···</span>
+      <div className="min-w-0 flex-1 px-4 pb-3.5">
+        <div
+          className="-mx-4 flex h-12 items-end overflow-hidden px-4 pb-1.5"
+          style={{ background: "repeating-linear-gradient(135deg, #f7f7f5 0 12px, #efefed 12px 13px)" }}
+          aria-hidden
+        >
+          <span className="select-none truncate text-[26px] font-bold leading-none tracking-[0.08em]" style={{ color: "#d8d8d4" }}>
+            {name.split(" ")[0].toUpperCase()}
+          </span>
         </div>
-        <div className="mt-2 truncate text-[17px] font-bold leading-tight">{name}</div>
-        <div className="mt-1.5 flex gap-1.5">
+        <div
+          className="-mt-4 flex h-9 w-9 items-center justify-center rounded-md border bg-white text-[16px] font-semibold shadow-[0_2px_6px_rgba(15,15,15,0.10)]"
+          style={{ borderColor: BORDER }}
+          aria-hidden
+        >
+          G
+        </div>
+        <div className="mt-1.5 truncate text-[17px] font-bold leading-tight">{name}</div>
+        <div className="mt-1 flex items-center gap-1.5">
           <Pill dark>Built in Notion</Pill>
           <Pill>Demo data</Pill>
+          <span className="ml-auto hidden text-[10px] sm:inline" style={{ color: FAINT }}>Share ☆ ···</span>
         </div>
-        <div className="mt-3 flex items-end gap-2" aria-hidden>
+        <div className="mt-3 text-[12px] font-semibold">Dashboard Snapshot</div>
+        <div className="mt-1 flex items-end gap-2" aria-hidden>
           {d.bars.map((v, i) => (
             <div
               key={i}
               className="w-9 rounded-t-[3px]"
-              style={{ height: `${(v / max) * 44 + 8}px`, background: i === d.bars.length - 1 ? BAR : BAR_LIGHT }}
+              style={{ height: `${(v / max) * 40 + 8}px`, background: i === d.bars.length - 1 ? BAR : BAR_LIGHT }}
             />
           ))}
-          <div className="pb-0.5 text-[10px]" style={{ color: FAINT }}>
-            Chart view · {d.db}
+          <svg viewBox="0 0 44 44" className="ml-1 h-11 w-11 shrink-0" aria-hidden>
+            <circle cx="22" cy="22" r="16" fill="none" stroke="#e9e9e7" strokeWidth="7" />
+            <circle cx="22" cy="22" r="16" fill="none" stroke={BAR} strokeWidth="7" strokeDasharray="62 101" transform="rotate(-90 22 22)" />
+            <circle cx="22" cy="22" r="16" fill="none" stroke="#b8b7b3" strokeWidth="7" strokeDasharray="24 101" strokeDashoffset="-62" transform="rotate(-90 22 22)" />
+          </svg>
+          <div className="pb-0.5 text-[10px] leading-3" style={{ color: FAINT }}>
+            Chart + donut views
+            <br />
+            {d.db}
           </div>
         </div>
         <table className="mt-3 w-full border-collapse text-[11px]">
