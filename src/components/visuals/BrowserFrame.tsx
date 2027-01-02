@@ -50,6 +50,7 @@ export default function BrowserFrame({
             priority={priority}
             loading={priority ? undefined : eager ? "eager" : "lazy"}
             sizes={sizes}
+            quality={90}
             className="object-cover object-top grayscale-[35%] transition-[scale,translate,filter] duration-[2.4s] ease-[cubic-bezier(.16,1,.3,1)] group-hover:-translate-y-[3.5%] group-hover:scale-[1.14] group-hover:grayscale-0 group-focus-visible:-translate-y-[3.5%] group-focus-visible:scale-[1.14] group-focus-visible:grayscale-0 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 motion-reduce:group-hover:scale-100"
           />
         ) : (
