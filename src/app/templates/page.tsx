@@ -163,7 +163,7 @@ export default function TemplatesPage() {
               <Button href={`/templates/${finance.slug}`} variant="outline">See the dashboard</Button>
             </Reveal>
             <p className="mono-note mt-5 max-w-md">
-              Built in Notion (monochrome graph dashboard, 22 dashboard views and 18 chart views) and now in visual QA. Preview is a drawn mockup with labelled demo data, not a screenshot. Checkout stays closed and the launch price is still to confirm.
+              Built in Notion (monochrome graph dashboard, 22 dashboard views and 18 chart views) and now in visual QA. Preview is rebuilt from the actual Notion build structure with labelled demo data, not a screenshot. Checkout stays closed and the launch price is still to confirm.
             </p>
           </div>
           <Reveal delay={0.08} className="min-w-0 lg:col-span-7">
@@ -203,8 +203,7 @@ export default function TemplatesPage() {
               <Button href={`/templates/${leadCrm.slug}`} variant="outline">See the dashboard</Button>
             </Reveal>
             <p className="mono-note mt-5 max-w-md">
-              Built in Notion and now in visual QA. Preview is a drawn mockup with labelled demo
-              QA figures, not a screenshot. No checkout is open yet and the launch price is still
+              Built in Notion and now in visual QA. Preview is rebuilt from the actual Notion build structure with labelled demo data and QA figures, not a screenshot. No checkout is open yet and the launch price is still
               to confirm, so the waitlist is the way in.
             </p>
           </div>
@@ -359,7 +358,7 @@ export default function TemplatesPage() {
             <div className="mt-6 border border-line p-8">
               <p className="eyebrow text-stone">How to read the previews</p>
               <p className="mono-note mt-4">
-                Previews are drawn mockups with labelled demo data, not screenshots and not client
+                Previews are rebuilt from the actual Notion build structure with labelled demo data, not screenshots and not client
                 results. They show the dashboard structure, charts and decisions each system supports.
                 Final visual QA happens in Notion before checkout opens.
               </p>
@@ -417,7 +416,7 @@ export default function TemplatesPage() {
             ))}
           </ol>
           <Reveal as="p" className="mono-note mt-10 max-w-2xl">
-            All ten templates are built in Notion and in visual QA. Previews are drawn mockups with labelled demo data, not screenshots. Checkout stays closed until visual QA, duplicate testing, price, licence, refund and support details are confirmed, so the waitlist is the honest way in until then.
+            All ten templates are built in Notion and in visual QA. Previews are rebuilt from the actual Notion build structure with labelled demo data, not screenshots. Checkout stays closed until visual QA, duplicate testing, price, licence, refund and support details are confirmed, so the waitlist is the honest way in until then.
           </Reveal>
         </div>
       </section>

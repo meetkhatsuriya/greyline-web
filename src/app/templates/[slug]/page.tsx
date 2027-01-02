@@ -189,7 +189,7 @@ export default async function TemplatePage({ params }: Params) {
                 <TemplateCover motif={t.motif} name={t.name} large />
               )}
               <p className="mt-4 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-stone">
-Preview mockup, not a screenshot · Labelled demo data in USD · Duplicate link at launch
+Preview rebuilt from the actual Notion build structure with demo data · Not a screenshot · Duplicate link at launch
               </p>
             </Reveal>
           </div>

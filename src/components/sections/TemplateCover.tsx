@@ -2,8 +2,8 @@ import type { TemplateMotif } from "@/content/templates";
 import { CleanCover } from "@/components/sections/previews/CleanPreviews";
 
 /**
- * Calm monochrome cover for a template: one signature element,
- * large title area and generous space. Drawn mockup, not a screenshot.
+ * Mini Notion page thumbnail rebuilt from the actual build structure.
+ * Replica with demo data, not a screenshot.
  */
 export default function TemplateCover({
   motif,
@@ -16,7 +16,7 @@ export default function TemplateCover({
   return (
     <div
       role="img"
-      aria-label={`${name} Notion template preview mockup`}
+      aria-label={`${name} Notion template preview`}
       className="relative w-full overflow-hidden border border-line bg-white"
     >
       <div aria-hidden>

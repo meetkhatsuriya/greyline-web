@@ -1,1412 +1,1234 @@
-import { useId, type ReactNode } from "react";
-
-/*
- * Detailed template preview system.
- * Data rich and graphical, but calm: one Greyline design language,
- * aligned grid, readable labels, monochrome only. Every template has
- * four KPIs with context, a main chart with legend, a secondary
- * breakdown, a detailed table or board, progress indicators, an
- * insight callout and quick actions. Figures are the verified
- * labelled demo totals from each Notion build; example breakdowns
- * reconcile to those totals and are labelled demo data.
- * Preview mockups only, not screenshots.
+/**
+ * Greyline Notion template previews.
+ *
+ * High fidelity Notion UI replicas rebuilt from the actual built template
+ * structure (databases, pages, views, demo rows) with labelled demo data
+ * in USD. These are replicas, not screenshots: the real dashboards live in
+ * a private Notion workspace and screenshot images cannot be pushed through
+ * the current UTF-8 snapshot route, so nothing here claims to be a capture.
+ *
+ * Design rules: white Notion page, neutral grey sidebar, Notion text colour,
+ * database view chrome, property headers, select pills, flat chart blocks.
+ * No gradients, no annotation pills, no generic SaaS dashboard cards.
  */
 
-const ink = "text-[#141414]";
-const muted = "text-[#6f6f6f]";
-const card = "rounded-[1.1rem] border border-[#e7e7e7] bg-white shadow-[0_1px_2px_rgba(20,20,20,0.05),0_2px_6px_rgba(20,20,20,0.04),0_20px_40px_-28px_rgba(20,20,20,0.28)]";
-const label = "font-mono text-[0.6rem] uppercase tracking-[0.13em] text-[#8a8a8a]";
-const shades = ["#141414", "#555555", "#8a8a8a", "#b8b8b8", "#d8d8d8", "#ececec"];
+const INK = "#37352f";
+const GREY = "#787774";
+const FAINT = "#9b9a97";
+const BORDER = "#e9e9e7";
+const SIDEBAR = "#f7f7f5";
+const HOVER = "#efefed";
+const PILL = "#f1f1ef";
+const PILL_DARK = "#e3e2e0";
+const BAR = "#37352f";
+const BAR_LIGHT = "#d3d3d0";
 
-/* Catmull-Rom to cubic bezier, for smooth premium chart lines. */
-function smoothPath(pts: readonly (readonly [number, number])[]) {
-  if (pts.length < 3) return `M ${pts.map(([x, y]) => `${x},${y}`).join(" L ")}`;
-  let d = `M ${pts[0][0]},${pts[0][1]}`;
-  for (let i = 0; i < pts.length - 1; i++) {
-    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
-    const lo = Math.min(p1[1], p2[1]) - 5, hi = Math.max(p1[1], p2[1]) + 5;
-    const clamp = (y: number) => Math.min(hi, Math.max(lo, y));
-    const c1x = p1[0] + (p2[0] - p0[0]) / 8, c1y = clamp(p1[1] + (p2[1] - p0[1]) / 8);
-    const c2x = p2[0] - (p3[0] - p1[0]) / 8, c2y = clamp(p2[1] - (p3[1] - p1[1]) / 8);
-    d += ` C ${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${p2[0]},${p2[1]}`;
+type Cell = string;
+
+type TemplateConfig = {
+  icon: string;
+  title: string;
+  breadcrumb: string;
+  status: string;
+  category: string;
+  sidebar: string[];
+  activePage: string;
+  callout: string;
+  quickActions: string[];
+  kpis: { label: string; value: string; source: string }[];
+  chart: {
+    title: string;
+    source: string;
+    kind: "bars" | "line" | "grouped";
+    labels: string[];
+    seriesA: number[];
+    seriesB?: number[];
+    legendA: string;
+    legendB?: string;
+  };
+  side: {
+    title: string;
+    source: string;
+    kind: "donut" | "hbars";
+    items: { label: string; value: string; share: number }[];
+  };
+  table: {
+    db: string;
+    tabs: string[];
+    activeTab: string;
+    columns: { label: string; icon: string }[];
+    rows: Cell[][];
+  };
+  proof: { label: string; detail: string }[];
+  stats: string;
+};
+
+function Pill({ children, dark = false }: { children: React.ReactNode; dark?: boolean }) {
+  return (
+    <span
+      className="inline-flex items-center whitespace-nowrap rounded px-1.5 py-px text-[11px] leading-4"
+      style={{ background: dark ? PILL_DARK : PILL, color: INK }}
+    >
+      {children}
+    </span>
+  );
+}
+
+function CellView({ cell }: { cell: Cell }) {
+  if (cell.startsWith("pill:")) return <Pill>{cell.slice(5)}</Pill>;
+  if (cell.startsWith("pilld:")) return <Pill dark>{cell.slice(6)}</Pill>;
+  if (cell === "check:1" || cell === "check:0") {
+    return (
+      <span
+        className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-[3px] border text-[9px] leading-none"
+        style={{
+          borderColor: cell === "check:1" ? INK : "#c9c8c4",
+          background: cell === "check:1" ? INK : "#fff",
+          color: "#fff",
+        }}
+      >
+        {cell === "check:1" ? "✓" : ""}
+      </span>
+    );
   }
-  return d;
+  if (cell.startsWith("prog:")) {
+    const pct = Number(cell.slice(5));
+    return (
+      <span className="flex items-center gap-1.5">
+        <span className="h-1.5 w-14 overflow-hidden rounded-full" style={{ background: PILL }}>
+          <span className="block h-full rounded-full" style={{ width: `${pct}%`, background: BAR }} />
+        </span>
+        <span className="text-[11px]" style={{ color: GREY }}>{pct}%</span>
+      </span>
+    );
+  }
+  return <span>{cell}</span>;
 }
 
-/* Round an axis maximum up to a clean tick value: 21.7 -> 25, 86.5 -> 100. */
-function niceMax(v: number) {
-  const pow = Math.pow(10, Math.floor(Math.log10(v)));
-  const n = v / pow;
-  const step = n <= 1 ? 1 : n <= 1.25 ? 1.25 : n <= 1.6 ? 1.6 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 3.2 ? 3.2 : n <= 4 ? 4 : n <= 5 ? 5 : n <= 6.5 ? 6.5 : n <= 8 ? 8 : 10;
-  return step * pow;
-}
-
-function Shell({
-  eyebrow, title, nav, actions, modules, period = "Demo period", children,
-}: {
-  eyebrow: string; title: string; nav: string[]; actions: string[]; modules?: string; period?: string; children: ReactNode;
-}) {
+function ChartBlock({ chart }: { chart: TemplateConfig["chart"] }) {
+  const W = 320;
+  const H = 150;
+  const padL = 6;
+  const padB = 18;
+  const padT = 10;
+  const max = Math.max(...chart.seriesA, ...(chart.seriesB ?? [])) * 1.15;
+  const n = chart.labels.length;
+  const step = (W - padL * 2) / n;
+  const y = (v: number) => padT + (H - padT - padB) * (1 - v / max);
+  const grid = [0.25, 0.5, 0.75, 1];
+  const linePts = chart.seriesA.map((v, i) => `${padL + step * i + step / 2},${y(v)}`).join(" ");
+  const linePtsB = chart.seriesB?.map((v, i) => `${padL + step * i + step / 2},${y(v)}`).join(" ");
   return (
-    <div className={`rounded-[1.4rem] border border-[#e0e0e0] bg-[linear-gradient(180deg,#ffffff_0%,#f6f6f6_100%)] p-4 shadow-[0_1px_2px_rgba(20,20,20,0.06),0_30px_70px_-35px_rgba(20,20,20,0.45)] [font-variant-numeric:tabular-nums] ${ink} sm:p-7`}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className={label}>{eyebrow}</p>
-          <p className="font-display mt-1.5 text-[1.6rem] leading-[1.08] tracking-[-0.01em] sm:text-[1.95rem]">{title}</p>
-        </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-          <span className="rounded-full border border-[#e0e0e0] bg-white px-2.5 py-1.5 text-[0.72rem] font-medium text-[#555555]" aria-hidden>
-            {period} <span className="text-[#b8b8b8]">▾</span>
-          </span>
-          <span className="rounded-full border border-[#d8d8d8] bg-white px-2.5 py-1.5 font-mono text-[0.56rem] uppercase tracking-[0.12em] text-[#6f6f6f]">
-            Preview · Demo data
-          </span>
-        </div>
-      </div>
-      <div className="mt-5 flex flex-wrap items-center gap-1.5 border-y border-[#ebebeb] py-3" aria-hidden>
-        {nav.map((item, i) => (
-          <span key={item} className={`rounded-full px-2.5 py-1.5 text-[0.74rem] leading-none ${i === 0 ? "bg-[#141414] text-white" : "border border-[#e0e0e0] bg-white text-[#555555]"}`}>
-            {item}
-          </span>
+    <div>
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={chart.title}>
+        {grid.map((g) => (
+          <line key={g} x1={padL} x2={W - padL} y1={y(max * g)} y2={y(max * g)} stroke="#eeeeec" strokeWidth="1" />
         ))}
-        <span className="mx-1 hidden h-4 w-px bg-[#e0e0e0] sm:block" />
-        {actions.map((a, i) => (
-          <span key={a} className={`rounded-full px-3 py-1.5 text-[0.74rem] font-medium leading-none ${i === 0 ? "bg-[#141414] text-white shadow-sm" : "bg-[#f0f0f0] text-[#141414]"}`}>
-            + {a}
-          </span>
+        <line x1={padL} x2={W - padL} y1={H - padB} y2={H - padB} stroke={BORDER} strokeWidth="1" />
+        {chart.kind === "bars" &&
+          chart.seriesA.map((v, i) => (
+            <rect
+              key={i}
+              x={padL + step * i + step * 0.22}
+              y={y(v)}
+              width={step * 0.56}
+              height={H - padB - y(v)}
+              rx="2"
+              fill={i === n - 1 ? BAR : BAR_LIGHT}
+            />
+          ))}
+        {chart.kind === "grouped" &&
+          chart.seriesA.map((v, i) => (
+            <g key={i}>
+              <rect x={padL + step * i + step * 0.14} y={y(v)} width={step * 0.32} height={H - padB - y(v)} rx="2" fill={BAR} />
+              <rect
+                x={padL + step * i + step * 0.52}
+                y={y(chart.seriesB?.[i] ?? 0)}
+                width={step * 0.32}
+                height={H - padB - y(chart.seriesB?.[i] ?? 0)}
+                rx="2"
+                fill={BAR_LIGHT}
+              />
+            </g>
+          ))}
+        {chart.kind === "line" && (
+          <>
+            <polyline points={linePts} fill="none" stroke={BAR} strokeWidth="2" strokeLinejoin="round" />
+            {linePtsB && <polyline points={linePtsB} fill="none" stroke={BAR_LIGHT} strokeWidth="2" strokeLinejoin="round" />}
+            {chart.seriesA.map((v, i) => (
+              <circle key={i} cx={padL + step * i + step / 2} cy={y(v)} r="3" fill="#fff" stroke={BAR} strokeWidth="2" />
+            ))}
+          </>
+        )}
+        {chart.labels.map((l, i) => (
+          <text key={l + i} x={padL + step * i + step / 2} y={H - 4} textAnchor="middle" fontSize="9" fill={FAINT}>
+            {l}
+          </text>
         ))}
+      </svg>
+      <div className="mt-1 flex items-center gap-4 text-[11px]" style={{ color: GREY }}>
+        <span className="flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-[2px]" style={{ background: BAR }} />
+          {chart.legendA}
+        </span>
+        {chart.legendB && (
+          <span className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-[2px]" style={{ background: BAR_LIGHT }} />
+            {chart.legendB}
+          </span>
+        )}
       </div>
-      <div className="mt-5 space-y-4">{children}</div>
-      {modules && (
-        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-[#e8e8e8] pt-3.5">
-          <span className={label}>Inside the template</span>
-          <span className="text-[0.76rem] leading-relaxed text-[#555555]">{modules}</span>
-        </div>
-      )}
     </div>
   );
 }
 
-type Kpi = [string, string, string, (number[] | number)?];
-
-function Spark({ values, wide = false }: { values: number[]; wide?: boolean }) {
-  const gid = useId().replace(/:/g, "");
-  const max = Math.max(...values), min = Math.min(...values);
-  const W = wide ? 160 : 72, H = wide ? 34 : 26;
-  const pts = values.map((v, i) => [
-    4 + (i / (values.length - 1)) * (W - 10),
-    H - 4 - ((v - min) / Math.max(1e-9, max - min)) * (H - 10),
-  ] as const);
-  const d = smoothPath(pts);
-  const last = pts[pts.length - 1];
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" className={wide ? "h-9 w-full" : "h-7 w-20 shrink-0"} aria-hidden>
-      <defs>
-        <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#141414" stopOpacity="0.18" />
-          <stop offset="100%" stopColor="#141414" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <path d={`${d} L ${last[0]},${H - 1} L ${pts[0][0]},${H - 1} Z`} fill={`url(#${gid})`} />
-      <path d={d} fill="none" stroke="#141414" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-      <circle cx={last[0]} cy={last[1]} r="2.6" fill="#141414" stroke="#fff" strokeWidth="1.2" />
-    </svg>
-  );
-}
-
-function Ring({ value }: { value: number }) {
-  const r = 11, c = 2 * Math.PI * r;
-  return (
-    <svg viewBox="0 0 28 28" className="h-8 w-8 shrink-0 -rotate-90" aria-hidden>
-      <circle cx="14" cy="14" r={r} fill="none" stroke="#e4e4e4" strokeWidth="3.6" />
-      <circle cx="14" cy="14" r={r} fill="none" stroke="#141414" strokeWidth="3.6" strokeLinecap="round"
-        strokeDasharray={`${(Math.min(100, value) / 100) * c} ${c}`} />
-    </svg>
-  );
-}
-
-function Kpis({ items }: { items: Kpi[] }) {
-  return (
-    <div className="grid grid-cols-2 gap-2.5 xl:grid-cols-4">
-      {items.map(([k, v, note, viz]) => (
-        <div key={k} className={`${card} flex min-w-0 flex-col p-4 sm:p-5`}>
-          <div className="flex items-start justify-between gap-2">
-            <p className={label}>{k}</p>
-            {typeof viz === "number" ? <Ring value={viz} /> : null}
-          </div>
-          <p className="mt-2 truncate text-[1.12rem] font-semibold leading-none tracking-[-0.02em] sm:text-[1.5rem]">{v}</p>
-          <p className={`mt-2 text-[0.76rem] leading-snug ${muted}`}>{note}</p>
-          <div className="mt-auto pt-3.5" aria-hidden>
-            {Array.isArray(viz) ? (
-              <Spark values={viz} wide />
-            ) : typeof viz === "number" ? (
-              <div className="flex h-8 items-center">
-                <div className="h-2 w-full overflow-hidden rounded-full bg-[#f0f0f0]">
-                  <div className="h-full rounded-full bg-[linear-gradient(90deg,#555555,#141414)]" style={{ width: `${Math.min(100, viz)}%` }} />
-                </div>
-              </div>
-            ) : (
-              <div className="flex h-8 items-center">
-                <div className="h-2 w-full rounded-full bg-[#f0f0f0]" />
-              </div>
-            )}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function Panel({ title, sub, children, className = "" }: { title: string; sub?: string; children: ReactNode; className?: string }) {
-  return (
-    <section className={`${card} min-w-0 p-4 sm:p-5 ${className}`}>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-b border-[#f0f0f0] pb-3">
-        <h3 className="text-[0.92rem] font-semibold tracking-[-0.01em]">{title}</h3>
-        {sub && <p className="text-[0.7rem] text-[#8a8a8a]">{sub}</p>}
-      </div>
-      <div className="mt-3.5">{children}</div>
-    </section>
-  );
-}
-
-function Insight({ points, children }: { points?: string[]; children?: ReactNode }) {
-  return (
-    <div className="rounded-[1.1rem] bg-[linear-gradient(135deg,#1c1c1c_0%,#101010_60%,#1a1a1a_100%)] p-4 text-white shadow-[0_24px_48px_-28px_rgba(20,20,20,0.8)] ring-1 ring-white/10 sm:p-6">
-      <p className="font-mono text-[0.6rem] uppercase tracking-[0.14em] text-white/55">What this tells you</p>
-      {points ? (
-        <ul className="mt-2.5 grid gap-x-8 gap-y-2 sm:grid-cols-2">
-          {points.map((pt, i) => (
-            <li key={pt} className="flex gap-3 text-[0.86rem] leading-relaxed text-white/90">
-              <span aria-hidden className="font-mono text-[0.68rem] leading-[1.9] text-white/45">{String(i + 1).padStart(2, "0")}</span>
-              <span>{pt}</span>
+function SideBlock({ side }: { side: TemplateConfig["side"] }) {
+  if (side.kind === "donut") {
+    const shades = ["#37352f", "#787774", "#b8b7b3", "#d3d3d0", "#e9e9e7"];
+    let acc = 0;
+    const R = 34;
+    const C = 2 * Math.PI * R;
+    return (
+      <div className="flex items-center gap-4">
+        <svg viewBox="0 0 88 88" className="h-[88px] w-[88px] shrink-0" role="img" aria-label={side.title}>
+          {side.items.map((it, i) => {
+            const start = acc;
+            acc += it.share;
+            return (
+              <circle
+                key={it.label}
+                cx="44"
+                cy="44"
+                r={R}
+                fill="none"
+                stroke={shades[i % shades.length]}
+                strokeWidth="13"
+                strokeDasharray={`${(it.share / 100) * C} ${C}`}
+                strokeDashoffset={-(start / 100) * C}
+                transform="rotate(-90 44 44)"
+              />
+            );
+          })}
+        </svg>
+        <ul className="min-w-0 flex-1 space-y-1 text-[11px]" style={{ color: GREY }}>
+          {side.items.map((it, i) => (
+            <li key={it.label} className="flex items-center gap-1.5">
+              <span className="h-2 w-2 shrink-0 rounded-[2px]" style={{ background: shades[i % shades.length] }} />
+              <span className="truncate" style={{ color: INK }}>{it.label}</span>
+              <span className="ml-auto whitespace-nowrap">{it.value}</span>
             </li>
           ))}
         </ul>
-      ) : (
-        <p className="mt-2 text-[0.84rem] leading-relaxed text-white/90">{children}</p>
-      )}
-    </div>
-  );
-}
-
-function Legend({ items }: { items: string[] }) {
-  return (
-    <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1">
-      {items.map((item, i) => (
-        <span key={item} className="flex items-center gap-1.5 text-[0.72rem] text-[#555555]">
-          <span aria-hidden className="h-2.5 w-2.5 rounded-[3px]" style={{ background: shades[i] }} />
-          {item}
-        </span>
-      ))}
-    </div>
-  );
-}
-
-/* Grouped vertical bars, two series, with value axis labels. */
-function GroupedBars({ labels, a, b, aName, bName, unit = "", compact = false }: {
-  labels: string[]; a: number[]; b: number[]; aName: string; bName: string; unit?: string; compact?: boolean;
-}) {
-  const max = Math.max(...a, ...b);
-  return (
-    <div>
-      <Legend items={[aName, bName]} />
-      <div className="relative">
-        {[1, 0.75, 0.5, 0.25].map((f) => (
-          <div key={f} aria-hidden className="absolute inset-x-0 border-t border-[#f2f2f2]" style={{ bottom: `${f * 100}%` }}>
-            <span className="absolute -top-2 right-0 bg-white pl-1.5 text-[0.62rem] text-[#b8b8b8]">{unit}{Math.round(niceMax(max) * f).toLocaleString()}</span>
-          </div>
-        ))}
-        <div className={`relative flex ${compact ? "h-16" : "h-32"} items-end gap-3 sm:gap-5`} aria-hidden>
-          {labels.map((l, i) => (
-            <div key={l} className="flex flex-1 items-end justify-center gap-1 self-stretch">
-              <div className="w-full max-w-6 rounded-t-[5px] bg-[linear-gradient(180deg,#2b2b2b,#141414)]" style={{ height: `${Math.max(3, (a[i] / niceMax(max)) * 100)}%` }} />
-              <div className="w-full max-w-6 rounded-t-[5px] bg-[linear-gradient(180deg,#dcdcdc,#c4c4c4)]" style={{ height: `${Math.max(3, (b[i] / niceMax(max)) * 100)}%` }} />
-            </div>
-          ))}
-        </div>
       </div>
-      <div className="mt-2 flex gap-3 sm:gap-5">
-        {labels.map((l) => (
-          <span key={l} className="flex-1 truncate text-center text-[0.68rem] text-[#8a8a8a]">{l}</span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/* Single series bars with value labels on top. */
-function Bars({ labels, values, format = (v: number) => String(v) }: {
-  labels: string[]; values: number[]; format?: (v: number) => string;
-}) {
-  const max = Math.max(...values);
-  return (
-    <div>
-      <div className="flex h-36 items-end gap-2.5 border-b border-[#e6e6e6]" aria-hidden>
-        {values.map((v, i) => (
-          <div key={i} className="flex flex-1 flex-col items-center justify-end gap-1.5 self-stretch">
-            <span className="text-[0.66rem] font-medium text-[#555555]">{format(v)}</span>
-            <div className={`w-full max-w-12 rounded-t-[6px] ${i === values.length - 1 ? "bg-[linear-gradient(180deg,#2b2b2b,#141414)]" : "bg-[linear-gradient(180deg,#d8d8d8,#bfbfbf)]"}`} style={{ height: `${Math.max(4, (v / max) * 78)}%` }} />
-          </div>
-        ))}
-      </div>
-      <div className="mt-2 flex gap-2.5">
-        {labels.map((l) => (
-          <span key={l} className="flex-1 truncate text-center text-[0.68rem] text-[#8a8a8a]">{l}</span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/* Line chart with dots and end value. */
-function Line({ labels, values, format = (v: number) => String(v), compact = false }: {
-  labels: string[]; values: number[]; format?: (v: number) => string; compact?: boolean;
-}) {
-  const gid = useId().replace(/:/g, "");
-  const max = Math.max(...values) * 1.18;
-  const min = Math.min(...values) * 0.62;
-  const pts = values.map((v, i) => [
-    10 + (i / (values.length - 1)) * 280,
-    96 - ((v - min) / (max - min)) * 82,
-  ] as const);
-  const d = smoothPath(pts);
-  return (
-    <div>
-      <svg viewBox="0 0 300 110" className={compact ? "mx-auto h-[4.6rem] w-full" : "w-full"} preserveAspectRatio="xMidYMid meet" role="img" aria-label={`Trend from ${format(values[0])} to ${format(values[values.length - 1])}`}>
-        <defs>
-          <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#141414" stopOpacity="0.16" />
-            <stop offset="100%" stopColor="#141414" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        {[26, 61, 96].map((y) => (
-          <line key={y} x1="0" x2="300" y1={y} y2={y} stroke="#f0f0f0" />
-        ))}
-        <path d={`${d} L 290,104 L 10,104 Z`} fill={`url(#${gid})`} />
-        <path d={d} fill="none" stroke="#141414" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-        {pts.map(([x, y], i) => (
-          <circle key={i} cx={x} cy={y} r={i === pts.length - 1 ? 4.4 : 3} fill="#fff" stroke="#141414" strokeWidth="2.2" />
-        ))}
-        <text x="290" y={Math.max(13, pts[pts.length - 1][1] - 11)} textAnchor="end" fontSize="12" fontWeight="650" fill="#141414">
-          {format(values[values.length - 1])}
-        </text>
-      </svg>
-      <div className="mt-1.5 flex justify-between border-t border-[#f0f0f0] pt-2">
-        {labels.map((l) => (
-          <span key={l} className="text-[0.7rem] text-[#8a8a8a]">{l}</span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/* Donut with full legend: category, value and share. */
-function DonutLegend({ centre, centreNote, items }: {
-  centre: string; centreNote: string; items: [string, number, string][];
-}) {
-  const total = items.reduce((s, [, v]) => s + v, 0);
-  const r = 46;
-  const c = 2 * Math.PI * r;
-  let offset = 0;
-  return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
-      <div className="relative shrink-0">
-        <svg viewBox="0 0 124 124" className="h-36 w-36 -rotate-90 sm:h-40 sm:w-40" aria-hidden>
-          {items.map(([, v], i) => {
-            const dash = (v / total) * c;
-            const el = (
-              <circle key={i} cx="62" cy="62" r={r} fill="none" stroke={shades[i]} strokeWidth="15"
-                strokeDasharray={`${Math.max(0, dash - 2.5)} ${c - dash + 2.5}`} strokeDashoffset={-offset} />
-            );
-            offset += dash;
-            return el;
-          })}
-        </svg>
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-          <p className="max-w-[5.2rem] text-[0.98rem] font-semibold leading-tight tracking-[-0.01em]">{centre}</p>
-          <p className="max-w-[4.4rem] text-[0.56rem] uppercase leading-tight tracking-[0.08em] text-[#8a8a8a]">{centreNote}</p>
-        </div>
-      </div>
-      <ul className="min-w-[10rem] flex-1 space-y-2">
-        {items.map(([name, v, shown], i) => (
-          <li key={name} className="flex items-baseline gap-2 text-[0.8rem]">
-            <span aria-hidden className="h-2.5 w-2.5 shrink-0 translate-y-px rounded-[3px]" style={{ background: shades[i] }} />
-            <span className="min-w-0 flex-1 truncate">{name}</span>
-            <span className="font-medium">{shown}</span>
-            <span className="w-10 text-right text-[#8a8a8a]">{Math.round((v / total) * 100)}%</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-/* Horizontal breakdown bars with values. */
-function Hbars({ items, format = (v: number) => String(v) }: {
-  items: [string, number][]; format?: (v: number) => string;
-}) {
-  const max = Math.max(...items.map(([, v]) => v));
-  return (
-    <ul className="space-y-3">
-      {items.map(([name, v], i) => (
-        <li key={name}>
-          <div className="flex items-baseline justify-between gap-3 text-[0.8rem]">
-            <span className="min-w-0 truncate">{name}</span>
-            <span className="shrink-0 font-medium">{format(v)}</span>
-          </div>
-          <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-[#f0f0f0] shadow-[inset_0_1px_2px_rgba(20,20,20,0.06)]" aria-hidden>
-            <div className="h-full rounded-full" style={{ width: `${Math.max(3, (v / max) * 100)}%`, background: `linear-gradient(90deg, ${shades[Math.min(i + 1, 4)]}, ${shades[Math.min(i, 3)]})` }} />
-          </div>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function Progress({ label: l, value, note }: { label: string; value: number; note: string }) {
-  return (
-    <div>
-      <div className="flex items-baseline justify-between gap-3 text-[0.82rem]">
-        <span className="min-w-0 truncate">{l}</span>
-        <span className={`shrink-0 ${muted}`}>{note}</span>
-      </div>
-      <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-[#f0f0f0] shadow-[inset_0_1px_2px_rgba(20,20,20,0.06)]" aria-hidden>
-        <div className="h-full rounded-full bg-[linear-gradient(90deg,#555555,#141414)]" style={{ width: `${Math.min(100, value)}%` }} />
-      </div>
-    </div>
-  );
-}
-
-function Rows({ items }: { items: [string, string][] }) {
-  return (
-    <ul className="divide-y divide-[#f0f0f0]">
-      {items.map(([a, b]) => (
-        <li key={a} className="flex items-baseline justify-between gap-4 py-2 text-[0.82rem] first:pt-0 last:pb-0">
-          <span className="min-w-0 truncate">{a}</span>
-          <span className={`shrink-0 font-medium ${muted}`}>{b}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/* Detailed table with status pills. */
-function Table({ head, rows }: { head: string[]; rows: string[][] }) {
-  return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-left text-[0.78rem]">
-        <thead>
-          <tr className="border-b border-[#e6e6e6] bg-[#fafafa]">
-            {head.map((h, i) => (
-              <th key={h} className={`px-1 pb-2.5 pt-2 pr-3 font-mono text-[0.6rem] font-medium uppercase tracking-[0.12em] text-[#8a8a8a] ${i === head.length - 1 ? "pr-0 text-right" : ""}`}>{h}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-[#f0f0f0]">
-          {rows.map((row) => (
-            <tr key={row.join("|")}>
-              {row.map((cell, i) => (
-                <td key={i} className={`px-1 py-2.5 pr-3 align-middle ${i === 0 ? "font-medium" : "text-[#555555]"} ${i === row.length - 1 ? "pr-0 text-right" : ""}`}>
-                  {i === row.length - 1 ? (
-                    <span className="inline-block rounded-full border border-[#e6e6e6] bg-[#fafafa] px-2.5 py-1 text-center text-[0.7rem] font-medium leading-snug text-[#141414]">{cell}</span>
-                  ) : cell}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function Checklist({ items }: { items: [string, boolean][] }) {
-  return (
-    <ul className="space-y-2.5">
-      {items.map(([text, done]) => (
-        <li key={text} className="flex items-center gap-2.5 text-[0.84rem]">
-          <span aria-hidden className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border text-[0.65rem] ${done ? "border-[#141414] bg-[#141414] text-white" : "border-[#cfcfcf] bg-white text-transparent"}`}>✓</span>
-          <span className={done ? "text-[#8a8a8a] line-through decoration-[#cfcfcf]" : ""}>{text}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-
-/* Two-series area chart: primary filled area, secondary line, annotation. */
-function AreaChart({ labels, a, b, aName, bName, note }: {
-  labels: string[]; a: number[]; b: number[]; aName: string; bName: string; note?: string;
-}) {
-  const gid = useId().replace(/:/g, "");
-  const max = niceMax(Math.max(...a, ...b) * 1.08);
-  const X = (i: number) => 36 + (i / (a.length - 1)) * 250;
-  const Y = (v: number) => 132 - (v / max) * 116;
-  const ptsA = a.map((v, i) => [X(i), Y(v)] as const);
-  const ptsB = b.map((v, i) => [X(i), Y(v)] as const);
-  const dA = smoothPath(ptsA), dB = smoothPath(ptsB);
-  const lastX = X(a.length - 1);
-  const midY = (Y(a[a.length - 1]) + Y(b[b.length - 1])) / 2;
-  return (
-    <div>
-      <Legend items={[aName, bName]} />
-      <svg viewBox="0 0 300 154" className="w-full" role="img" aria-label={`${aName} compared with ${bName}`}>
-        <defs>
-          <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#141414" stopOpacity="0.20" />
-            <stop offset="55%" stopColor="#141414" stopOpacity="0.07" />
-            <stop offset="100%" stopColor="#141414" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        {[0.25, 0.5, 0.75, 1].map((f) => (
-          <g key={f}>
-            <line x1="36" x2="292" y1={132 - f * 116} y2={132 - f * 116} stroke="#f0f0f0" />
-            <text x="32" y={136 - f * 116} textAnchor="end" fontSize="9.5" fill="#b8b8b8">{Math.round(max * f)}</text>
-          </g>
-        ))}
-        <line x1="36" x2="292" y1="132" y2="132" stroke="#e0e0e0" />
-        <path d={`${dA} L ${lastX},132 L 36,132 Z`} fill={`url(#${gid})`} />
-        <path d={dB} fill="none" stroke="#a8a8a8" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" />
-        <path d={dA} fill="none" stroke="#141414" strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round" />
-        {ptsA.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="3.4" fill="#fff" stroke="#141414" strokeWidth="2.2" />)}
-        {ptsB.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="3" fill="#fff" stroke="#a8a8a8" strokeWidth="2" />)}
-        <line x1={lastX} x2={lastX} y1={Y(a[a.length - 1])} y2={Y(b[b.length - 1])} stroke="#141414" strokeWidth="1" strokeDasharray="2 3" opacity="0.4" />
-        {note && (
-          <g>
-            <rect x={lastX - 108} y={midY - 11} width="100" height="21" rx="10.5" fill="#141414" />
-            <text x={lastX - 58} y={midY + 3.5} textAnchor="middle" fontSize="10" fontWeight="600" fill="#fff">{note}</text>
-          </g>
-        )}
-        {labels.map((l, i) => (
-          <text key={l} x={X(i)} y="149" textAnchor="middle" fontSize="10" fill="#8a8a8a">{l}</text>
-        ))}
-      </svg>
-    </div>
-  );
-}
-
-/* Funnel: centred narrowing bars with conversion context. */
-function Funnel({ items }: { items: [string, number, string][] }) {
-  const max = Math.max(...items.map(([, v]) => v));
+    );
+  }
   return (
     <ul className="space-y-2">
-      {items.map(([name, v, shown], i) => (
-        <li key={name} className="flex items-center gap-3">
-          <span className="w-24 shrink-0 truncate text-right text-[0.78rem] text-[#555555] sm:w-28">{name}</span>
-          <div className="flex flex-1 justify-center" aria-hidden>
-            <div className="flex h-9 items-center justify-center rounded-[0.65rem] text-[0.78rem] font-semibold shadow-[0_8px_18px_-12px_rgba(20,20,20,0.55)]"
-              style={{ width: `${Math.max(18, (v / max) * 100)}%`, background: `linear-gradient(90deg, ${shades[Math.min(i + 1, 5)]}, ${shades[Math.min(i, 4)]})`, color: i > 2 ? "#141414" : "#fff" }}>
-              {shown}
-            </div>
+      {side.items.map((it) => (
+        <li key={it.label} className="text-[11px]">
+          <div className="mb-0.5 flex items-baseline justify-between gap-2">
+            <span className="truncate" style={{ color: INK }}>{it.label}</span>
+            <span style={{ color: GREY }}>{it.value}</span>
           </div>
-          <span className="w-12 shrink-0 text-[0.74rem] text-[#8a8a8a]">{Math.round((v / max) * 100)}%</span>
+          <div className="h-1.5 overflow-hidden rounded-full" style={{ background: PILL }}>
+            <div className="h-full rounded-full" style={{ width: `${it.share}%`, background: BAR }} />
+          </div>
         </li>
       ))}
     </ul>
   );
 }
 
-/* Semicircle readiness gauge. */
-function Gauge({ value, label: l, note }: { value: number; label: string; note: string }) {
-  const gid = useId().replace(/:/g, "");
-  const r = 52, arc = Math.PI * r;
+function ViewChrome({ tabs, active, db }: { tabs: string[]; active: string; db: string }) {
   return (
-    <div className="flex flex-col items-center">
-      <svg viewBox="0 0 140 88" className="w-48" role="img" aria-label={`${l}: ${value} percent`}>
-        <defs>
-          <linearGradient id={gid} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#8a8a8a" />
-            <stop offset="100%" stopColor="#141414" />
-          </linearGradient>
-        </defs>
-        <path d="M 18 78 A 52 52 0 0 1 122 78" fill="none" stroke="#ececec" strokeWidth="13" strokeLinecap="round" />
-        <path d="M 18 78 A 52 52 0 0 1 122 78" fill="none" stroke={`url(#${gid})`} strokeWidth="13" strokeLinecap="round"
-          strokeDasharray={`${(value / 100) * arc} ${arc}`} />
-        <text x="70" y="66" textAnchor="middle" fontSize="27" fontWeight="650" fill="#141414">{value}%</text>
-        <text x="18" y="88" textAnchor="middle" fontSize="8.5" fill="#b8b8b8">0</text>
-        <text x="122" y="88" textAnchor="middle" fontSize="8.5" fill="#b8b8b8">100</text>
-      </svg>
-      <p className="mt-1 text-[0.84rem] font-semibold">{l}</p>
-      <p className={`mt-0.5 text-center text-[0.74rem] ${muted}`}>{note}</p>
+    <div className="flex items-center gap-1 overflow-x-auto text-[12px]" style={{ color: GREY }}>
+      <span className="mr-1 whitespace-nowrap font-medium" style={{ color: INK }}>{db}</span>
+      {tabs.map((t) => (
+        <span
+          key={t}
+          className="whitespace-nowrap rounded px-1.5 py-0.5"
+          style={t === active ? { background: HOVER, color: INK, fontWeight: 500 } : undefined}
+        >
+          {t}
+        </span>
+      ))}
+      <span className="px-1" style={{ color: FAINT }}>+</span>
+      <span className="ml-auto hidden items-center gap-2 whitespace-nowrap sm:flex">
+        <span>Filter</span>
+        <span>Sort</span>
+        <span aria-hidden>⌕</span>
+        <span className="rounded px-2 py-0.5 font-medium text-white" style={{ background: "#2383e2" }}>
+          New
+        </span>
+      </span>
     </div>
   );
 }
 
-/* Gantt style timeline rows. */
-function Gantt({ items }: { items: [string, number, number, string][] }) {
+function NotionWindow({ c, compact = false }: { c: TemplateConfig; compact?: boolean }) {
   return (
-    <div>
-      <div className="mb-2 flex pl-28 text-[0.66rem] text-[#b8b8b8] sm:pl-36" aria-hidden>
-        {["Week 1", "Week 2", "Week 3", "Week 4"].map((w) => <span key={w} className="flex-1">{w}</span>)}
+    <div
+      className="overflow-hidden rounded-lg border bg-white text-left shadow-[0_1px_3px_rgba(15,15,15,0.08),0_12px_32px_-16px_rgba(15,15,15,0.25)]"
+      style={{
+        borderColor: BORDER,
+        color: INK,
+        fontFamily:
+          'ui-sans-system, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif',
+      }}
+    >
+      {/* Notion top bar */}
+      <div
+        className="flex h-10 items-center gap-2 border-b px-3 text-[13px]"
+        style={{ borderColor: BORDER }}
+      >
+        <span aria-hidden style={{ color: FAINT }}>«</span>
+        <span aria-hidden>{c.icon}</span>
+        <span className="truncate font-medium">{c.breadcrumb}</span>
+        <span style={{ color: FAINT }}>/</span>
+        <span className="truncate" style={{ color: GREY }}>Dashboard</span>
+        <span className="ml-auto flex items-center gap-3 whitespace-nowrap" style={{ color: GREY }}>
+          <span className="hidden sm:inline">Share</span>
+          <span aria-hidden className="hidden sm:inline">◍</span>
+          <span aria-hidden>☆</span>
+          <span aria-hidden>···</span>
+        </span>
       </div>
-      <ul className="space-y-2.5">
-        {items.map(([name, start, width, shown]) => (
-          <li key={name} className="flex items-center gap-3">
-            <span className="w-24 shrink-0 truncate text-right text-[0.78rem] text-[#555555] sm:w-32">{name}</span>
-            <div className="relative h-7 flex-1 rounded-lg bg-[#f4f4f4]" aria-hidden>
-              {[25, 50, 75].map((x) => <span key={x} className="absolute inset-y-0 w-px bg-white" style={{ left: `${x}%` }} />)}
-              <div className="absolute inset-y-1 flex items-center rounded-md bg-[linear-gradient(90deg,#3a3a3a,#141414)] px-2 text-[0.66rem] font-medium text-white shadow-[0_8px_16px_-10px_rgba(20,20,20,0.6)]"
-                style={{ left: `${start}%`, width: `${width}%` }}>
-                <span className="truncate">{shown}</span>
+
+      <div className="flex">
+        {/* Sidebar */}
+        <aside
+          className={`${compact ? "hidden" : "hidden md:block"} w-[188px] shrink-0 border-r px-2 py-3 text-[13px]`}
+          style={{ background: SIDEBAR, borderColor: BORDER }}
+        >
+          <div className="flex items-center gap-2 px-2 pb-2 font-medium">
+            <span
+              className="flex h-5 w-5 items-center justify-center rounded text-[11px] font-semibold text-white"
+              style={{ background: INK }}
+            >
+              G
+            </span>
+            Greyline
+            <span className="ml-auto" style={{ color: FAINT }}>⌄</span>
+          </div>
+          <div className="space-y-px" style={{ color: GREY }}>
+            <div className="rounded px-2 py-1">⌕&nbsp;&nbsp;Search</div>
+            <div className="rounded px-2 py-1">⌂&nbsp;&nbsp;Home</div>
+            <div className="rounded px-2 py-1">▤&nbsp;&nbsp;Inbox</div>
+          </div>
+          <div className="px-2 pb-1 pt-4 text-[11px] font-medium" style={{ color: FAINT }}>
+            Private
+          </div>
+          <div className="space-y-px">
+            {c.sidebar.map((p) => (
+              <div
+                key={p}
+                className="flex items-center gap-1.5 truncate rounded px-2 py-1"
+                style={
+                  p === c.activePage
+                    ? { background: HOVER, color: INK, fontWeight: 500 }
+                    : { color: GREY }
+                }
+              >
+                <span aria-hidden className="text-[11px]" style={{ color: FAINT }}>▸</span>
+                <span className="truncate">{p}</span>
               </div>
+            ))}
+          </div>
+          <div className="px-2 pt-4 text-[12px]" style={{ color: GREY }}>
+            + New page
+          </div>
+        </aside>
+
+        {/* Page */}
+        <div className="min-w-0 flex-1 px-4 py-5 sm:px-8">
+          <div className="text-[34px] leading-none" aria-hidden>{c.icon}</div>
+          <h3 className="mt-2 text-[26px] font-bold leading-tight tracking-[-0.01em] sm:text-[30px]">
+            {c.title}
+          </h3>
+
+          {/* Page properties */}
+          <div className="mt-3 space-y-1 text-[13px]">
+            <div className="flex items-center gap-3">
+              <span className="w-24 shrink-0" style={{ color: GREY }}>◉ Status</span>
+              <Pill dark>{c.status}</Pill>
             </div>
-          </li>
-        ))}
-      </ul>
+            <div className="flex items-center gap-3">
+              <span className="w-24 shrink-0" style={{ color: GREY }}>▦ Category</span>
+              <Pill>{c.category}</Pill>
+              <Pill>Demo data</Pill>
+            </div>
+          </div>
+
+          {/* Callout */}
+          <div
+            className="mt-4 flex gap-2.5 rounded px-3.5 py-3 text-[13px] leading-5"
+            style={{ background: SIDEBAR }}
+          >
+            <span aria-hidden>◆</span>
+            <p>{c.callout}</p>
+          </div>
+
+          {/* Quick actions */}
+          <div className="mt-3 flex flex-wrap gap-2">
+            {c.quickActions.map((a) => (
+              <span
+                key={a}
+                className="rounded-md border px-2.5 py-1 text-[12px] font-medium shadow-[0_1px_2px_rgba(15,15,15,0.06)]"
+                style={{ borderColor: BORDER, background: "#fff" }}
+              >
+                + {a}
+              </span>
+            ))}
+          </div>
+
+          {/* KPI number views */}
+          <div className={`mt-5 grid grid-cols-2 gap-3 ${compact ? "" : "lg:grid-cols-4"}`}>
+            {c.kpis.map((k) => (
+              <div key={k.label} className="rounded-md border p-3" style={{ borderColor: BORDER }}>
+                <div className="truncate text-[11px]" style={{ color: GREY }}>{k.label}</div>
+                <div className="mt-0.5 text-[22px] font-semibold leading-7">{k.value}</div>
+                <div className="truncate text-[11px]" style={{ color: FAINT }}>{k.source}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* Chart blocks */}
+          <div className={`mt-5 grid gap-5 ${compact ? "" : "lg:grid-cols-5"}`}>
+            <section className={compact ? "" : "lg:col-span-3"}>
+              <h4 className="text-[15px] font-semibold">{c.chart.title}</h4>
+              <p className="mb-2 text-[12px]" style={{ color: GREY }}>
+                Linked view · {c.chart.source}
+              </p>
+              <ChartBlock chart={c.chart} />
+            </section>
+            <section className={compact ? "" : "lg:col-span-2"}>
+              <h4 className="text-[15px] font-semibold">{c.side.title}</h4>
+              <p className="mb-2 text-[12px]" style={{ color: GREY }}>
+                Linked view · {c.side.source}
+              </p>
+              <SideBlock side={c.side} />
+            </section>
+          </div>
+
+          {/* Database table */}
+          <section className="mt-6">
+            <ViewChrome tabs={c.table.tabs} active={c.table.activeTab} db={c.table.db} />
+            <div className="mt-1 overflow-x-auto">
+              <table className="w-full min-w-[520px] border-collapse text-[13px]">
+                <thead>
+                  <tr className="border-y" style={{ borderColor: BORDER, color: GREY }}>
+                    {c.table.columns.map((col) => (
+                      <th key={col.label} className="whitespace-nowrap px-2 py-1.5 text-left font-normal">
+                        <span className="mr-1" style={{ color: FAINT }}>{col.icon}</span>
+                        {col.label}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {c.table.rows.map((row, ri) => (
+                    <tr key={ri} className="border-b" style={{ borderColor: "#f1f1ef" }}>
+                      {row.map((cell, ci) => (
+                        <td
+                          key={ci}
+                          className="whitespace-nowrap px-2 py-1.5"
+                          style={ci === 0 ? { fontWeight: 500 } : { color: GREY }}
+                        >
+                          <CellView cell={cell} />
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="px-2 py-1.5 text-[13px]" style={{ color: FAINT }}>+ New</div>
+          </section>
+
+          {/* Formula / relation / rollup proof */}
+          <div
+            className="mt-4 grid gap-px overflow-hidden rounded-md border text-[12px] sm:grid-cols-3"
+            style={{ borderColor: BORDER, background: BORDER }}
+          >
+            {c.proof.map((p) => (
+              <div key={p.label} className="bg-white px-3 py-2.5">
+                <div className="font-medium">{p.label}</div>
+                <div className="mt-0.5 leading-4" style={{ color: GREY }}>{p.detail}</div>
+              </div>
+            ))}
+          </div>
+
+          <p className="mt-4 border-t pt-3 text-[12px]" style={{ borderColor: BORDER, color: GREY }}>
+            {c.stats} · Built in Notion · Visual QA · Demo data in USD
+          </p>
+        </div>
+      </div>
     </div>
   );
 }
 
-/* 01 Personal Finance: money in, money out, budgets, goals, currencies. */
+const finance: TemplateConfig = {
+  icon: "⬛",
+  title: "Greyline Finance Dashboard",
+  breadcrumb: "Personal Finance",
+  status: "Built in Notion · Visual QA",
+  category: "Personal",
+  sidebar: ["Start Here", "Dashboard", "Transactions", "Accounts & Net Worth", "Budgets", "Savings Goals", "Analytics & Charts", "Monthly Reports", "Help & Instructions"],
+  activePage: "Dashboard",
+  callout: "Good morning. Here is your money at a glance. Reporting currency USD. Demo December 2026 is shown so every chart is alive. Delete DEMO rows when you start for real.",
+  quickActions: ["Add Income", "Add Expense", "Add Transfer", "Monthly Review"],
+  kpis: [
+    { label: "Income · Dec", value: "$5,284", source: "Transactions · Income" },
+    { label: "Net expenses · Dec", value: "$1,751", source: "After $33 refund" },
+    { label: "Net savings · Dec", value: "$3,533", source: "Monthly Reports" },
+    { label: "Savings rate", value: "66.9%", source: "Formula · Net ÷ Income" },
+  ],
+  chart: {
+    title: "Income vs expenses by month",
+    source: "Monthly Reports",
+    kind: "grouped",
+    labels: ["Sep", "Oct", "Nov", "Dec"],
+    seriesA: [4720, 4985, 5110, 5284],
+    seriesB: [1980, 1875, 1810, 1751],
+    legendA: "Income",
+    legendB: "Net expenses",
+  },
+  side: {
+    title: "Expenses by category",
+    source: "Transactions · Category",
+    kind: "donut",
+    items: [
+      { label: "Housing", value: "$1,144", share: 64 },
+      { label: "Groceries", value: "$286", share: 16 },
+      { label: "Transport", value: "$143", share: 8 },
+      { label: "Dining", value: "$107", share: 6 },
+      { label: "Other", value: "$104", share: 6 },
+    ],
+  },
+  table: {
+    db: "Transactions",
+    tabs: ["Recent activity", "Income", "Expenses", "Transfers"],
+    activeTab: "Recent activity",
+    columns: [
+      { label: "Name", icon: "Aa" },
+      { label: "Date", icon: "▦" },
+      { label: "Type", icon: "◉" },
+      { label: "Category", icon: "↗" },
+      { label: "Account", icon: "↗" },
+      { label: "Reporting $", icon: "ƒx" },
+    ],
+    rows: [
+      ["DEMO: Salary", "1 Dec 2026", "pilld:Income", "Salary", "Everyday Bank", "$4,900"],
+      ["DEMO: Rent", "2 Dec 2026", "pill:Expense", "Housing", "Everyday Bank", "$1,144"],
+      ["DEMO: Course (USD 100)", "6 Dec 2026", "pill:Expense", "Education", "Card", "$100"],
+      ["DEMO: Transfer to savings", "8 Dec 2026", "pill:Transfer", "Savings", "Everyday Bank", "$545"],
+      ["DEMO: Grocery refund", "11 Dec 2026", "pill:Refund", "Groceries", "Card", "$33"],
+    ],
+  },
+  proof: [
+    { label: "ƒx Reporting amount", detail: "Original amount × stored exchange rate, converted to USD per transaction." },
+    { label: "↗ Relations", detail: "Transaction linked to Account, Category, Budget and Monthly Report." },
+    { label: "Σ Rollups", detail: "Budget actual, goal current and account balance roll up from transactions." },
+  ],
+  stats: "10 databases · 15 pages · 22 dashboard views · 18 chart views",
+};
+
+const leadCrm: TemplateConfig = {
+  icon: "⬛",
+  title: "Lead CRM Dashboard",
+  breadcrumb: "Lead CRM",
+  status: "Built in Notion · Visual QA",
+  category: "Business",
+  sidebar: ["Start Here", "Dashboard", "Leads", "Pipeline", "Follow-Ups", "Companies", "Reports", "Scripts", "Help"],
+  activePage: "Dashboard",
+  callout: "Every lead, follow-up and deal in one hub. Demo pipeline is shown so boards and charts are alive. Delete DEMO rows when you start for real.",
+  quickActions: ["Add Lead", "Log Follow-Up", "Add Deal", "Weekly Review"],
+  kpis: [
+    { label: "Open pipeline", value: "$72,703", source: "Deals · Open value" },
+    { label: "Weighted pipeline", value: "$34,867", source: "Formula · Value × Probability" },
+    { label: "Won", value: "$20,967", source: "Deals · Won value" },
+    { label: "Hot leads open", value: "5", source: "Leads · Lead score" },
+  ],
+  chart: {
+    title: "Pipeline value by month",
+    source: "Deals and Opportunities",
+    kind: "bars",
+    labels: ["Sep", "Oct", "Nov", "Dec", "Jan"],
+    seriesA: [18400, 24100, 31900, 44700, 72703],
+    legendA: "Open pipeline $",
+  },
+  side: {
+    title: "Leads by source",
+    source: "Leads and Contacts · Source",
+    kind: "donut",
+    items: [
+      { label: "Referral", value: "5 leads", share: 31 },
+      { label: "Website", value: "4 leads", share: 25 },
+      { label: "WhatsApp", value: "4 leads", share: 25 },
+      { label: "Instagram", value: "3 leads", share: 19 },
+    ],
+  },
+  table: {
+    db: "Leads and Contacts",
+    tabs: ["Follow-ups due", "Hot leads", "Pipeline board", "All leads"],
+    activeTab: "Follow-ups due",
+    columns: [
+      { label: "Name", icon: "Aa" },
+      { label: "Stage", icon: "◉" },
+      { label: "Company", icon: "↗" },
+      { label: "Next follow-up", icon: "▦" },
+      { label: "Lead score", icon: "ƒx" },
+      { label: "Status", icon: "ƒx" },
+    ],
+    rows: [
+      ["DEMO: Sara Malik", "pilld:Proposal Sent", "DEMO: Bloom Studio", "2 Jan 2027", "86", "pill:Due today"],
+      ["DEMO: Omar Farouk", "pill:Call Booked", "DEMO: North Fitness", "3 Jan 2027", "78", "pill:On track"],
+      ["DEMO: Priya Nair", "pill:Qualified", "DEMO: Casa Living", "30 Dec 2026", "71", "pill:Overdue"],
+      ["DEMO: Daniel Reed", "pill:Contacted", "DEMO: Reed Legal", "5 Jan 2027", "54", "pill:On track"],
+      ["DEMO: Aisha Khan", "pilld:Won", "DEMO: Khan Retail", "", "92", "pill:Closed"],
+    ],
+  },
+  proof: [
+    { label: "ƒx Lead score", detail: "Stage, source, value and recency combined into one score per lead." },
+    { label: "↗ Relations", detail: "Lead linked to Company, Source, Activities, Deals and Tasks." },
+    { label: "Σ Rollups", detail: "Company pipeline, source conversion and deal totals roll up automatically." },
+  ],
+  stats: "8 databases · 11 pages · 40 views · 13 chart views",
+};
+
+const agency: TemplateConfig = {
+  icon: "⬛",
+  title: "Agency Operations Dashboard",
+  breadcrumb: "Agency Operations",
+  status: "Built in Notion · Visual QA",
+  category: "Business",
+  sidebar: ["Start Here", "Dashboard", "Clients", "Projects", "Tasks", "Finance and Invoices", "Team and Capacity", "Reports", "Help"],
+  activePage: "Dashboard",
+  callout: "Clients, projects, tasks, invoices and capacity in one operating hub. Demo agency data is shown. Delete DEMO rows when you start for real.",
+  quickActions: ["Add Client", "Add Project", "Add Task", "Add Invoice"],
+  kpis: [
+    { label: "Active clients", value: "5", source: "Clients · Status" },
+    { label: "Active projects", value: "6", source: "Projects · Status" },
+    { label: "Collected", value: "$26,140", source: "Invoices · Paid" },
+    { label: "Outstanding", value: "$24,098", source: "Invoices · Unpaid" },
+  ],
+  chart: {
+    title: "Billed vs collected by month",
+    source: "Invoices and Revenue",
+    kind: "grouped",
+    labels: ["Nov", "Dec", "Jan"],
+    seriesA: [14200, 17800, 18238],
+    seriesB: [9800, 12400, 3940],
+    legendA: "Billed",
+    legendB: "Collected",
+  },
+  side: {
+    title: "Team capacity",
+    source: "Team and Capacity · Workload",
+    kind: "hbars",
+    items: [
+      { label: "Design", value: "86%", share: 86 },
+      { label: "Development", value: "74%", share: 74 },
+      { label: "Marketing", value: "58%", share: 58 },
+      { label: "Operations", value: "42%", share: 42 },
+    ],
+  },
+  table: {
+    db: "Projects",
+    tabs: ["Delivery risks", "Project board", "Task calendar", "All projects"],
+    activeTab: "Delivery risks",
+    columns: [
+      { label: "Name", icon: "Aa" },
+      { label: "Status", icon: "◉" },
+      { label: "Client", icon: "↗" },
+      { label: "Due", icon: "▦" },
+      { label: "Progress", icon: "ƒx" },
+      { label: "Open tasks", icon: "Σ" },
+    ],
+    rows: [
+      ["DEMO: Website rebuild", "pilld:In Progress", "DEMO: Bloom Studio", "20 Jan 2027", "prog:68", "7"],
+      ["DEMO: Brand refresh", "pill:Review", "DEMO: Casa Living", "14 Jan 2027", "prog:85", "3"],
+      ["DEMO: Ads retainer", "pilld:In Progress", "DEMO: North Fitness", "31 Jan 2027", "prog:45", "9"],
+      ["DEMO: Store launch", "pill:At Risk", "DEMO: Khan Retail", "18 Jan 2027", "prog:52", "11"],
+      ["DEMO: SEO sprint", "pill:Planned", "DEMO: Reed Legal", "10 Feb 2027", "prog:10", "5"],
+    ],
+  },
+  proof: [
+    { label: "ƒx Project progress", detail: "Completed tasks divided by total tasks, calculated per project." },
+    { label: "↗ Relations", detail: "Project linked to Client, Tasks, Invoices and Team members." },
+    { label: "Σ Rollups", detail: "Client revenue, outstanding balance and workload roll up per client." },
+  ],
+  stats: "9 databases · 13 pages · 39 views · 18 chart views",
+};
+
+const onboarding: TemplateConfig = {
+  icon: "⬛",
+  title: "Client Onboarding Dashboard",
+  breadcrumb: "Client Onboarding",
+  status: "Built in Notion · Visual QA",
+  category: "Business",
+  sidebar: ["Start Here", "Dashboard", "Clients", "Checklists", "Intake and Assets", "Access Requests", "Kickoff and Milestones", "Reports", "Help"],
+  activePage: "Dashboard",
+  callout: "Every new client from signed to kickoff, with missing items visible. Access tracking never asks for passwords. Demo clients are shown.",
+  quickActions: ["Add Client", "Add Checklist", "Request Access", "Book Kickoff"],
+  kpis: [
+    { label: "Active onboardings", value: "6", source: "Clients · Stage" },
+    { label: "Checklist items", value: "64", source: "Onboarding Checklists" },
+    { label: "Missing client items", value: "14", source: "Formula · Missing" },
+    { label: "Overdue items", value: "8", source: "Formula · Due status" },
+  ],
+  chart: {
+    title: "Onboardings by month",
+    source: "Clients · Start date",
+    kind: "bars",
+    labels: ["Oct", "Nov", "Dec", "Jan"],
+    seriesA: [2, 3, 4, 6],
+    legendA: "Clients started",
+  },
+  side: {
+    title: "Clients by stage",
+    source: "Clients · Stage",
+    kind: "donut",
+    items: [
+      { label: "Intake", value: "2 clients", share: 25 },
+      { label: "Assets", value: "2 clients", share: 25 },
+      { label: "Access", value: "1 client", share: 13 },
+      { label: "Kickoff", value: "2 clients", share: 25 },
+      { label: "Live", value: "1 client", share: 12 },
+    ],
+  },
+  table: {
+    db: "Onboarding Checklists",
+    tabs: ["Missing actions", "Onboarding board", "Kickoff calendar", "All items"],
+    activeTab: "Missing actions",
+    columns: [
+      { label: "Name", icon: "Aa" },
+      { label: "Client", icon: "↗" },
+      { label: "Owner", icon: "◉" },
+      { label: "Due", icon: "▦" },
+      { label: "Done", icon: "☑" },
+      { label: "Status", icon: "ƒx" },
+    ],
+    rows: [
+      ["DEMO: Brand assets upload", "DEMO: Bloom Studio", "pill:Client", "4 Jan 2027", "check:0", "pill:Waiting"],
+      ["DEMO: Domain access request", "DEMO: Casa Living", "pill:Client", "3 Jan 2027", "check:0", "pill:Overdue"],
+      ["DEMO: Intake form review", "DEMO: North Fitness", "pilld:Team", "5 Jan 2027", "check:1", "pill:Done"],
+      ["DEMO: Kickoff agenda", "DEMO: Khan Retail", "pilld:Team", "6 Jan 2027", "check:0", "pill:On track"],
+      ["DEMO: Product photos", "DEMO: Reed Legal", "pill:Client", "8 Jan 2027", "check:0", "pill:Waiting"],
+    ],
+  },
+  proof: [
+    { label: "ƒx Client progress", detail: "Completed checklist items divided by total items, per client." },
+    { label: "↗ Relations", detail: "Checklist, intake, access and milestones linked to each client." },
+    { label: "Σ Rollups", detail: "Missing and overdue counts roll up onto the client record." },
+  ],
+  stats: "9 databases · 13 pages · 36 views · 17 chart views",
+};
+
+const websitePlanner: TemplateConfig = {
+  icon: "⬛",
+  title: "Website Project Planner",
+  breadcrumb: "Website Planner",
+  status: "Built in Notion · Visual QA",
+  category: "Business",
+  sidebar: ["Start Here", "Dashboard", "Project Plan", "Sitemap and Pages", "Content and Assets", "Design and Approvals", "Build and Development", "Launch and Handover", "Help"],
+  activePage: "Dashboard",
+  callout: "Brief to launch in one project system: pages, content, approvals, build tasks and invoices. Demo project data is shown.",
+  quickActions: ["Add Project", "Add Page", "Add Task", "Request Approval"],
+  kpis: [
+    { label: "Active projects", value: "2", source: "Projects · Status" },
+    { label: "Overdue tasks", value: "3", source: "Tasks · Due status" },
+    { label: "Missing content", value: "4", source: "Content and Assets" },
+    { label: "Outstanding", value: "$3,268", source: "Budget and Invoices" },
+  ],
+  chart: {
+    title: "Tasks due vs invoiced by month",
+    source: "Tasks · Budget and Invoices",
+    kind: "grouped",
+    labels: ["Nov", "Dec", "Jan", "Feb"],
+    seriesA: [8, 12, 15, 9],
+    seriesB: [4, 6, 7, 3],
+    legendA: "Tasks due",
+    legendB: "Invoices sent",
+  },
+  side: {
+    title: "Pages by status",
+    source: "Pages and Sitemap · Status",
+    kind: "donut",
+    items: [
+      { label: "Approved", value: "7 pages", share: 44 },
+      { label: "In design", value: "4 pages", share: 25 },
+      { label: "Content", value: "3 pages", share: 19 },
+      { label: "Planned", value: "2 pages", share: 12 },
+    ],
+  },
+  table: {
+    db: "Tasks",
+    tabs: ["Overdue tasks", "Phase board", "Task calendar", "All tasks"],
+    activeTab: "Overdue tasks",
+    columns: [
+      { label: "Name", icon: "Aa" },
+      { label: "Phase", icon: "◉" },
+      { label: "Project", icon: "↗" },
+      { label: "Due", icon: "▦" },
+      { label: "Done", icon: "☑" },
+      { label: "Ageing", icon: "ƒx" },
+    ],
+    rows: [
+      ["DEMO: Homepage copy approval", "pill:Content", "DEMO: Bloom Studio", "28 Dec 2026", "check:0", "5 days"],
+      ["DEMO: Product page design", "pilld:Design", "DEMO: Khan Retail", "30 Dec 2026", "check:0", "3 days"],
+      ["DEMO: Checkout test", "pill:Build", "DEMO: Khan Retail", "6 Jan 2027", "check:0", "On track"],
+      ["DEMO: About page photos", "pill:Content", "DEMO: Bloom Studio", "7 Jan 2027", "check:0", "On track"],
+      ["DEMO: Launch checklist", "pill:Launch", "DEMO: Bloom Studio", "15 Jan 2027", "check:0", "On track"],
+    ],
+  },
+  proof: [
+    { label: "ƒx Task ageing", detail: "Days overdue calculated from due date and done status." },
+    { label: "↗ Relations", detail: "Pages, content, approvals and invoices linked to the project." },
+    { label: "Σ Rollups", detail: "Invoiced, paid and outstanding totals roll up per project." },
+  ],
+  stats: "10 databases · 13 pages · 55 views · 13 chart views",
+};
+
+const content: TemplateConfig = {
+  icon: "⬛",
+  title: "Content Calendar Dashboard",
+  breadcrumb: "Content Calendar",
+  status: "Built in Notion · Visual QA",
+  category: "Creator",
+  sidebar: ["Start Here", "Dashboard", "Calendar", "Ideas", "Drafts and Production", "AI Prompt Library", "Assets and Approvals", "Analytics", "Help"],
+  activePage: "Dashboard",
+  callout: "Plan, produce, approve and measure content in one calendar, with 12 AI prompts ready to copy and paste. Demo content is shown.",
+  quickActions: ["Add Content", "Add Idea", "Open AI Prompts", "Weekly Review"],
+  kpis: [
+    { label: "Reach · demo", value: "20,000", source: "Performance Metrics" },
+    { label: "Engagements", value: "1,966", source: "Performance Metrics" },
+    { label: "Engagement rate", value: "9.7%", source: "Formula · Eng ÷ Reach" },
+    { label: "Approvals waiting", value: "1", source: "Approvals · Status" },
+  ],
+  chart: {
+    title: "Engagement by channel",
+    source: "Performance Metrics · Channel",
+    kind: "bars",
+    labels: ["Instagram", "TikTok", "YouTube", "LinkedIn", "X"],
+    seriesA: [812, 640, 318, 142, 54],
+    legendA: "Engagements",
+  },
+  side: {
+    title: "Content by status",
+    source: "Content Items · Status",
+    kind: "donut",
+    items: [
+      { label: "Published", value: "4 items", share: 40 },
+      { label: "Scheduled", value: "3 items", share: 30 },
+      { label: "Draft", value: "2 items", share: 20 },
+      { label: "Approval", value: "1 item", share: 10 },
+    ],
+  },
+  table: {
+    db: "Content Items",
+    tabs: ["Publish calendar", "Pipeline board", "Approvals", "All content"],
+    activeTab: "Publish calendar",
+    columns: [
+      { label: "Name", icon: "Aa" },
+      { label: "Channel", icon: "↗" },
+      { label: "Status", icon: "◉" },
+      { label: "Publish date", icon: "▦" },
+      { label: "Pillar", icon: "↗" },
+      { label: "Eng. rate", icon: "ƒx" },
+    ],
+    rows: [
+      ["DEMO: Behind the build reel", "Instagram", "pilld:Published", "28 Dec 2026", "Process", "11.2%"],
+      ["DEMO: Template tour short", "TikTok", "pilld:Published", "30 Dec 2026", "Product", "9.8%"],
+      ["DEMO: Client story post", "LinkedIn", "pill:Scheduled", "5 Jan 2027", "Proof", ""],
+      ["DEMO: Launch checklist video", "YouTube", "pill:Approval", "7 Jan 2027", "Education", ""],
+      ["DEMO: Weekly tips carousel", "Instagram", "pill:Draft", "9 Jan 2027", "Education", ""],
+    ],
+  },
+  proof: [
+    { label: "ƒx Engagement rate", detail: "Engagements divided by reach, calculated per post and channel." },
+    { label: "↗ Relations", detail: "Content linked to Channel, Pillar, Assets, Approvals and Metrics." },
+    { label: "Σ Rollups", detail: "Channel reach and engagements roll up from published posts." },
+  ],
+  stats: "9 databases · 11 pages · 45 views · 11 chart views",
+};
+
+const ecommerce: TemplateConfig = {
+  icon: "⬛",
+  title: "E-commerce Launch Planner",
+  breadcrumb: "E-commerce Launch",
+  status: "Built in Notion · Visual QA",
+  category: "Business",
+  sidebar: ["Start Here", "Dashboard", "Launch Plan", "Products", "Store Setup", "Marketing", "Budget", "Launch Week", "Help"],
+  activePage: "Dashboard",
+  callout: "Products, store setup, budget, tests and launch week in one planner. Demo launch is 15 February 2027. Delete DEMO rows to start.",
+  quickActions: ["Add Product", "Add Task", "Log Test Order", "Add Expense"],
+  kpis: [
+    { label: "Launch readiness", value: "39%", source: "Formula · Workstreams" },
+    { label: "Budget remaining", value: "$2,927", source: "Budget · Actual vs plan" },
+    { label: "Stock value", value: "$35,360", source: "Products · Price × Qty" },
+    { label: "Test pass rate", value: "63%", source: "Test orders" },
+  ],
+  chart: {
+    title: "Budget vs actual by month",
+    source: "Budget",
+    kind: "grouped",
+    labels: ["Nov", "Dec", "Jan", "Feb"],
+    seriesA: [1200, 1900, 2300, 1407],
+    seriesB: [840, 1260, 1180, 600],
+    legendA: "Budgeted $",
+    legendB: "Actual $",
+  },
+  side: {
+    title: "Readiness by workstream",
+    source: "Launch Plan · Completion",
+    kind: "hbars",
+    items: [
+      { label: "Products", value: "40%", share: 40 },
+      { label: "Store setup", value: "55%", share: 55 },
+      { label: "Marketing", value: "30%", share: 30 },
+      { label: "Operations", value: "35%", share: 35 },
+    ],
+  },
+  table: {
+    db: "Products",
+    tabs: ["Needs work", "Product gallery", "Launch board", "All products"],
+    activeTab: "Needs work",
+    columns: [
+      { label: "Name", icon: "Aa" },
+      { label: "Collection", icon: "◉" },
+      { label: "Price", icon: "#" },
+      { label: "Stock", icon: "#" },
+      { label: "Ready", icon: "ƒx" },
+      { label: "Status", icon: "◉" },
+    ],
+    rows: [
+      ["DEMO: Linen shirt", "pill:Apparel", "$68", "120", "prog:80", "pill:Photos"],
+      ["DEMO: Ceramic mug set", "pill:Home", "$42", "240", "prog:65", "pill:Copy"],
+      ["DEMO: Canvas tote", "pill:Accessories", "$34", "300", "prog:90", "pilld:Ready"],
+      ["DEMO: Scented candle", "pill:Home", "$28", "180", "prog:45", "pill:Supplier"],
+      ["DEMO: Gift card", "pill:Digital", "$50", "", "prog:70", "pill:Setup"],
+    ],
+  },
+  proof: [
+    { label: "ƒx Readiness score", detail: "Workstream completion combined into one launch readiness percent." },
+    { label: "↗ Relations", detail: "Products linked to Collections, Tasks, Campaigns and Budget lines." },
+    { label: "Σ Rollups", detail: "Stock value, spend and remaining budget roll up automatically." },
+  ],
+  stats: "11 databases · 13 pages · 46 views · 16 chart views",
+};
+
+const aiWorkflow: TemplateConfig = {
+  icon: "⬛",
+  title: "AI Automation Workflow Library",
+  breadcrumb: "AI Workflows",
+  status: "Built in Notion · Visual QA",
+  category: "Business",
+  sidebar: ["Start Here", "Dashboard", "Workflow Library", "Prompts", "SOPs", "Implementation", "Testing", "Results", "Help"],
+  activePage: "Dashboard",
+  callout: "Workflow blueprints with setup checklists, tests and human hand-off rules. Example workflows are labelled DEMO and are not live integrations.",
+  quickActions: ["Add Workflow", "Log Test", "Add Prompt", "Weekly Review"],
+  kpis: [
+    { label: "Workflows", value: "8", source: "Workflow Library" },
+    { label: "Ready to implement", value: "2", source: "Readiness formula" },
+    { label: "Tests passed", value: "10 of 16", source: "Testing" },
+    { label: "Example net value", value: "$2,222", source: "Entered demo inputs" },
+  ],
+  chart: {
+    title: "Hours saved by workflow · example inputs",
+    source: "Results",
+    kind: "bars",
+    labels: ["Enquiry", "Qualify", "Follow-up", "Booking", "Reviews", "Admin"],
+    seriesA: [32, 28, 24, 19, 14, 20],
+    legendA: "Hours saved",
+  },
+  side: {
+    title: "Test results",
+    source: "Testing · Result",
+    kind: "donut",
+    items: [
+      { label: "Pass", value: "10 tests", share: 63 },
+      { label: "Fail", value: "2 tests", share: 12 },
+      { label: "Not tested", value: "4 tests", share: 25 },
+    ],
+  },
+  table: {
+    db: "Workflow Library",
+    tabs: ["Workflow gallery", "Implementation board", "Failed tests", "All workflows"],
+    activeTab: "Workflow gallery",
+    columns: [
+      { label: "Name", icon: "Aa" },
+      { label: "Category", icon: "◉" },
+      { label: "Trigger", icon: "Aa" },
+      { label: "Hand-off", icon: "◉" },
+      { label: "Readiness", icon: "ƒx" },
+      { label: "Status", icon: "◉" },
+    ],
+    rows: [
+      ["DEMO: Enquiry assistant", "pill:Sales", "New enquiry", "pilld:Human review", "prog:82", "pill:Ready"],
+      ["DEMO: Lead qualification", "pill:Sales", "Form submit", "pilld:Human review", "prog:74", "pill:Testing"],
+      ["DEMO: Missed lead recovery", "pill:Follow-up", "No reply 24h", "pill:Auto send", "prog:58", "pill:Testing"],
+      ["DEMO: Booking hand-off", "pill:Operations", "Call booked", "pilld:Human review", "prog:66", "pill:Setup"],
+      ["DEMO: Review request", "pill:Marketing", "Job complete", "pill:Auto send", "prog:41", "pill:Draft"],
+    ],
+  },
+  proof: [
+    { label: "ƒx Readiness", detail: "Checklist, prompt and test completion combined per workflow." },
+    { label: "↗ Relations", detail: "Workflow linked to Prompts, SOPs, Tests, Tools and Results." },
+    { label: "Σ Rollups", detail: "Hours saved and example net value roll up from entered inputs." },
+  ],
+  stats: "10 databases · 13 pages · 38 views · 15 chart views",
+};
+
+const starter: TemplateConfig = {
+  icon: "⬛",
+  title: "Greyline Starter Kit",
+  breadcrumb: "Starter Kit",
+  status: "Built in Notion · Visual QA",
+  category: "Starter",
+  sidebar: ["Start Here", "Dashboard", "Leads", "Tasks", "Money", "Content", "Goals", "Upgrade to Full Systems", "Help"],
+  activePage: "Dashboard",
+  callout: "Start organised today: leads, tasks, money, content and goals in one free hub, with a clear upgrade path to the full Greyline systems.",
+  quickActions: ["Add Task", "Add Lead", "Add Money Entry", "Add Goal"],
+  kpis: [
+    { label: "Open tasks", value: "7", source: "Starter Tasks" },
+    { label: "Open pipeline", value: "$7,297", source: "Mini Leads" },
+    { label: "Net money · demo", value: "$3,834", source: "Money Snapshot" },
+    { label: "Won", value: "$3,676", source: "Mini Leads · Won" },
+  ],
+  chart: {
+    title: "Money in vs out by month",
+    source: "Money Snapshot",
+    kind: "grouped",
+    labels: ["Nov", "Dec", "Jan"],
+    seriesA: [5210, 6045, 5880],
+    seriesB: [2980, 2211, 2440],
+    legendA: "Money in $",
+    legendB: "Money out $",
+  },
+  side: {
+    title: "Expenses by category",
+    source: "Money Snapshot · Category",
+    kind: "donut",
+    items: [
+      { label: "Tools", value: "$612", share: 28 },
+      { label: "Marketing", value: "$530", share: 24 },
+      { label: "Office", value: "$442", share: 20 },
+      { label: "Travel", value: "$354", share: 16 },
+      { label: "Other", value: "$273", share: 12 },
+    ],
+  },
+  table: {
+    db: "Starter Tasks",
+    tabs: ["Today focus", "Task board", "Task calendar", "All tasks"],
+    activeTab: "Today focus",
+    columns: [
+      { label: "Name", icon: "Aa" },
+      { label: "Area", icon: "◉" },
+      { label: "Due", icon: "▦" },
+      { label: "Priority", icon: "◉" },
+      { label: "Done", icon: "☑" },
+      { label: "Status", icon: "ƒx" },
+    ],
+    rows: [
+      ["DEMO: Follow up hot lead", "pill:Leads", "2 Jan 2027", "pilld:High", "check:0", "pill:Due today"],
+      ["DEMO: Record money entries", "pill:Money", "2 Jan 2027", "pill:Medium", "check:1", "pill:Done"],
+      ["DEMO: Plan next content post", "pill:Content", "3 Jan 2027", "pill:Medium", "check:0", "pill:On track"],
+      ["DEMO: Review weekly goals", "pill:Goals", "4 Jan 2027", "pill:Low", "check:0", "pill:On track"],
+      ["DEMO: Send proposal", "pill:Leads", "30 Dec 2026", "pilld:High", "check:0", "pill:Overdue"],
+    ],
+  },
+  proof: [
+    { label: "ƒx Due status", detail: "Due today, overdue and done calculated from date and checkbox." },
+    { label: "↗ Relations", detail: "Tasks, leads, money and content linked to monthly periods." },
+    { label: "Σ Rollups", detail: "Monthly money in, out and net roll up onto the period card." },
+  ],
+  stats: "8 databases · 12 pages · 41 views · 16 chart views",
+};
+
+const bundle: TemplateConfig = {
+  icon: "⬛",
+  title: "The Greyline Bundle Hub",
+  breadcrumb: "Greyline Bundle",
+  status: "Built in Notion · Visual QA",
+  category: "Bundle",
+  sidebar: ["Start Here", "Dashboard", "Setup Order", "System Index", "Use Cases", "Setup Checklist", "Updates and Versions", "Licence and Support", "Help"],
+  activePage: "Dashboard",
+  callout: "All nine Greyline systems in one hub, with setup order, checklist and version log. Demo setup progress is shown.",
+  quickActions: ["Open System Index", "Continue Setup", "Check Versions", "Get Support"],
+  kpis: [
+    { label: "Systems included", value: "9", source: "Bundle Index" },
+    { label: "Setup tasks", value: "20", source: "Setup Tasks" },
+    { label: "Week 1 complete", value: "100%", source: "Setup Weeks" },
+    { label: "Average setup", value: "23.3%", source: "Formula · Progress" },
+  ],
+  chart: {
+    title: "Setup progress by system",
+    source: "Setup Tasks · System",
+    kind: "bars",
+    labels: ["Finance", "CRM", "Agency", "Onboard", "Planner", "Content"],
+    seriesA: [80, 65, 40, 30, 20, 15],
+    legendA: "Setup %",
+  },
+  side: {
+    title: "Systems by category",
+    source: "Bundle Index · Category",
+    kind: "donut",
+    items: [
+      { label: "Business", value: "6 systems", share: 67 },
+      { label: "Personal", value: "1 system", share: 11 },
+      { label: "Creator", value: "1 system", share: 11 },
+      { label: "Starter", value: "1 system", share: 11 },
+    ],
+  },
+  table: {
+    db: "Bundle Index",
+    tabs: ["System gallery", "Setup board", "Setup calendar", "All systems"],
+    activeTab: "System gallery",
+    columns: [
+      { label: "Name", icon: "Aa" },
+      { label: "Category", icon: "◉" },
+      { label: "Setup order", icon: "#" },
+      { label: "Hub link", icon: "↗" },
+      { label: "Setup", icon: "ƒx" },
+      { label: "Status", icon: "◉" },
+    ],
+    rows: [
+      ["01 Personal Finance", "pill:Personal", "1", "Dashboard", "prog:80", "pill:In setup"],
+      ["02 Lead CRM", "pill:Business", "2", "Dashboard", "prog:65", "pill:In setup"],
+      ["03 Agency Operations", "pill:Business", "4", "Dashboard", "prog:40", "pill:Queued"],
+      ["06 Content Calendar", "pill:Creator", "7", "Dashboard", "prog:15", "pill:Queued"],
+      ["09 Starter Kit", "pill:Starter", "3", "Dashboard", "prog:55", "pill:In setup"],
+    ],
+  },
+  proof: [
+    { label: "ƒx Setup progress", detail: "Completed setup tasks divided by total tasks, per system." },
+    { label: "↗ Relations", detail: "Setup tasks and weeks linked to each system in the index." },
+    { label: "Σ Rollups", detail: "Week completion and average setup roll up onto the hub." },
+  ],
+  stats: "5 hub databases · 9 included systems · 11 hub pages · 34 hub views · 11 hub charts",
+};
+
 export function FinancePreview({ compact = false }: { compact?: boolean }) {
-  return (
-    <Shell eyebrow="Personal finance" title="Your money, at a glance"
-      nav={["Dashboard", "Transactions", "Budgets", "Goals", "Reports"]}
-      actions={["Add income", "Add expense", "Transfer"]} period="Dec 2026"
-      modules="10 databases · Transactions, Accounts, Categories, Budgets, Goals, Debts, Recurring, Investments, Monthly Reports, Currency Rates · 22 dashboard views · 18 charts">
-      <Kpis items={[
-        ["Income · Dec", "$5,284", "Salary, freelance and interest", [4.7,4.9,5.1,5.3]],
-        ["Expenses · Dec", "$1,751", "Net of $33 refund", [2.0,1.9,1.9,1.8]],
-        ["Saved · Dec", "$3,533", "Kept from every dollar earned", [2.7,3.0,3.3,3.53]],
-        ["Savings rate", "66.9%", "Of income kept this month", 66.9],
-      ]} />
-      <div className="grid gap-3.5 lg:grid-cols-2">
-        <Panel title="Where the money went" sub="Demo month · USD">
-          <DonutLegend centre="$1,751" centreNote="Total spent" items={[
-            ["Housing", 1144, "$1,144"], ["Groceries", 267, "$267"], ["Dining out", 152, "$152"],
-            ["Transport", 93, "$93"], ["Everything else", 95, "$95"],
-          ]} />
-          <div className="mt-4 grid grid-cols-3 gap-2 border-t border-[#f0f0f0] pt-3.5 text-center">
-            {[["Top category", "Housing 65%"], ["Refund", "$33 back"], ["Net spent", "$1,751"]].map(([k, v]) => (
-              <div key={k} className="rounded-lg bg-[#fafafa] px-2 py-2.5">
-                <p className={label}>{k}</p>
-                <p className="mt-1 text-[0.82rem] font-semibold">{v}</p>
-              </div>
-            ))}
-          </div>
-          <div className="mt-4 border-t border-[#f0f0f0] pt-3.5">
-            <p className="mb-2.5 text-[0.66rem] font-semibold uppercase tracking-[0.14em] text-[#8a8a8a]">Income sources · Dec</p>
-            <div className="space-y-2.5">
-              <Progress label="Salary" value={93} note="$4,901" />
-              <Progress label="Freelance and interest" value={7} note="$383" />
-            </div>
-          </div>
-        </Panel>
-        <Panel title="Cashflow" sub="Demo months · USD thousands">
-          <AreaChart labels={["Sep", "Oct", "Nov", "Dec"]} a={[4.7, 4.9, 5.1, 5.3]} b={[2.0, 1.9, 1.9, 1.8]}
-            aName="Income" bName="Expenses" note="Saved $3,533" />
-          <p className={`mt-3 text-[0.78rem] leading-relaxed ${muted}`}>
-            The gap between the lines is your savings. It widened every demo month.
-          </p>
-        </Panel>
-      </div>
-      {!compact && (
-        <>
-          <div className="grid gap-3.5 lg:grid-cols-2">
-            <Panel title="Budget vs actual" sub="Spent of monthly limit">
-              <div className="space-y-3.5">
-                <Progress label="Housing" value={93} note="$1,144 of $1,225" />
-                <Progress label="Groceries" value={82} note="$267 of $327" />
-                <Progress label="Dining out" value={70} note="$152 of $218" />
-                <Progress label="Transport" value={68} note="$93 of $136" />
-              </div>
-            </Panel>
-            <Panel title="Savings trend" sub="Saved per demo month · USD">
-              <Line labels={["Sep", "Oct", "Nov", "Dec"]} values={[2669, 2995, 3295, 3533]}
-                format={(v) => `$${v.toLocaleString()}`} />
-            </Panel>
-          </div>
-          <div className="grid gap-3.5 lg:grid-cols-2">
-            <Panel title="Goals and recurring" sub="Progress you can see">
-              <div className="space-y-3.5">
-                <Progress label="Emergency fund" value={67} note="$5,446 of $8,169" />
-                <Progress label="Debt remaining" value={26} note="$354 left" />
-              </div>
-              <div className="mt-4 border-t border-[#f0f0f0] pt-3">
-                <Rows items={[["Recurring payments", "Scheduled"], ["Next monthly review", "1 Jan"], ["Accounts tracked", "Everyday · Savings · USD"]]} />
-              </div>
-            </Panel>
-            <Panel title="Multi-currency, converted for you" sub="Stored rate per entry">
-              <Table head={["Entry", "Original", "In USD"]} rows={[
-                ["Online course", "AED 367.25", "$100"],
-                ["Freelance payment", "INR 20,000", "$223"],
-                ["Salary", "USD 4,901", "$4,901"],
-                ["Transfer to savings", "USD 545", "Not an expense"],
-              ]} />
-            </Panel>
-          </div>
-          <Insight points={[
-            "Housing is 65% of spending, so groceries at 82% of budget is the line to watch.",
-            "Savings widened every demo month, from $2,668 to $3,533.",
-            "Transfers, debt principal and investments never inflate expenses.",
-            "USD and INR entries keep their stored rate, so history never changes silently.",
-          ]} />
-        </>
-      )}
-    </Shell>
-  );
+  return <NotionWindow c={finance} compact={compact} />;
 }
-
-/* 02 Lead CRM: pipeline value, stages, sources, follow-up queue. */
 export function LeadCrmPreview({ compact = false }: { compact?: boolean }) {
-  return (
-    <Shell eyebrow="Lead CRM" title="Pipeline and follow-ups"
-      nav={["Pipeline", "Follow-ups", "Reports", "Scripts"]}
-      actions={["Add lead", "Log follow-up", "Add deal"]} period="Jan 2027"
-      modules="8 databases · Leads, Companies, Activities, Deals, Sources, Tasks, Scripts, Settings · 40 views · 13 charts">
-      <Kpis items={[
-        ["Open pipeline", "$72,703", "16 demo leads tracked", [40,53,73,63]],
-        ["Weighted pipeline", "$34,867", "48% of open value, stage adjusted", 48],
-        ["Won", "$20,967", "2 won of 3 closed", 67],
-        ["Hot leads open", "5", "4 overdue · 3 due today", 31],
-      ]} />
-      <div className="grid gap-3.5 lg:grid-cols-2">
-        <Panel title="Pipeline funnel" sub="Demo pipeline · 16 leads">
-          <Funnel items={[
-            ["New", 16, "16 leads"], ["Contacted", 13, "13"], ["Qualified", 10, "10"],
-            ["Call booked", 7, "7"], ["Proposal sent", 5, "5"], ["Won", 2, "2 won"],
-          ]} />
-          <p className={`mt-3 text-[0.78rem] leading-relaxed ${muted}`}>
-            Stage counts from the demo pipeline, plus 1 lost lead tracked separately.
-          </p>
-        </Panel>
-        <Panel title="Where leads come from" sub="By source · Demo data">
-          <DonutLegend centre="16 leads" centreNote="All sources" items={[
-            ["Referral", 4, "4"], ["Website", 3, "3"], ["Google", 3, "3"],
-            ["Instagram", 2, "2"], ["WhatsApp", 2, "2"], ["Event and partner", 2, "2"],
-          ]} />
-        </Panel>
-      </div>
-      {!compact && (
-        <>
-          <div className="grid gap-3.5 lg:grid-cols-2">
-            <Panel title="Monthly pipeline value" sub="Demo months · USD thousands">
-              <Bars labels={["Oct", "Nov", "Dec", "Jan"]} values={[40, 53, 73, 63]}
-                format={(v) => `${v}k`} />
-            </Panel>
-            <Panel title="New leads per month" sub="Demo months">
-              <Line labels={["Oct", "Nov", "Dec", "Jan"]} values={[4, 6, 9, 7]}
-                format={(v) => `${v} leads`} />
-            </Panel>
-          </div>
-          <Panel title="Follow-up queue" sub="Work this list first">
-            <Table head={["Queue", "Count", "Next action", "Status"]} rows={[
-              ["Overdue follow-ups", "4 leads", "Call today", "Overdue"],
-              ["Due today", "3 leads", "Send message", "Due today"],
-              ["Calls booked", "2 calls", "Prepare notes", "Booked"],
-              ["Average response time", "3.69 hours", "Keep under 4 hours", "On track"],
-            ]} />
-          </Panel>
-          <Insight points={[
-            "Referrals bring the most leads: 4 of 16 in the demo pipeline.",
-            "$34,867 weighted value sits behind 7 follow-ups due now.",
-            "Response time averages 3.69 hours, inside the 4 hour target.",
-            "Clearing 4 overdue follow-ups protects value already earned.",
-          ]} />
-        </>
-      )}
-    </Shell>
-  );
+  return <NotionWindow c={leadCrm} compact={compact} />;
 }
-
-/* 03 Agency Operations: delivery, capacity, billing, ageing. */
 export function AgencyPreview() {
-  return (
-    <Shell eyebrow="Agency operations" title="Clients, delivery, cash"
-      nav={["Clients", "Projects", "Tasks", "Invoices", "SOPs"]}
-      actions={["Add client", "Add project", "Add task"]} period="Jan 2027"
-      modules="9 databases · Clients, Projects, Tasks, Team Capacity, Invoices, Services, Meetings, SOPs, Reports · 39 views · 18 charts">
-      <Kpis items={[
-        ["Active clients", "5", "8 clients tracked in total", 63],
-        ["Active projects", "6", "4 in progress · 2 in review", 60],
-        ["Monthly retainers", "$17,699", "Recurring revenue base", [52,58,65,65]],
-        ["Outstanding", "$24,098", "48% of $50,238 billed", 48],
-      ]} />
-      <div className="grid gap-3.5 lg:grid-cols-2">
-        <Panel title="Billed vs collected" sub="USD thousands · Demo data">
-          <AreaChart labels={["Nov", "Dec", "Jan"]} a={[12.3, 23.6, 14.4]} b={[12.3, 10.1, 3.8]}
-            aName="Billed" bName="Collected" note="Gap $24,098" />
-          <p className={`mt-3 text-[0.78rem] leading-relaxed ${muted}`}>
-            December billing jumped, collections lagged. That gap is the cash to chase.
-          </p>
-        </Panel>
-        <Panel title="Projects by status" sub="10 demo projects">
-          <DonutLegend centre="6 active" centreNote="Of 10 projects" items={[
-            ["In progress", 4, "4"], ["In review", 2, "2"], ["Planning", 2, "2"],
-            ["On hold", 1, "1"], ["Completed", 1, "1"],
-          ]} />
-          <div className="mt-4 border-t border-[#f0f0f0] pt-1">
-            <Rows items={[
-              ["Active delivery", "6 projects"],
-              ["Waiting on clients", "2 projects"],
-              ["SOP library", "8 guides"],
-            ]} />
-          </div>
-        </Panel>
-      </div>
-      <div className="grid gap-3.5 lg:grid-cols-2">
-        <Panel title="Team capacity" sub="Allocated hours · Demo sample">
-          <Hbars items={[
-            ["Maya · Content lead", 43], ["Priya · Developer", 27], ["Leo · Media buyer", 14],
-            ["Omar · Designer", 11], ["Tom · Operations", 6], ["Sara · Account lead", 4],
-          ]} format={(v) => `${v}%`} />
-        </Panel>
-        <Panel title="Invoice ageing" sub="Outstanding by age · USD">
-          <Hbars items={[["Current", 15385], ["1 to 30 days", 8713]]}
-            format={(v) => `$${v.toLocaleString()}`} />
-          <div className="mt-4 border-t border-[#f0f0f0] pt-3">
-            <Rows items={[["Collected so far", "$26,140"], ["Invoices tracked", "14"], ["Overdue invoices", "2"]]} />
-          </div>
-        </Panel>
-      </div>
-      <Panel title="Delivery risks" sub="Needs attention today">
-        <Table head={["Signal", "Count", "Detail", "Status"]} rows={[
-          ["Overdue tasks", "4", "Of 11 open tasks", "Overdue"],
-          ["Due today", "2", "Across active projects", "Due today"],
-          ["Projects in review", "2", "Waiting on client feedback", "Waiting"],
-          ["SOP library", "8 guides", "Repeat work documented", "Ready"],
-        ]} />
-      </Panel>
-      <Insight points={[
-        "$8,713 is ageing past current terms.",
-        "Retainers bring $17,699 a month as a recurring base.",
-        "December billing jumped to $23,553 while collections lagged.",
-        "One collections push closes most of the billed to collected gap.",
-      ]} />
-    </Shell>
-  );
+  return <NotionWindow c={agency} />;
 }
-
-/* 04 Client Onboarding: stages, per-client progress, missing items. */
 export function OnboardingPreview() {
-  return (
-    <Shell eyebrow="Client onboarding" title="New clients, step by step"
-      nav={["Clients", "Checklists", "Kickoffs", "Welcome pack"]}
-      actions={["Add client", "Request assets", "Book kickoff"]} period="Jan 2027"
-      modules="9 databases · Clients, Checklists, Intake and Assets, Meetings, Access Requests, Milestones, Communication, Templates, Settings · 36 views · 17 charts">
-      <Kpis items={[
-        ["Clients tracked", "8", "6 onboarding right now", 75],
-        ["Checklist done", "34 of 64", "Across all clients", 53],
-        ["Missing from clients", "14 items", "6 intake · 4 access", 22],
-        ["Overdue items", "8", "1 due today", 13],
-      ]} />
-      <div className="grid gap-3.5 lg:grid-cols-2">
-        <Panel title="Onboarding journey" sub="8 demo clients · 6 active">
-          <Funnel items={[
-            ["Intake", 8, "8 clients"], ["Signed", 6, "6"], ["Assets pending", 5, "5"],
-            ["Kickoff setup", 4, "4"], ["Ready to launch", 3, "3"],
-          ]} />
-          <p className={`mt-3 text-[0.78rem] leading-relaxed ${muted}`}>
-            Where each client sits today, from intake to launch ready.
-          </p>
-        </Panel>
-        <Panel title="New onboardings per month" sub="Demo data">
-          <Bars labels={["Nov", "Dec", "Jan"]} values={[3, 4, 1]} format={(v) => `${v} clients`} />
-          <p className={`mt-3 text-[0.78rem] leading-relaxed ${muted}`}>
-            December brought the most new clients. Capacity planning starts here.
-          </p>
-        </Panel>
-      </div>
-      <div className="grid gap-3.5 lg:grid-cols-2">
-        <Panel title="Checklist progress by client" sub="8 steps each · Demo data">
-          <div className="space-y-3.5">
-            <Progress label="Finished Restaurant" value={100} note="8 of 8" />
-            <Progress label="Care Clinic Group" value={88} note="7 of 8" />
-            <Progress label="North Retail Group" value={88} note="7 of 8" />
-            <Progress label="Palm Hospitality" value={50} note="4 of 8" />
-            <Progress label="City Property Partners" value={12} note="1 of 8" />
-          </div>
-        </Panel>
-        <Panel title="What is still missing" sub="Client-owned items">
-          <Hbars items={[
-            ["Intake answers missing", 6], ["Access requests missing", 4],
-            ["Waiting on client", 6], ["Assets in review", 1],
-          ]} format={(v) => `${v} items`} />
-          <p className={`mt-3 text-[0.78rem] leading-relaxed ${muted}`}>
-            Access is tracked by request status. Passwords are never stored.
-          </p>
-        </Panel>
-      </div>
-      <Panel title="Milestones and kickoffs" sub="Next steps">
-        <Table head={["Item", "Detail", "Owner", "Status"]} rows={[
-          ["Kickoff meetings", "7 tracked · 5 scheduled", "Account lead", "Scheduled"],
-          ["Overdue milestones", "1 milestone", "Delivery team", "Overdue"],
-          ["Welcome pack templates", "7 ready to send", "Operations", "Ready"],
-          ["Ready to launch", "1 client", "Delivery team", "Ready"],
-        ]} />
-      </Panel>
-      <Insight points={[
-        "Two clients are at 88% checklist progress, nearly launch ready.",
-        "One client is stuck at 12% with missing items to chase.",
-        "14 client-owned items are missing: 6 intake, 4 access.",
-        "Access is tracked by request status, never by password.",
-      ]} />
-    </Shell>
-  );
+  return <NotionWindow c={onboarding} />;
 }
-
-/* 05 Website Project Planner: phases, pages, content, invoices. */
 export function WebsitePlannerPreview() {
-  return (
-    <Shell eyebrow="Website project planner" title="Build, content, launch"
-      nav={["Timeline", "Pages", "Content", "Approvals", "Launch"]}
-      actions={["Add project", "Add page", "Request content"]} period="Launch plan"
-      modules="10 databases · Projects, Sitemap Pages, Tasks, Content, Approvals, Development and Launch Checklists, Milestones, Budget, Settings · 55 views · 13 charts">
-      <Kpis items={[
-        ["Active projects", "2", "3 projects tracked", 67],
-        ["Overdue tasks", "3", "Of 14 tasks", 21],
-        ["Missing content", "4 items", "Of 8 content assets", 50],
-        ["Outstanding", "$3,268", "Invoiced $9,803", 33],
-      ]} />
-      <div className="grid gap-3.5 lg:grid-cols-2">
-        <Panel title="Build timeline" sub="Phases and completion · Demo data">
-          <Gantt items={[
-            ["Discovery", 0, 25, "Done"], ["Design", 18, 34, "In review"],
-            ["Content", 38, 38, "4 missing"], ["Build", 55, 35, "40% Aurora"],
-            ["Launch checks", 82, 18, "2 of 12"],
-          ]} />
-          <div className="mt-4 space-y-3">
-            <Progress label="Aurora Interiors" value={40} note="21 days to launch" />
-            <Progress label="Palm Retail" value={19} note="35 days to launch" />
-          </div>
-          <div className="mt-4 border-t border-[#f0f0f0] pt-3">
-            <Rows items={[["Approvals waiting", "2 · oldest 4 days"], ["Launch blockers", "1"], ["Milestones done", "3 of 7"]]} />
-          </div>
-        </Panel>
-        <Panel title="Pages by status" sub="12 demo pages">
-          <DonutLegend centre="4 of 12" centreNote="Pages complete" items={[
-            ["Approved", 2, "2"], ["Live", 2, "2"], ["Content needed", 2, "2"],
-            ["Planned", 2, "2"], ["In build or review", 2, "2"], ["Design or wireframe", 2, "2"],
-          ]} />
-        </Panel>
-      </div>
-      <div className="grid gap-3.5 lg:grid-cols-2">
-        <Panel title="Tasks and invoicing by month" sub="Demo data">
-          <GroupedBars labels={["Dec", "Jan"]} a={[8, 6]} b={[4.9, 4.9]}
-            aName="Tasks due" bName="Invoiced · USD thousands" />
-        </Panel>
-        <Panel title="Readiness checks" sub="Done of total">
-          <div className="space-y-3.5">
-            <Progress label="Tasks complete" value={43} note="6 of 14" />
-            <Progress label="Development checks" value={25} note="2 of 8" />
-            <Progress label="Launch checklist" value={17} note="2 of 12" />
-            <Progress label="Content received" value={50} note="4 of 8" />
-          </div>
-        </Panel>
-      </div>
-      <Panel title="Money and attention" sub="Demo projects">
-        <Table head={["Item", "Amount or count", "Detail", "Status"]} rows={[
-          ["Project budgets", "$13,887", "Across 3 projects", "Tracked"],
-          ["Paid so far", "$6,534", "Of $9,803 invoiced", "Part paid"],
-          ["Budget remaining", "$4,084", "Aurora $817 · Palm $3,267", "Available"],
-          ["Needs attention", "2 projects", "Launch blocker · Overdue tasks", "Action"],
-        ]} />
-      </Panel>
-      <Insight points={[
-        "Aurora is 40% complete with 21 days to launch.",
-        "Content is the constraint: 4 of 8 assets still missing.",
-        "2 approvals are waiting, the oldest for 4 days.",
-        "$3,268 remains outstanding of $9,803 invoiced.",
-      ]} />
-    </Shell>
-  );
+  return <NotionWindow c={websitePlanner} />;
 }
-
-/* 06 Content Calendar: week, channels, prompts, performance. */
 export function ContentPreview() {
-  const days: [string, string][] = [
-    ["Mon", "Reel"], ["Tue", "Draft"], ["Wed", "Post"], ["Thu", "Story"],
-    ["Fri", "Reel"], ["Sat", "Idea"], ["Sun", "Post"],
-  ];
-  return (
-    <Shell eyebrow="Content calendar" title="Plan, publish, learn"
-      nav={["Calendar", "Ideas", "AI prompts", "Approvals", "Results"]}
-      actions={["Add content", "Add idea", "Use a prompt"]} period="Jan 2027"
-      modules="9 databases · Content, Channels, Campaigns, Ideas, AI Prompts, Approvals, Assets, Performance, Settings · 45 views · 11 charts">
-      <Kpis items={[
-        ["Reach recorded", "20,000", "3 measured demo posts", [4000,6000,10000]],
-        ["Engagements", "1,966", "Across measured posts", 9.8],
-        ["Engagement rate", "9.7%", "Average of 3 posts", [7.9,9.7,11.4]],
-        ["Waiting approval", "1", "2 drafts overdue", 10],
-      ]} />
-      <Panel title="Publishing week" sub="10 content items in the demo pipeline">
-        <div className="grid grid-cols-7 gap-1.5">
-          {days.map(([day, item], i) => (
-            <div key={day} className="min-h-16 rounded-lg bg-[#f4f4f4] p-1.5 sm:min-h-[4.5rem] sm:p-2">
-              <p className="text-[0.66rem] font-semibold text-[#8a8a8a]">{day}</p>
-              <p className={`mt-1.5 truncate rounded-md px-1.5 py-1 text-[0.66rem] ${i % 2 === 0 ? "bg-[#141414] text-white" : "border border-[#e0e0e0] bg-white text-[#555555]"}`}>{item}</p>
-            </div>
-          ))}
-        </div>
-        <div className="mt-3.5 flex flex-wrap gap-x-5 gap-y-1 text-[0.76rem] text-[#555555]">
-          <span>Published last 7 days: <strong className="text-[#141414]">3</strong></span>
-          <span>Ideas ready: <strong className="text-[#141414]">2</strong></span>
-          <span>Assets missing: <strong className="text-[#141414]">3 of 5</strong></span>
-        </div>
-      </Panel>
-      <div className="grid gap-3.5 lg:grid-cols-2">
-        <Panel title="Content by status" sub="10 demo items">
-          <DonutLegend centre="5 of 10" centreNote="Ready or live" items={[
-            ["Published", 3, "3"], ["Drafting", 2, "2"], ["In review", 1, "1"],
-            ["Scheduled", 1, "1"], ["Approved", 1, "1"], ["Idea or parked", 2, "2"],
-          ]} />
-        </Panel>
-        <Panel title="Engagement rate by channel" sub="Measured demo posts">
-          <Hbars items={[["Instagram", 10.6], ["LinkedIn", 7.9]]} format={(v) => `${v}%`} />
-          <div className="mt-4 border-t border-[#f0f0f0] pt-3">
-            <Rows items={[
-              ["Homepage mistakes reel", "9.7% · 10,000 reach"],
-              ["Booking page carousel", "11.4% · 6,000 reach"],
-              ["Launch week post", "7.9% · 4,000 reach"],
-            ]} />
-          </div>
-        </Panel>
-      </div>
-      <div className="grid gap-3.5 lg:grid-cols-2">
-        <Panel title="AI prompt library" sub="12 prompts · Copy and paste">
-          <Table head={["Prompt", "Structure", "Status"]} rows={[
-            ["Hook ideas", "Role · Input · Output", "Ready"],
-            ["Caption writer", "With quality checks", "Ready"],
-            ["Repurpose a post", "One post, four formats", "Ready"],
-            ["Email subject lines", "With examples", "Ready"],
-          ]} />
-        </Panel>
-        <Panel title="Engagement trend" sub="Measured demo posts">
-          <Line labels={["Launch post", "Carousel", "Reel"]} values={[7.9, 11.4, 9.7]}
-            format={(v) => `${v}%`} />
-          <p className={`mt-3 text-[0.78rem] leading-relaxed ${muted}`}>
-            Publishing plan: 7 items in January, 2 in December, 1 still needs a date.
-          </p>
-        </Panel>
-      </div>
-      <Insight points={[
-        "The carousel earned the highest rate: 11.4% on 6,000 reach.",
-        "2 drafts are overdue and 1 post waits for approval.",
-        "January is planned with 7 items, 1 item needs a date.",
-        "12 AI prompts include inputs, output and quality checks.",
-      ]} />
-    </Shell>
-  );
+  return <NotionWindow c={content} />;
 }
-
-/* 07 E-commerce Launch Planner: readiness, budget, products, tests. */
 export function EcommercePreview() {
-  return (
-    <Shell eyebrow="E-commerce launch" title="Ready to open the store"
-      nav={["Launch plan", "Products", "Budget", "Suppliers", "Test orders"]}
-      actions={["Add product", "Add task", "Log spend"]} period="Launch 15 Feb"
-      modules="11 databases · Launch Projects, Periods, Suppliers, Inventory, Products, Store Setup, Campaigns, Order Tests, Finances, Tasks, Checklist · 46 views · 16 charts">
-      <Kpis items={[
-        ["Launch readiness", "39%", "23 of 59 checks done", 39],
-        ["Budget remaining", "$2,927", "Of $6,807 budget", 57],
-        ["Stock value", "$35,360", "10 demo products", 40],
-        ["Days to launch", "44", "Demo launch 15 Feb", 39],
-      ]} />
-      <div className="grid gap-3.5 lg:grid-cols-2">
-        <Panel title="Budget vs actual by month" sub="USD thousands · Demo data">
-          <AreaChart labels={["Dec", "Jan", "Feb"]} a={[1.3, 3.5, 2.0]} b={[1.2, 2.1, 0.5]}
-            aName="Budgeted" bName="Actual spend" note="Left $2,927" />
-          <p className={`mt-3 text-[0.78rem] leading-relaxed ${muted}`}>
-            January is the heavy spend month, still inside its budget line.
-          </p>
-        </Panel>
-        <Panel title="Products by collection" sub="10 demo products">
-          <DonutLegend centre="4 ready" centreNote="Of 10 products" items={[
-            ["Kitchen", 3, "3"], ["Living", 3, "3"], ["Bath", 2, "2"],
-            ["Home", 1, "1"], ["Seasonal", 1, "1"],
-          ]} />
-        </Panel>
-      </div>
-      <div className="grid gap-3.5 lg:grid-cols-2">
-        <Panel title="Readiness by workstream" sub="Completion · Demo data">
-          <div className="space-y-3.5">
-            <Progress label="Order tests passed" value={63} note="5 of 8" />
-            <Progress label="Store setup" value={55} note="6 of 11" />
-            <Progress label="Product pages complete" value={40} note="4 of 10" />
-            <Progress label="Launch tasks" value={31} note="5 of 16" />
-            <Progress label="Launch checklist" value={21} note="3 of 14" />
-          </div>
-        </Panel>
-        <Panel title="Launch readiness gauge" sub="23 of 59 checks done">
-          <Gauge value={39} label="Ready to launch" note="44 days to demo launch · 4 of 10 products ready" />
-          <div className="mt-3">
-            <Hbars items={[["Ready", 4], ["In progress", 3], ["Draft", 2], ["Blocked", 1]]}
-              format={(v) => `${v} products`} />
-          </div>
-          <div className="mt-4 border-t border-[#f0f0f0] pt-3">
-            <Rows items={[["Suppliers tracked", "4"], ["Campaigns planned", "6"], ["Overdue blockers", "3"]]} />
-          </div>
-        </Panel>
-      </div>
-      <Panel title="Launch money" sub="Demo budget lines">
-        <Table head={["Line", "Budgeted", "Actual", "Status"]} rows={[
-          ["Total launch budget", "$6,807", "$3,880", "57% used"],
-          ["Remaining", "$2,927", "For Feb launch work", "Available"],
-          ["Campaign spend", "Example inputs", "$545 · 285 leads", "Example"],
-          ["Test orders", "8 tests", "5 pass · 1 fail · 2 waiting", "Testing"],
-        ]} />
-      </Panel>
-      <Insight points={[
-        "Order tests pass at 63%, store setup is 55% done.",
-        "The launch checklist is only 21% done, so risk sits in operations.",
-        "$2,927 of the $6,807 budget remains.",
-        "Readiness is visible 44 days before demo launch.",
-      ]} />
-    </Shell>
-  );
+  return <NotionWindow c={ecommerce} />;
 }
-
-/* 08 AI Automation Workflow Library: flow, tests, value, readiness. */
 export function AiWorkflowPreview() {
-  return (
-    <Shell eyebrow="AI workflow library" title="Automations you can trust"
-      nav={["Workflows", "Tests", "Prompts", "SOPs", "Value"]}
-      actions={["Add workflow", "Add test", "Log time saved"]} period="Example inputs"
-      modules="10 databases · Workflows, Use Cases, Tools, Prompts, SOP Steps, Test Cases, Time Saved, Implementation, Owners, Settings · 38 views · 15 charts">
-      <Kpis items={[
-        ["Workflows", "8", "2 ready to implement", 25],
-        ["Average readiness", "41.75%", "Across 8 workflows", 41.75],
-        ["Hours saved", "136.83", "Example monthly inputs", [20.66,55.34,60.83]],
-        ["Net value", "$2,222", "After $335 tool costs", [357,879,986]],
-      ]} />
-      <Panel title="How every workflow runs" sub="A person stays in control">
-        <div className="flex flex-wrap items-stretch gap-2">
-          {["Trigger", "AI step", "Update CRM", "Human hand-off"].map((step, i, arr) => (
-            <div key={step} className="flex items-center gap-2">
-              <span className={`rounded-lg px-3.5 py-2.5 text-[0.84rem] font-medium ${i === arr.length - 1 ? "bg-[#141414] text-white" : "border border-[#e0e0e0] bg-[#fafafa]"}`}>{step}</span>
-              {i < arr.length - 1 && <span aria-hidden className="text-[#b8b8b8]">→</span>}
-            </div>
-          ))}
-        </div>
-        <p className={`mt-3.5 text-[0.8rem] leading-relaxed ${muted}`}>
-          No fake live integrations. Each workflow documents its tools, prompts, SOP steps,
-          test cases and the exact point where a person approves before anything reaches a customer.
-        </p>
-      </Panel>
-      <div className="grid gap-3.5 lg:grid-cols-2">
-        <Panel title="Hours saved by month" sub="Example inputs · Hours">
-          <Bars labels={["Dec", "Jan", "Feb"]} values={[20.66, 55.34, 60.83]}
-            format={(v) => `${v}h`} />
-        </Panel>
-        <Panel title="Net value by month" sub="Example inputs · USD">
-          <Line labels={["Dec", "Jan", "Feb"]} values={[357, 879, 986]}
-            format={(v) => `$${v.toLocaleString()}`} />
-        </Panel>
-      </div>
-      <div className="grid gap-3.5 lg:grid-cols-2">
-        <Panel title="Readiness by workflow" sub="Demo data">
-          <div className="space-y-3.5">
-            <Progress label="Admin Summary" value={100} note="Ready" />
-            <Progress label="Missed Lead Recovery" value={88} note="Nearly ready" />
-            <Progress label="Enquiry Assistant" value={60} note="In testing" />
-            <Progress label="Lead Qualification" value={43} note="Building" />
-            <Progress label="Booking Hand-Off" value={29} note="Building" />
-          </div>
-        </Panel>
-        <Panel title="Tests and status" sub="16 test cases">
-          <DonutLegend centre="10 pass" centreNote="Of 16 tests" items={[
-            ["Pass", 10, "10"], ["Not tested", 4, "4"], ["Fail", 2, "2"],
-          ]} />
-          <div className="mt-4 border-t border-[#f0f0f0] pt-3">
-            <Rows items={[["Ready to implement", "2 workflows"], ["In testing or building", "5 workflows"], ["Blockers", "4"]]} />
-          </div>
-        </Panel>
-      </div>
-      <Insight points={[
-        "2 of 8 workflows are ready, average readiness is 41.75%.",
-        "Tests prove it first: 10 pass, 2 fail, 4 not tested.",
-        "Example inputs show 136.83 hours and $2,222 net value.",
-        "Every workflow ends with a human hand-off, not blind automation.",
-      ]} />
-    </Shell>
-  );
+  return <NotionWindow c={aiWorkflow} />;
 }
-
-/* 09 Starter Kit: tasks, money, leads, goals, upgrade path. */
 export function StarterPreview() {
-  return (
-    <Shell eyebrow="Starter kit · Free" title="Start simple, stay organised"
-      nav={["Today", "Tasks", "Money", "Leads", "Goals"]}
-      actions={["Add task", "Add lead", "Record money"]} period="This week"
-      modules="8 databases · Tasks, Mini Leads, Money Snapshot, Monthly Periods, Content, Goals, Resources, Settings · 41 views · 16 charts">
-      <Kpis items={[
-        ["Open tasks", "7", "2 due today · 1 overdue", 29],
-        ["Net money", "$3,834", "Income minus expenses", [1421,1602,811]],
-        ["Open pipeline", "$7,297", "Won $3,676", 33],
-        ["Active goals", "4", "1 goal completed", 20],
-      ]} />
-      <div className="grid gap-3.5 lg:grid-cols-2">
-        <Panel title="Money in vs money out" sub="USD thousands · Demo data">
-          <GroupedBars labels={["Nov", "Dec", "Jan"]} a={[2.3, 2.8, 1.0]} b={[0.9, 1.2, 0.1]}
-            aName="Income" bName="Expenses" />
-          <p className={`mt-3 text-[0.78rem] leading-relaxed ${muted}`}>
-            Net kept: Nov $1,421 · Dec $1,602 · Jan $811 so far.
-          </p>
-        </Panel>
-        <Panel title="Expenses by category" sub="Demo data · USD">
-          <DonutLegend centre="$2,211" centreNote="Total spent" items={[
-            ["Rent", 1198, "$1,198"], ["Food", 531, "$531"], ["Marketing", 259, "$259"],
-            ["Transport", 114, "$114"], ["Software", 109, "$109"],
-          ]} />
-        </Panel>
-      </div>
-      <div className="grid gap-3.5 lg:grid-cols-2">
-        <Panel title="Today focus" sub="Simple daily list">
-          <Checklist items={[
-            ["Follow up two leads", false], ["Record today expenses", false],
-            ["Plan one post", true], ["Review the week", false],
-          ]} />
-          <div className="mt-4 border-t border-[#f0f0f0] pt-3">
-            <Rows items={[["Content published", "3"], ["Content drafting", "3"], ["Notes pinned", "2"]]} />
-          </div>
-        </Panel>
-        <Panel title="Mini lead funnel" sub="10 demo leads">
-          <Funnel items={[
-            ["New", 10, "10 leads"], ["Contacted", 7, "7"], ["Qualified", 5, "5"], ["Won", 2, "2 won"],
-          ]} />
-          <p className={`mt-3 text-[0.78rem] leading-relaxed ${muted}`}>
-            Top source: referrals with 3 of 10 leads. Overdue follow-ups: 2.
-          </p>
-        </Panel>
-      </div>
-      <Panel title="Goal progress" sub="Demo goals">
-        <div className="grid gap-x-6 gap-y-3.5 sm:grid-cols-2">
-          <Progress label="Portfolio" value={100} note="Done" />
-          <Progress label="Qualified leads" value={42} note="42%" />
-          <Progress label="Savings buffer" value={42} note="42%" />
-          <Progress label="Content published" value={33} note="33%" />
-        </div>
-      </Panel>
-      <Insight points={[
-        "Tasks, money, leads, content and goals in one free hub.",
-        "Net money is $3,834 across the demo months.",
-        "Referrals are the top lead source: 3 of 10 leads.",
-        "Upgrade path points to full Finance, CRM and Content systems.",
-      ]} />
-    </Shell>
-  );
+  return <NotionWindow c={starter} />;
 }
-
-/* 10 Bundle: catalogue with purpose, setup progress, categories. */
 export function BundlePreview() {
-  const systems: [string, string, string][] = [
-    ["01 Personal Finance", "Money, budgets, goals", "40% setup"],
-    ["02 Lead CRM", "Pipeline and follow-ups", "70% setup"],
-    ["03 Agency Operations", "Clients, delivery, invoices", "Not started"],
-    ["04 Client Onboarding", "Intake to kickoff", "Not started"],
-    ["05 Website Planner", "Build, content, launch", "Not started"],
-    ["06 Content Calendar", "Publishing and AI prompts", "Not started"],
-    ["07 E-commerce Launch", "Store launch readiness", "Not started"],
-    ["08 AI Workflows", "Tested automations", "Not started"],
-    ["09 Starter Kit", "Free daily hub", "Live"],
-  ];
-  return (
-    <Shell eyebrow="The Greyline Bundle" title="Nine systems, one workspace"
-      nav={["Catalogue", "Setup order", "Progress", "Versions"]}
-      actions={["Start setup", "Open a system"]} period="Setup plan"
-      modules="9 included systems · 5 hub databases · Setup Checklist, System Index, Version Log, Resources, Settings · 34 hub views · 11 hub charts">
-      <Kpis items={[
-        ["Systems included", "9", "Business, personal, growth", 100],
-        ["Setup tasks done", "4 of 20", "16 open in demo plan", 20],
-        ["Week 1 setup", "100%", "Foundations complete", 100],
-        ["Average setup", "23.3%", "Across 9 demo systems", 23.3],
-      ]} />
-      <div className="grid gap-3.5 lg:grid-cols-2">
-        <Panel title="Systems by category" sub="9 systems">
-          <DonutLegend centre="9 systems" centreNote="One workspace" items={[
-            ["Business", 4, "4"], ["Personal", 1, "1"], ["Marketing", 1, "1"],
-            ["Commerce", 1, "1"], ["Automation", 1, "1"], ["Starter", 1, "1"],
-          ]} />
-          <div className="mt-4 border-t border-[#f0f0f0] pt-1">
-            <Rows items={[
-              ["Setup order", "20 guided tasks"],
-              ["Duplicate links", "At checkout only"],
-            ]} />
-          </div>
-        </Panel>
-        <Panel title="Setup progress by system" sub="Demo setup plan">
-          <div className="space-y-3.5">
-            <Progress label="09 Starter Kit" value={100} note="Live" />
-            <Progress label="02 Lead CRM" value={70} note="Demo mode" />
-            <Progress label="01 Personal Finance" value={40} note="In setup" />
-            <Progress label="03 to 08 systems" value={0} note="Set up in order" />
-          </div>
-        </Panel>
-      </div>
-      <Panel title="The full catalogue" sub="What each system runs">
-        <Table head={["System", "Job it does", "Demo status"]} rows={systems} />
-      </Panel>
-      <div className="grid gap-3.5 lg:grid-cols-2">
-        <Panel title="Setup plan by week" sub="20 demo tasks">
-          <Bars labels={["Week 1", "Week 2", "Week 3", "Week 4"]} values={[4, 5, 5, 6]}
-            format={(v) => `${v} tasks`} />
-        </Panel>
-        <Panel title="Version and support" sub="Kept current">
-          <Rows items={[
-            ["Version log entries", "10"], ["Action required", "None"],
-            ["Optional updates", "9 systems"], ["Licence and refund", "Confirmed at launch"],
-          ]} />
-        </Panel>
-      </div>
-      <Insight points={[
-        "Nine systems in one workspace, set up in a guided order.",
-        "Week 1 foundations are 100% complete in the demo plan.",
-        "Starter Kit is live, Lead CRM is in demo mode, Finance is in setup.",
-        "Version log tracks updates across every system.",
-      ]} />
-    </Shell>
-  );
+  return <NotionWindow c={bundle} />;
 }
 
-/*
- * Shop covers: richer mini data preview, still clear at card size.
- * Title, two KPI chips and one main chart per template.
- */
-function CoverShell({ title, kpis, spark, sparkLabel, children }: { title: string; kpis: [string, string][]; spark?: number[]; sparkLabel?: string; children: ReactNode }) {
-  return (
-    <div className={`flex flex-col bg-[linear-gradient(180deg,#ffffff_0%,#f6f6f6_100%)] p-4 [font-variant-numeric:tabular-nums] ${ink} sm:p-5`}>
-      <div className="flex items-start justify-between gap-3">
-        <p className={label}>Notion template</p>
-        <span className="rounded-full border border-[#d8d8d8] bg-white px-2 py-0.5 font-mono text-[0.54rem] uppercase tracking-[0.12em] text-[#6f6f6f]">Preview · Demo</span>
-      </div>
-      <p className="font-display mt-1.5 flex min-h-[2.7rem] max-w-[22ch] items-start text-[1.22rem] leading-[1.1] tracking-[-0.01em]">{title}</p>
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        {kpis.map(([k, v]) => (
-          <div key={k} className="min-w-0 rounded-[0.8rem] border border-[#e7e7e7] bg-white px-3 py-2.5 shadow-[0_10px_24px_-20px_rgba(20,20,20,0.4)]">
-            <p className={label}>{k}</p>
-            <p className="mt-1 truncate text-[1rem] font-semibold leading-none tracking-[-0.01em]">{v}</p>
-          </div>
-        ))}
-      </div>
-      <div className="mt-2.5 flex h-[10.4rem] flex-col justify-center overflow-hidden rounded-[0.9rem] border border-[#e7e7e7] bg-white p-3 pt-2.5 shadow-[0_16px_34px_-26px_rgba(20,20,20,0.45)]">{children}</div>
-      {spark && (
-        <div className="mt-2.5 flex h-11 items-center justify-between gap-3 rounded-[0.9rem] border border-[#e7e7e7] bg-white px-3">
-          <span className={label}>{sparkLabel}</span>
-          <Spark values={spark} />
-        </div>
-      )}
-    </div>
-  );
-}
+const coverData: Record<string, { db: string; rows: string[][]; bars: number[] }> = {
+  finance: { db: "Transactions", bars: [42, 55, 48, 72], rows: [["DEMO: Salary", "Income", "$4,900"], ["DEMO: Rent", "Expense", "$1,144"], ["DEMO: Transfer", "Transfer", "$545"]] },
+  pipeline: { db: "Leads and Contacts", bars: [30, 45, 62, 84], rows: [["DEMO: Sara Malik", "Proposal", "86"], ["DEMO: Omar Farouk", "Call Booked", "78"], ["DEMO: Priya Nair", "Qualified", "71"]] },
+  dashboard: { db: "Projects", bars: [52, 66, 58, 78], rows: [["DEMO: Website rebuild", "In Progress", "68%"], ["DEMO: Brand refresh", "Review", "85%"], ["DEMO: Ads retainer", "In Progress", "45%"]] },
+  onboarding: { db: "Onboarding Checklists", bars: [25, 40, 55, 70], rows: [["DEMO: Brand assets", "Client", "Waiting"], ["DEMO: Domain access", "Client", "Overdue"], ["DEMO: Kickoff agenda", "Team", "On track"]] },
+  planner: { db: "Tasks", bars: [35, 50, 68, 60], rows: [["DEMO: Homepage copy", "Content", "Overdue"], ["DEMO: Product design", "Design", "Overdue"], ["DEMO: Checkout test", "Build", "On track"]] },
+  calendar: { db: "Content Items", bars: [48, 62, 55, 80], rows: [["DEMO: Behind the build", "Published", "11.2%"], ["DEMO: Template tour", "Published", "9.8%"], ["DEMO: Client story", "Scheduled", ""]] },
+  store: { db: "Products", bars: [30, 42, 55, 68], rows: [["DEMO: Linen shirt", "Apparel", "80%"], ["DEMO: Ceramic mug set", "Home", "65%"], ["DEMO: Canvas tote", "Ready", "90%"]] },
+  workflow: { db: "Workflow Library", bars: [38, 52, 64, 76], rows: [["DEMO: Enquiry assistant", "Ready", "82%"], ["DEMO: Lead qualification", "Testing", "74%"], ["DEMO: Booking hand-off", "Setup", "66%"]] },
+  checklist: { db: "Starter Tasks", bars: [45, 58, 50, 72], rows: [["DEMO: Follow up lead", "High", "Due today"], ["DEMO: Money entries", "Medium", "Done"], ["DEMO: Content post", "Medium", "On track"]] },
+  bundle: { db: "Bundle Index", bars: [80, 65, 40, 55], rows: [["01 Personal Finance", "Personal", "80%"], ["02 Lead CRM", "Business", "65%"], ["09 Starter Kit", "Starter", "55%"]] },
+};
 
-function MiniBars({ values, labels }: { values: number[]; labels: string[] }) {
-  const max = Math.max(...values);
-  return (
-    <div aria-hidden>
-      <div className="flex h-[4.2rem] items-end gap-2 border-b border-[#e6e6e6]">
-        {values.map((v, i) => (
-          <div key={i} className={`flex-1 rounded-t-[5px] ${i === values.length - 1 ? "bg-[linear-gradient(180deg,#2b2b2b,#141414)]" : "bg-[linear-gradient(180deg,#d8d8d8,#bfbfbf)]"}`}
-            style={{ height: `${Math.max(8, (v / max) * 100)}%` }} />
-        ))}
-      </div>
-      <div className="mt-1.5 flex gap-2">
-        {labels.map((l) => (
-          <span key={l} className="flex-1 truncate text-center text-[0.62rem] text-[#8a8a8a]">{l}</span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
+/** Mini Notion page thumbnail for shop cards. Replica, not a screenshot. */
 export function CleanCover({ motif, name }: { motif: string; name: string }) {
-  switch (motif) {
-    case "finance":
-      return (
-        <CoverShell title={name} kpis={[["Saved · Dec", "$3,533"], ["Savings rate", "66.9%"]]} spark={[2.7,3.0,3.3,3.53]} sparkLabel="Savings trend">
-          <p className={`${label} mb-2.5`}>Expenses by category · $1,751</p>
-          <MiniBars values={[1144, 267, 152, 188]} labels={["Housing", "Groceries", "Dining", "Other"]} />
-        </CoverShell>
-      );
-    case "pipeline":
-      return (
-        <CoverShell title={name} kpis={[["Open pipeline", "$72,703"], ["Won", "$20,967"]]} spark={[4,6,9,7]} sparkLabel="New leads">
-          <p className={`${label} mb-2.5`}>Leads by stage · 16 leads</p>
-          <MiniBars values={[3, 3, 3, 2, 2, 2]} labels={["New", "Contact", "Qualify", "Call", "Proposal", "Won"]} />
-        </CoverShell>
-      );
-    case "dashboard":
-      return (
-        <CoverShell title={name} kpis={[["Retainers", "$17,699/mo"], ["Outstanding", "$24,098"]]} spark={[12.3,10.1,3.8]} sparkLabel="Collected">
-          <p className={`${label} mb-2.5`}>Billed vs collected · USD thousands</p>
-          <GroupedBars compact labels={["Nov", "Dec", "Jan"]} a={[12.3, 23.6, 14.4]} b={[12.3, 10.1, 3.8]} aName="Billed" bName="Collected" />
-        </CoverShell>
-      );
-    case "onboarding":
-      return (
-        <CoverShell title={name} kpis={[["Onboarding now", "6 clients"], ["Missing items", "14"]]} spark={[3,4,1]} sparkLabel="New clients">
-          <p className={`${label} mb-2.5`}>Checklist progress by client</p>
-          <div className="space-y-2.5">
-            <Progress label="Care Clinic" value={88} note="7 of 8" />
-            <Progress label="Palm Hospitality" value={50} note="4 of 8" />
-            <Progress label="City Property" value={12} note="1 of 8" />
+  const d = coverData[motif] ?? coverData.dashboard;
+  const max = Math.max(...d.bars);
+  return (
+    <div
+      className="flex bg-white text-left"
+      style={{
+        color: INK,
+        fontFamily:
+          'ui-sans-system, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif',
+      }}
+    >
+      <div
+        className="hidden w-[26%] shrink-0 border-r px-2.5 py-3 text-[10px] sm:block"
+        style={{ background: SIDEBAR, borderColor: BORDER, color: GREY }}
+      >
+        <div className="flex items-center gap-1.5 font-medium" style={{ color: INK }}>
+          <span className="flex h-4 w-4 items-center justify-center rounded text-[9px] font-semibold text-white" style={{ background: INK }}>
+            G
+          </span>
+          Greyline
+        </div>
+        <div className="mt-2.5 space-y-1">
+          <div>⌕ Search</div>
+          <div>⌂ Home</div>
+        </div>
+        <div className="mt-3 text-[9px] font-medium" style={{ color: FAINT }}>Private</div>
+        <div className="mt-1 space-y-1">
+          <div>▸ Start Here</div>
+          <div className="rounded px-1 py-0.5 font-medium" style={{ background: HOVER, color: INK }}>
+            ▸ Dashboard
           </div>
-        </CoverShell>
-      );
-    case "planner":
-      return (
-        <CoverShell title={name} kpis={[["Active projects", "2"], ["Outstanding", "$3,268"]]} spark={[8,6]} sparkLabel="Tasks due">
-          <p className={`${label} mb-2.5`}>Project progress</p>
-          <div className="space-y-2.5">
-            <Progress label="Northwind" value={100} note="Launched" />
-            <Progress label="Aurora" value={40} note="21 days left" />
-            <Progress label="Palm Retail" value={19} note="35 days left" />
+          <div>▸ {d.db}</div>
+          <div>▸ Reports</div>
+          <div>▸ Help</div>
+        </div>
+      </div>
+      <div className="min-w-0 flex-1 px-4 py-3.5">
+        <div className="flex items-center gap-2 text-[10px]" style={{ color: GREY }}>
+          <span aria-hidden>⬛</span>
+          <span className="truncate">{name}</span>
+          <span style={{ color: FAINT }}>/ Dashboard</span>
+          <span className="ml-auto hidden sm:inline">Share ☆ ···</span>
+        </div>
+        <div className="mt-2 truncate text-[17px] font-bold leading-tight">{name}</div>
+        <div className="mt-1.5 flex gap-1.5">
+          <Pill dark>Built in Notion</Pill>
+          <Pill>Demo data</Pill>
+        </div>
+        <div className="mt-3 flex items-end gap-2" aria-hidden>
+          {d.bars.map((v, i) => (
+            <div
+              key={i}
+              className="w-9 rounded-t-[3px]"
+              style={{ height: `${(v / max) * 44 + 8}px`, background: i === d.bars.length - 1 ? BAR : BAR_LIGHT }}
+            />
+          ))}
+          <div className="pb-0.5 text-[10px]" style={{ color: FAINT }}>
+            Chart view · {d.db}
           </div>
-        </CoverShell>
-      );
-    case "calendar":
-      return (
-        <CoverShell title={name} kpis={[["Reach", "20,000"], ["Engagement", "9.7%"]]} spark={[7.9,11.4,9.7]} sparkLabel="Engagement rate">
-          <p className={`${label} mb-2.5`}>Publishing week · 12 AI prompts</p>
-          <div className="grid grid-cols-7 gap-1.5" aria-hidden>
-            {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
-              <div key={i} className="rounded-lg bg-[#f4f4f4] p-1.5 text-center">
-                <p className="text-[0.62rem] font-semibold text-[#8a8a8a]">{d}</p>
-                <div className={`mx-auto mt-1.5 h-4 rounded ${[0, 2, 3, 4, 6].includes(i) ? "bg-[#141414]" : "bg-[#d8d8d8]"}`} />
-              </div>
+        </div>
+        <table className="mt-3 w-full border-collapse text-[11px]">
+          <tbody>
+            {d.rows.map((r) => (
+              <tr key={r[0]} className="border-t" style={{ borderColor: "#f1f1ef" }}>
+                <td className="truncate py-1 pr-2 font-medium">{r[0]}</td>
+                <td className="py-1 pr-2">
+                  <Pill>{r[1]}</Pill>
+                </td>
+                <td className="py-1 text-right" style={{ color: GREY }}>{r[2]}</td>
+              </tr>
             ))}
-          </div>
-        </CoverShell>
-      );
-    case "store":
-      return (
-        <CoverShell title={name} kpis={[["Readiness", "39%"], ["Budget left", "$2,927"]]} spark={[1.2,2.1,0.5]} sparkLabel="Actual spend">
-          <p className={`${label} mb-2.5`}>Launch readiness by workstream</p>
-          <div className="space-y-2.5">
-            <Progress label="Test orders" value={63} note="5 of 8" />
-            <Progress label="Store setup" value={55} note="6 of 11" />
-            <Progress label="Products" value={40} note="4 of 10" />
-          </div>
-        </CoverShell>
-      );
-    case "workflow":
-      return (
-        <CoverShell title={name} kpis={[["Hours saved", "136.83"], ["Net value", "$2,222"]]} spark={[20.66,55.34,60.83]} sparkLabel="Hours saved">
-          <p className={`${label} mb-2.5`}>Net value by month · Example inputs</p>
-          <Line compact labels={["Dec", "Jan", "Feb"]} values={[357, 879, 986]} format={(v) => `$${v.toLocaleString()}`} />
-        </CoverShell>
-      );
-    case "checklist":
-      return (
-        <CoverShell title={name} kpis={[["Net money", "$3,834"], ["Pipeline", "$7,297"]]} spark={[1421,1602,811]} sparkLabel="Net kept">
-          <p className={`${label} mb-2.5`}>Money in vs out · USD thousands</p>
-          <GroupedBars compact labels={["Nov", "Dec", "Jan"]} a={[2.3, 2.8, 1.0]} b={[0.9, 1.2, 0.1]} aName="Income" bName="Expenses" />
-        </CoverShell>
-      );
-    case "bundle":
-      return (
-        <CoverShell title={name} kpis={[["Systems", "9 included"], ["Setup done", "4 of 20"]]} spark={[4,5,5,6]} sparkLabel="Setup tasks">
-          <p className={`${label} mb-2.5`}>Setup progress</p>
-          <div className="space-y-2.5">
-            <Progress label="Starter Kit" value={100} note="Live" />
-            <Progress label="Lead CRM" value={70} note="Demo mode" />
-            <Progress label="Personal Finance" value={40} note="In setup" />
-          </div>
-        </CoverShell>
-      );
-    default:
-      return (
-        <CoverShell title={name} kpis={[["Status", "Visual QA"], ["Data", "Demo"]]}>
-          <p className={`text-sm ${muted}`}>Preview · Demo data</p>
-        </CoverShell>
-      );
-  }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
 }
