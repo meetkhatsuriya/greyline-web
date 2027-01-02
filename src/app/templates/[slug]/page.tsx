@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import TemplateCover from "@/components/sections/TemplateCover";
 import FinanceDashboardPreview from "@/components/sections/FinanceDashboardPreview";
 import LeadCrmDashboardPreview from "@/components/sections/LeadCrmDashboardPreview";
-import TemplateDashboardPreview, { templatePreviews } from "@/components/sections/TemplateDashboardPreview";
+import TemplateDashboardPreview, { hasDistinctPreview } from "@/components/sections/TemplateDashboardPreview";
 import PersonalFinanceSections from "@/components/sections/PersonalFinanceSections";
 import TemplateCard, { TemplateBuyButton, TemplatePrice } from "@/components/sections/TemplateCard";
 import Faq from "@/components/sections/Faq";
@@ -129,21 +129,26 @@ export default async function TemplatePage({ params }: Params) {
               </Reveal>
             </div>
             <Reveal delay={0.1} className="group min-w-0 lg:col-span-6">
+              <p className="eyebrow mb-4 flex items-center gap-3 text-stone">
+                Template preview
+                <span aria-hidden className="h-px flex-1 bg-line" />
+                <span>Preview · Demo data</span>
+              </p>
               {isFinance ? (
                 <FinanceDashboardPreview />
               ) : isLeadCrm ? (
                 <LeadCrmDashboardPreview />
-              ) : templatePreviews[t.slug] ? (
+              ) : hasDistinctPreview(t.slug) ? (
                 <TemplateDashboardPreview slug={t.slug} />
               ) : (
                 <TemplateCover motif={t.motif} name={t.name} large />
               )}
               <p className="mt-4 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-stone">
                 {isFinance
-                  ? "Monochrome graph dashboard preview mockup, not a screenshot · Labelled demo data · Duplicate link at launch"
+                  ? "Distinct preview mockup for this template, not a screenshot · Labelled demo data · Duplicate link at launch"
                   : isLeadCrm
                     ? "Monochrome CRM graph dashboard preview mockup, not a screenshot · Labelled demo data · Duplicate link at launch"
-                    : "Monochrome graph dashboard preview mockup, not a screenshot · Labelled demo data · Duplicate link at launch"}
+                    : "Distinct preview mockup for this template, not a screenshot · Labelled demo data · Duplicate link at launch"}
               </p>
             </Reveal>
           </div>
